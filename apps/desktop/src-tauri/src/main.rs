@@ -5,7 +5,8 @@ use learnforge_game::{ReviewRating, SkillLevel};
 use learnforge_guard::{capture_snapshot, evaluate_local_guard};
 use learnforge_media::generate_narrated_short;
 use learnforge_portfolio::{
-    scan_portfolio, CourseProgressView, CoursesFile, PortfolioFile, ProjectReadinessReport,
+    scan_portfolio, CourseProgressView, CoursesFile, JobHuntSummary, PortfolioFile,
+    ProjectReadinessReport, load_job_hunt_summary,
 };
 use learnforge_storage::{
     ConceptSummary, ProjectHintRecord, ReviewItem, SearchHit, StatusSummary, Store, StoredQuiz,
@@ -29,6 +30,7 @@ struct DashboardPayload {
     hints: Vec<ProjectHintRecord>,
     projects: Vec<ProjectReadinessReport>,
     courses: Vec<CourseProgressView>,
+    job_hunt: JobHuntSummary,
     health: SystemSnapshot,
     guard_public: String,
     guard_private: String,
@@ -76,6 +78,7 @@ fn get_dashboard_state() -> Result<DashboardPayload, String> {
         .and_then(|p| CoursesFile::load(&p).ok())
         .map(|c| c.views())
         .unwrap_or_default();
+    let job_hunt = load_job_hunt_summary(&cfg.paths.job_search_dir, 10);
 
     Ok(DashboardPayload {
         status: store.status_summary().map_err(|e| e.to_string())?,
@@ -86,6 +89,7 @@ fn get_dashboard_state() -> Result<DashboardPayload, String> {
         hints: store.recent_project_hints(10).map_err(|e| e.to_string())?,
         projects,
         courses,
+        job_hunt,
         health,
         guard_public,
         guard_private,

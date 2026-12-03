@@ -35,6 +35,12 @@ pub struct PathsConfig {
     pub courses_dir: PathBuf,
     pub projects_dir: PathBuf,
     pub data_dir: PathBuf,
+    #[serde(default = "default_job_search_dir")]
+    pub job_search_dir: PathBuf,
+}
+
+fn default_job_search_dir() -> PathBuf {
+    PathBuf::from("/Users/tsaishengwei/job-search")
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

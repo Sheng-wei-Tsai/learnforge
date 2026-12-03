@@ -22,6 +22,7 @@ learnforge-portfolio = { path = "../../crates/portfolio" }
 learnforge-radar = { path = "../../crates/radar" }
 learnforge-storage = { path = "../../crates/storage" }
 learnforge-wiki = { path = "../../crates/wiki" }
+reqwest.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 tracing.workspace = true

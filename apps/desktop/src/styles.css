@@ -569,6 +569,38 @@ code {
   font-size: 11px;
 }
 
+.job-hunt-card {
+  border-color: rgba(52, 211, 153, 0.38);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(17, 24, 39, 0.88));
+}
+
+.score-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.score-tile {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.score-tile span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.score-tile strong {
+  font-size: 16px;
+  color: var(--text);
+}
+
 .mobile-nav {
   display: none;
 }
@@ -582,7 +614,39 @@ code {
     display: none;
   }
 
-  .mobile-nav {
+  .job-hunt-card {
+  border-color: rgba(52, 211, 153, 0.38);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(17, 24, 39, 0.88));
+}
+
+.score-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.score-tile {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.score-tile span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.score-tile strong {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.mobile-nav {
     position: fixed;
     left: 0;
     right: 0;

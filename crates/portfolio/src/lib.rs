@@ -1,10 +1,12 @@
 pub mod courses;
+pub mod job_hunt;
 
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
 pub use courses::{
     CourseProgressView, CourseTrack, CoursesFile, infer_course_id_from_url, log_course_lesson,
 };
+pub use job_hunt::{JobHuntSummary, load_job_hunt_summary};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::Command;

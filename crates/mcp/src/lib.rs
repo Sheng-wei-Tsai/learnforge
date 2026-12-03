@@ -251,6 +251,7 @@ mod tests {
                 courses_dir: PathBuf::from("/tmp"),
                 projects_dir: PathBuf::from("/tmp"),
                 data_dir: PathBuf::from("/tmp"),
+                job_search_dir: PathBuf::from("/tmp"),
             },
             ai: AiConfig {
                 gemini_model: "gemini-2.5-flash".into(),

@@ -171,6 +171,20 @@ const DEMO_FALLBACK: DashboardPayload = {
   ],
   projects: [],
   courses: [],
+  job_hunt: {
+    resume_score: 93,
+    linkedin_score: 85,
+    github_score: 75,
+    market_postings: 37,
+    total_applied: 0,
+    applied_this_week: 0,
+    weekly_target: 10,
+    active_applications: 0,
+    interviews: 0,
+    offers: 0,
+    followups_due: 0,
+    next_action: "本週投遞 0/10：再精準投 2 份 Brisbane / AU-Remote 職缺並用 funnel.py add 打卡！",
+  },
   health: {
     captured_at: "2026-12-03T10:00:00Z",
     cpu_usage_percent: 21.4,
@@ -247,6 +261,7 @@ export function App() {
           reviews: snap.reviews && snap.reviews.length > 0 ? snap.reviews : prev.reviews,
           projects: snap.projects ?? prev.projects,
           courses: snap.courses ?? prev.courses,
+          job_hunt: snap.job_hunt ?? prev.job_hunt,
         }));
       }
     } catch {
@@ -393,6 +408,57 @@ export function App() {
       <main className="content">
         {tab === "projects" && (
           <section className="stack">
+            {data.job_hunt && (
+              <div className="card job-hunt-card">
+                <div className="card-head">
+                  <span className="verdict-badge verdict-ready">🎯 Brisbane &amp; AU-Remote Job Hunt</span>
+                  <span className="muted">對齊 {data.job_hunt.market_postings} 份澳洲即時職缺</span>
+                </div>
+                <div className="score-strip">
+                  <div className="score-tile">
+                    <span>Resume (AU)</span>
+                    <strong>{data.job_hunt.resume_score ?? "-"} / 100</strong>
+                  </div>
+                  <div className="score-tile">
+                    <span>LinkedIn</span>
+                    <strong>{data.job_hunt.linkedin_score ?? "-"} / 100</strong>
+                  </div>
+                  <div className="score-tile">
+                    <span>GitHub</span>
+                    <strong>{data.job_hunt.github_score ?? "-"} / 100</strong>
+                  </div>
+                  <div className="score-tile">
+                    <span>本週投遞</span>
+                    <strong>
+                      {data.job_hunt.applied_this_week} / {data.job_hunt.weekly_target}
+                    </strong>
+                  </div>
+                  <div className="score-tile">
+                    <span>面試 / 待跟進</span>
+                    <strong>
+                      {data.job_hunt.interviews} / {data.job_hunt.followups_due}
+                    </strong>
+                  </div>
+                </div>
+                <div className="bar bar-lg">
+                  <div
+                    className="fill fill-ready"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.round(
+                          (data.job_hunt.applied_this_week / Math.max(1, data.job_hunt.weekly_target)) * 100,
+                        ),
+                      )}%`,
+                    }}
+                  />
+                </div>
+                <div className="next-step-box">
+                  <strong>📌 今日求職行動：</strong> {data.job_hunt.next_action}
+                </div>
+              </div>
+            )}
+
             <div className="section-note">
               <strong>客觀完整度檢查（拒絕過度設計 / 縫合怪）</strong>：每個專案只看 6 項真實工程證據（README、乾淨 Git、核心測試、CI、決策文件、線上部署），直接告訴你<strong>能不能 Deploy</strong> 與<strong>唯一最該做的下一步</strong>。
             </div>

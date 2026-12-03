@@ -114,25 +114,39 @@
       "total_lessons": 20
     }
   ],
-  "generated_at": "2026-12-03T12:28:46.031155+00:00",
+  "generated_at": "2026-12-03T13:25:25.031052+00:00",
   "guard_private": "OK — Safe to run local Ollama",
   "guard_public": "OK — Safe to run local Ollama",
   "health": {
-    "battery_percent": null,
-    "captured_at": "2026-12-03T12:28:45.830564Z",
-    "cpu_usage_percent": 5.69444465637207,
+    "battery_percent": 100.0,
+    "captured_at": "2026-12-03T13:25:24.892931Z",
+    "cpu_usage_percent": 13.220553398132324,
     "memory_pressure": "normal",
     "ollama_cpu_percent": 0.0,
     "ollama_rss_mb": 0.0,
     "ollama_running": false,
     "on_ac_power": true,
     "ram_total_gb": 36.0,
-    "ram_usage_percent": 57.8574710422092,
-    "ram_used_gb": 20.828689575195312,
+    "ram_usage_percent": 64.48919508192274,
+    "ram_used_gb": 23.216110229492188,
     "swap_used_gb": 0.0,
-    "thermal_level": "unknown"
+    "thermal_level": "nominal"
   },
   "hints": [],
+  "job_hunt": {
+    "active_applications": 0,
+    "applied_this_week": 0,
+    "followups_due": 0,
+    "github_score": 75,
+    "interviews": 0,
+    "linkedin_score": 85,
+    "market_postings": 37,
+    "next_action": "本週投遞 0/10：再精準投 2 份 Brisbane / AU-Remote 職缺並用 funnel.py add 打卡！",
+    "offers": 0,
+    "resume_score": 93,
+    "total_applied": 0,
+    "weekly_target": 10
+  },
   "projects": [
     {
       "checks": [
@@ -212,14 +226,14 @@
           "weight": 15
         },
         {
-          "detail": "Branch 'main' has 1 uncommitted path(s)",
+          "detail": "Branch 'main' has 17 uncommitted path(s)",
           "key": "git",
           "label": "Clean Git Working Tree",
           "passed": false,
           "weight": 15
         },
         {
-          "detail": "13 test file(s)/module(s) detected",
+          "detail": "14 test file(s)/module(s) detected",
           "key": "tests",
           "label": "Automated Tests",
           "passed": true,
@@ -254,7 +268,7 @@
       "git_branch": "main",
       "id": "learnforge",
       "improvements": [
-        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。"
+        "整理並提交目前的 17 個未提交變更，避免本機進度卡住無法部署。"
       ],
       "live_url": "https://learnforge-alpha.vercel.app",
       "name": "LearnForge",
@@ -269,7 +283,7 @@
         "MCP",
         "React"
       ],
-      "uncommitted_files": 1
+      "uncommitted_files": 17
     },
     {
       "checks": [
@@ -459,7 +473,7 @@
       "completeness_pct": 60,
       "concrete_next_step": "核心條件已達標（60%）：先把 22 個變更 commit/push，立刻部署到線上取得 Demo 連結。",
       "core_pain_solved": "Reusable UI primitives and visual craft showcase.",
-      "days_since_last_commit": 218,
+      "days_since_last_commit": 219,
       "git_branch": "master",
       "id": "atelier-system-lab",
       "improvements": [

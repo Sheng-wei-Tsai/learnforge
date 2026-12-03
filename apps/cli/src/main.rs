@@ -9,7 +9,8 @@ use learnforge_ingest::{Ingestor, import_takeout_subscriptions};
 use learnforge_mcp::run_stdio_server;
 use learnforge_media::{generate_narrated_short, prepare_highlight_clip};
 use learnforge_portfolio::{
-    CoursesFile, PortfolioFile, infer_course_id_from_url, log_course_lesson, scan_portfolio,
+    CoursesFile, PortfolioFile, infer_course_id_from_url, load_job_hunt_summary, log_course_lesson,
+    scan_portfolio,
 };
 use learnforge_radar::run_watch_loop;
 use learnforge_storage::Store;
@@ -146,6 +147,16 @@ enum Commands {
         #[arg(long, default_value_t = 4789)]
         port: u16,
     },
+
+    /// Send an iPhone push notification via ntfy.sh with today's Job Hunt scores, funnel progress, due follow-ups, and review nudge
+    Notify {
+        /// Private ntfy.sh topic name (or set LEARNFORGE_NTFY_TOPIC / macOS Keychain 'learnforge-ntfy-topic')
+        #[arg(long)]
+        topic: Option<String>,
+        /// Preview the notification payload without sending
+        #[arg(long)]
+        dry_run: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -237,6 +248,9 @@ async fn main() -> Result<()> {
             cmd_export_web(&cfg, &cli.portfolio, &cli.courses, &output)?
         }
         Commands::CaptureServer { port } => cmd_capture_server(&cfg, &cli.courses, port).await?,
+        Commands::Notify { topic, dry_run } => {
+            cmd_notify(&cfg, &cli.portfolio, topic.as_deref(), dry_run).await?
+        }
     }
 
     Ok(())
@@ -674,6 +688,7 @@ fn cmd_export_web(
     let courses = CoursesFile::load(courses_path)
         .map(|c| c.views())
         .unwrap_or_default();
+    let job_hunt = load_job_hunt_summary(&cfg.paths.job_search_dir, 10);
 
     let snapshot = serde_json::json!({
         "generated_at": Utc::now().to_rfc3339(),
@@ -685,6 +700,7 @@ fn cmd_export_web(
         "hints": store.recent_project_hints(10)?,
         "projects": projects,
         "courses": courses,
+        "job_hunt": job_hunt,
         "health": health,
         "guard_public": guard_public,
         "guard_private": guard_private,
@@ -783,4 +799,116 @@ async fn cmd_capture_server(cfg: &AppConfig, courses_path: &Path, port: u16) -> 
         );
         let _ = stream.write_all(response.as_bytes()).await;
     }
+}
+
+fn resolve_ntfy_topic(cli_topic: Option<&str>) -> Option<String> {
+    if let Some(t) = cli_topic
+        && !t.trim().is_empty()
+    {
+        return Some(t.trim().to_string());
+    }
+    if let Ok(env_t) = std::env::var("LEARNFORGE_NTFY_TOPIC")
+        && !env_t.trim().is_empty()
+    {
+        return Some(env_t.trim().to_string());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(out) = std::process::Command::new("/usr/bin/security")
+            .args(["find-generic-password", "-s", "learnforge-ntfy-topic", "-w"])
+            .output()
+            && out.status.success()
+        {
+            let val = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !val.is_empty() {
+                return Some(val);
+            }
+        }
+    }
+    None
+}
+
+async fn cmd_notify(
+    cfg: &AppConfig,
+    portfolio_path: &Path,
+    cli_topic: Option<&str>,
+    dry_run: bool,
+) -> Result<()> {
+    let store = Store::open(&cfg.db_path())?;
+    let status = store.status_summary()?;
+    let jh = load_job_hunt_summary(&cfg.paths.job_search_dir, 10);
+    let ready_project = PortfolioFile::load(portfolio_path)
+        .ok()
+        .map(|p| scan_portfolio(&p))
+        .unwrap_or_default()
+        .into_iter()
+        .find(|p| p.ready_to_deploy && p.live_url.is_none());
+
+    let scores = format!(
+        "Resume {} | LI {} | GH {}",
+        jh.resume_score
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| "-".into()),
+        jh.linkedin_score
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| "-".into()),
+        jh.github_score
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| "-".into()),
+    );
+
+    let mut lines = vec![
+        format!(
+            "📊 {scores} · 本週投遞 {}/{}",
+            jh.applied_this_week, jh.weekly_target
+        ),
+        format!("🎯 {}", jh.next_action),
+    ];
+    if let Some(proj) = ready_project {
+        lines.push(format!(
+            "🚀 待部署：{} ({}%)",
+            proj.name, proj.completeness_pct
+        ));
+    }
+    if status.due_now > 0 {
+        lines.push(format!("🧠 今日待複習 FSRS 卡片：{} 張", status.due_now));
+    }
+
+    let title = if jh.followups_due > 0 {
+        format!("Brisbane Job Hunt · {} 筆到期 Follow-up!", jh.followups_due)
+    } else {
+        "LearnForge · Brisbane 求職與學習提醒".into()
+    };
+    let body = lines.join("\n");
+
+    if dry_run {
+        println!("=== ntfy Push Preview ===");
+        println!("Title: {title}");
+        println!("{body}");
+        println!("Click: https://learnforge-alpha.vercel.app");
+        return Ok(());
+    }
+
+    let topic = resolve_ntfy_topic(cli_topic).ok_or_else(|| {
+        anyhow::anyhow!(
+            "no ntfy topic configured; pass --topic <secret-topic>, set LEARNFORGE_NTFY_TOPIC, or save to Keychain 'learnforge-ntfy-topic'"
+        )
+    })?;
+
+    let url = format!("https://ntfy.sh/{topic}");
+    let client = reqwest::Client::new();
+    let resp = client
+        .post(&url)
+        .header("Title", &title)
+        .header("Tags", "briefcase,rocket")
+        .header("Click", "https://learnforge-alpha.vercel.app")
+        .body(body)
+        .send()
+        .await?;
+
+    if !resp.status().is_success() {
+        anyhow::bail!("ntfy.sh returned HTTP {}", resp.status());
+    }
+    println!("Sent iPhone push notification to https://ntfy.sh/{topic}");
+    Ok(())
 }

@@ -846,6 +846,7 @@ dependencies = [
  "learnforge-radar",
  "learnforge-storage",
  "learnforge-wiki",
+ "reqwest",
  "serde_json",
  "tokio",
  "tracing",
@@ -923,6 +924,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "serde",
+ "serde_json",
  "toml",
  "walkdir",
 ]

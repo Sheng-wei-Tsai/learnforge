@@ -148,6 +148,21 @@ export interface CourseProgressView {
   nudge: string | null;
 }
 
+export interface JobHuntSummary {
+  resume_score: number | null;
+  linkedin_score: number | null;
+  github_score: number | null;
+  market_postings: number;
+  total_applied: number;
+  applied_this_week: number;
+  weekly_target: number;
+  active_applications: number;
+  interviews: number;
+  offers: number;
+  followups_due: number;
+  next_action: string;
+}
+
 export interface DashboardPayload {
   status: StatusSummary;
   skill_tree: SkillLevel[];
@@ -157,6 +172,7 @@ export interface DashboardPayload {
   hints: ProjectHintRecord[];
   projects: ProjectReadinessReport[];
   courses: CourseProgressView[];
+  job_hunt?: JobHuntSummary;
   health: SystemSnapshot;
   guard_public: string;
   guard_private: string;
