@@ -114,21 +114,21 @@
       "total_lessons": 20
     }
   ],
-  "generated_at": "2026-12-03T12:12:29.945017+00:00",
+  "generated_at": "2026-12-03T12:28:46.031155+00:00",
   "guard_private": "OK — Safe to run local Ollama",
   "guard_public": "OK — Safe to run local Ollama",
   "health": {
     "battery_percent": null,
-    "captured_at": "2026-12-03T12:12:29.367311Z",
-    "cpu_usage_percent": 49.03300094604492,
+    "captured_at": "2026-12-03T12:28:45.830564Z",
+    "cpu_usage_percent": 5.69444465637207,
     "memory_pressure": "normal",
     "ollama_cpu_percent": 0.0,
     "ollama_rss_mb": 0.0,
     "ollama_running": false,
     "on_ac_power": true,
     "ram_total_gb": 36.0,
-    "ram_usage_percent": 63.29239739312066,
-    "ram_used_gb": 22.785263061523438,
+    "ram_usage_percent": 57.8574710422092,
+    "ram_used_gb": 20.828689575195312,
     "swap_used_gb": 0.0,
     "thermal_level": "unknown"
   },
@@ -205,17 +205,17 @@
     {
       "checks": [
         {
-          "detail": "README.md (4407 bytes)",
+          "detail": "README.md (4529 bytes)",
           "key": "readme",
           "label": "Clear README & Setup",
           "passed": true,
           "weight": 15
         },
         {
-          "detail": "Branch 'main' clean",
+          "detail": "Branch 'main' has 1 uncommitted path(s)",
           "key": "git",
           "label": "Clean Git Working Tree",
-          "passed": true,
+          "passed": false,
           "weight": 15
         },
         {
@@ -240,28 +240,28 @@
           "weight": 15
         },
         {
-          "detail": "Deploy config detected — ready to publish a live URL",
+          "detail": "Live URL configured and ready to share",
           "key": "deploy",
           "label": "Live Demo Published",
-          "passed": false,
+          "passed": true,
           "weight": 20
         }
       ],
-      "completeness_pct": 90,
-      "concrete_next_step": "測試與設定都齊了！不要再加功能，現在就部署上線並把 live_url 填進 portfolio.toml。",
+      "completeness_pct": 85,
+      "concrete_next_step": "已達求職展示標準！不要再過度堆功能，直接放進履歷並準備 2 分鐘架構口述。",
       "core_pain_solved": "Native macOS Rust AI learning agent with Anti-Slop filter, FSRS reviews, MCP Server, and Resource Guard.",
       "days_since_last_commit": 0,
       "git_branch": "main",
       "id": "learnforge",
       "improvements": [
-        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。"
       ],
-      "live_url": null,
+      "live_url": "https://learnforge-alpha.vercel.app",
       "name": "LearnForge",
       "ready_to_deploy": true,
       "repo_url": "https://github.com/Sheng-wei-Tsai/learnforge",
       "role_focus": "AI Systems / Software Engineer",
-      "ship_verdict": "READY TO DEPLOY NOW",
+      "ship_verdict": "SHIPPED & SHOWCASE-READY",
       "target_stack": [
         "Rust",
         "Tauri v2",
@@ -269,7 +269,7 @@
         "MCP",
         "React"
       ],
-      "uncommitted_files": 0
+      "uncommitted_files": 1
     },
     {
       "checks": [

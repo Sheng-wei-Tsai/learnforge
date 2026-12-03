@@ -17,6 +17,7 @@ role_focus = "AI Systems / Software Engineer"
 core_pain_solved = "Native macOS Rust AI learning agent with Anti-Slop filter, FSRS reviews, MCP Server, and Resource Guard."
 local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/learnforge"
 repo_url = "https://github.com/Sheng-wei-Tsai/learnforge"
+live_url = "https://learnforge-alpha.vercel.app"
 target_stack = ["Rust", "Tauri v2", "SQLite FTS5", "MCP", "React"]
 
 [[projects]]

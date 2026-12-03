@@ -1,5 +1,7 @@
 # LearnForge
 
+> **Live Interactive Web / iPhone PWA Demo**: [https://learnforge-alpha.vercel.app](https://learnforge-alpha.vercel.app)
+
 **Native macOS Rust + Tauri v2 personal AI learning agent** — curates high-signal engineering knowledge & local courses into Obsidian Wiki cards with Mermaid diagrams, concrete **real-world production case studies** for System Design / DSA, **FSRS Day 1/3/7/21** spaced repetition, **macOS FSEvents Project Radar**, a built-in **MCP Server**, and a **macOS Resource & Thermal Guard**.
 
 ## Key Engineering Highlights
