@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "learnforge": {
+      "command": "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/learnforge/target/release/learnforge",
+      "args": [
+        "--config",
+        "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/learnforge/config/learnforge.toml",
+        "--sources",
+        "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/learnforge/config/sources.toml",
+        "mcp"
+      ]
+    }
+  }
+}

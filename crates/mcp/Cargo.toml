@@ -1,0 +1,11 @@
+[package]
+name = "learnforge-mcp"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+learnforge-core = { path = "../core" }
+learnforge-storage = { path = "../storage" }
+serde_json.workspace = true

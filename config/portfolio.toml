@@ -1,0 +1,54 @@
+# Tracked Portfolio Projects — Objective Ship-Readiness Monitor
+# Focus on a small set of clean, shippable products (anti-Frankenstein discipline).
+
+[[projects]]
+id = "devfolio-advisor"
+name = "Devfolio Advisor"
+role_focus = "AI Product Engineer / Full-Stack"
+core_pain_solved = "Deterministic AI review workbench & structured evaluation for developer portfolios."
+local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/devfolio-advisor"
+repo_url = "https://github.com/Sheng-wei-Tsai/devfolio-advisor"
+target_stack = ["TypeScript", "Next.js", "AI Evals", "CI"]
+
+[[projects]]
+id = "learnforge"
+name = "LearnForge"
+role_focus = "AI Systems / Software Engineer"
+core_pain_solved = "Native macOS Rust AI learning agent with Anti-Slop filter, FSRS reviews, MCP Server, and Resource Guard."
+local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/learnforge"
+repo_url = "https://github.com/Sheng-wei-Tsai/learnforge"
+target_stack = ["Rust", "Tauri v2", "SQLite FTS5", "MCP", "React"]
+
+[[projects]]
+id = "gradland"
+name = "Gradland"
+role_focus = "Full-Stack / Product Engineer"
+core_pain_solved = "End-to-end career platform with auth, AI integrations, and 1,000+ automated tests."
+local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/gradland"
+repo_url = "https://github.com/Sheng-wei-Tsai/gradland"
+target_stack = ["TypeScript", "React", "Node 22", "AI"]
+
+[[projects]]
+id = "get-the-it-job"
+name = "Get The IT Job"
+role_focus = "Backend / Full-Stack (Go + Web)"
+core_pain_solved = "Clean Go API boundaries and job application tracking workflow."
+local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/get-the-IT-job"
+repo_url = "https://github.com/Sheng-wei-Tsai/get-the-IT-job"
+target_stack = ["Go", "Next.js", "SQL", "REST API"]
+
+[[projects]]
+id = "atelier-system-lab"
+name = "Atelier System Lab"
+role_focus = "Frontend / Design Systems"
+core_pain_solved = "Reusable UI primitives and visual craft showcase."
+local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/atelier-system-lab"
+target_stack = ["TypeScript", "React", "Design System"]
+
+[[projects]]
+id = "neoquest-nvim"
+name = "NeoQuest.nvim"
+role_focus = "Developer Tools / Craft"
+core_pain_solved = "Gamified Neovim learning plugin inside the editor."
+local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/neoquest.nvim"
+target_stack = ["Lua", "Neovim"]

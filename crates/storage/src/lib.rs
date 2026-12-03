@@ -1,0 +1,1101 @@
+use anyhow::{Context, Result, anyhow};
+use chrono::{DateTime, Duration, Utc};
+use learnforge_core::{RawItem, RealWorldCase, SynthesizedConcept, TelemetryRecord};
+use learnforge_game::{
+    FsrsState, ReviewRating, SkillLevel, schedule_next_review, skill_level_from_xp,
+};
+use rusqlite::{Connection, params};
+use serde::{Deserialize, Serialize};
+use std::path::Path;
+use uuid::Uuid;
+
+pub struct Store {
+    conn: Connection,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SearchHit {
+    pub slug: String,
+    pub title: String,
+    pub skill_domain: String,
+    pub tldr: String,
+    pub wiki_path: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConceptSummary {
+    pub id: String,
+    pub slug: String,
+    pub title: String,
+    pub skill_domain: String,
+    pub category: String,
+    pub difficulty: String,
+    pub signal_score: u8,
+    pub tldr: String,
+    pub mental_model: String,
+    pub mermaid_diagram: String,
+    pub real_world_cases: Vec<RealWorldCase>,
+    pub wiki_path: String,
+    pub source_name: String,
+    pub source_url: String,
+    pub clip_path: Option<String>,
+    pub tags: Vec<String>,
+    pub learned_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StoredQuiz {
+    pub id: String,
+    pub concept_slug: String,
+    pub concept_title: String,
+    pub skill_domain: String,
+    pub question_type: String,
+    pub prompt: String,
+    pub options: Vec<String>,
+    pub correct_index: usize,
+    pub explanation: String,
+    pub xp_reward: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReviewItem {
+    pub concept_slug: String,
+    pub title: String,
+    pub skill_domain: String,
+    pub tldr: String,
+    pub mermaid_diagram: String,
+    pub due_at: String,
+    pub reps: i64,
+    pub wiki_path: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DailyQuestState {
+    pub date: String,
+    pub xp_earned: i64,
+    pub streak_count: i64,
+    pub completed_stages: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProjectHintRecord {
+    pub id: String,
+    pub project_name: String,
+    pub file_context: String,
+    pub concept_slug: String,
+    pub concept_title: String,
+    pub concept_tldr: String,
+    pub wiki_path: String,
+    pub similarity_score: f64,
+    pub user_feedback: Option<String>,
+    pub shown_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TelemetrySummary {
+    pub total_runs: i64,
+    pub local_runs: i64,
+    pub cloud_runs: i64,
+    pub overloaded_events: i64,
+    pub peak_ollama_rss_mb: f64,
+    pub avg_local_latency_ms: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StatusSummary {
+    pub total_concepts: i64,
+    pub total_quizzes: i64,
+    pub due_now: i64,
+    pub due_within_7_days: i64,
+    pub total_xp: i64,
+    pub current_streak: i64,
+    pub today_stages_completed: i64,
+}
+
+impl Store {
+    pub fn open(path: &Path) -> Result<Self> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)
+                .with_context(|| format!("failed to create db dir {}", parent.display()))?;
+        }
+        let conn = Connection::open(path)
+            .with_context(|| format!("failed to open sqlite db at {}", path.display()))?;
+        let store = Self { conn };
+        store.migrate()?;
+        Ok(store)
+    }
+
+    pub fn open_in_memory() -> Result<Self> {
+        let conn = Connection::open_in_memory()?;
+        let store = Self { conn };
+        store.migrate()?;
+        Ok(store)
+    }
+
+    fn migrate(&self) -> Result<()> {
+        self.conn.execute_batch(
+            "
+            PRAGMA journal_mode = WAL;
+            PRAGMA foreign_keys = ON;
+
+            CREATE TABLE IF NOT EXISTS items (
+                id TEXT PRIMARY KEY,
+                source_id TEXT NOT NULL,
+                source_name TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                title TEXT NOT NULL,
+                url_or_path TEXT NOT NULL,
+                content_hash TEXT NOT NULL UNIQUE,
+                clip_path TEXT,
+                fetched_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS concepts (
+                id TEXT PRIMARY KEY,
+                item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+                slug TEXT NOT NULL UNIQUE,
+                title TEXT NOT NULL,
+                skill_domain TEXT NOT NULL,
+                category TEXT NOT NULL DEFAULT 'engineering',
+                difficulty TEXT NOT NULL DEFAULT 'intermediate',
+                signal_score INTEGER NOT NULL DEFAULT 80,
+                tldr TEXT NOT NULL,
+                mental_model TEXT NOT NULL,
+                mermaid_diagram TEXT NOT NULL,
+                real_world_cases_json TEXT NOT NULL DEFAULT '[]',
+                wiki_path TEXT NOT NULL,
+                tags_json TEXT NOT NULL,
+                learned_at TEXT NOT NULL
+            );
+
+            CREATE VIRTUAL TABLE IF NOT EXISTS concepts_fts USING fts5(
+                slug UNINDEXED,
+                title,
+                tldr,
+                mental_model,
+                tags
+            );
+
+            CREATE TABLE IF NOT EXISTS quizzes (
+                id TEXT PRIMARY KEY,
+                concept_id TEXT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+                question_type TEXT NOT NULL,
+                prompt TEXT NOT NULL,
+                options_json TEXT NOT NULL,
+                correct_index INTEGER NOT NULL,
+                explanation TEXT NOT NULL,
+                xp_reward INTEGER NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS fsrs_cards (
+                concept_id TEXT PRIMARY KEY REFERENCES concepts(id) ON DELETE CASCADE,
+                stability REAL NOT NULL,
+                difficulty REAL NOT NULL,
+                reps INTEGER NOT NULL,
+                lapses INTEGER NOT NULL,
+                state TEXT NOT NULL,
+                due_at TEXT NOT NULL,
+                last_review_at TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS daily_quests (
+                date TEXT PRIMARY KEY,
+                xp_earned INTEGER NOT NULL DEFAULT 0,
+                streak_count INTEGER NOT NULL DEFAULT 0,
+                completed_stages INTEGER NOT NULL DEFAULT 0
+            );
+
+            CREATE TABLE IF NOT EXISTS domain_xp (
+                skill_domain TEXT PRIMARY KEY,
+                xp INTEGER NOT NULL DEFAULT 0
+            );
+
+            CREATE TABLE IF NOT EXISTS project_hints (
+                id TEXT PRIMARY KEY,
+                project_name TEXT NOT NULL,
+                file_context TEXT NOT NULL,
+                concept_id TEXT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+                similarity_score REAL NOT NULL,
+                user_feedback TEXT,
+                shown_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS telemetry_runs (
+                id TEXT PRIMARY KEY,
+                recorded_at TEXT NOT NULL,
+                provider TEXT NOT NULL,
+                model TEXT NOT NULL,
+                task_kind TEXT NOT NULL,
+                decision TEXT NOT NULL,
+                latency_ms INTEGER NOT NULL,
+                ram_before_pct REAL NOT NULL,
+                ram_after_pct REAL NOT NULL,
+                ollama_rss_mb REAL NOT NULL,
+                cpu_before_pct REAL NOT NULL,
+                memory_pressure TEXT NOT NULL,
+                overloaded INTEGER NOT NULL
+            );
+            ",
+        )?;
+        // Backwards-compatible column migrations for existing local DBs.
+        let _ = self.conn.execute(
+            "ALTER TABLE concepts ADD COLUMN category TEXT NOT NULL DEFAULT 'engineering'",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE concepts ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'intermediate'",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE concepts ADD COLUMN signal_score INTEGER NOT NULL DEFAULT 80",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE concepts ADD COLUMN real_world_cases_json TEXT NOT NULL DEFAULT '[]'",
+            [],
+        );
+        Ok(())
+    }
+
+    pub fn has_item_hash(&self, content_hash: &str) -> Result<bool> {
+        let count: i64 = self.conn.query_row(
+            "SELECT COUNT(1) FROM items WHERE content_hash = ?1",
+            params![content_hash],
+            |row| row.get(0),
+        )?;
+        Ok(count > 0)
+    }
+
+    pub fn save_concept(
+        &mut self,
+        item: &RawItem,
+        concept: &SynthesizedConcept,
+        wiki_path: &str,
+        clip_path: Option<&str>,
+    ) -> Result<String> {
+        let tx = self.conn.transaction()?;
+        let now = Utc::now();
+        let concept_id = Uuid::new_v4().to_string();
+
+        tx.execute(
+            "INSERT INTO items (id, source_id, source_name, kind, title, url_or_path, content_hash, clip_path, fetched_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                item.id,
+                item.source_id,
+                item.source_name,
+                item.kind.to_string(),
+                item.title,
+                item.url_or_path,
+                item.content_hash,
+                clip_path,
+                item.fetched_at.to_rfc3339(),
+            ],
+        )?;
+
+        let tags_json = serde_json::to_string(&concept.tags)?;
+        let tags_space = format!(
+            "{} {} {}",
+            concept.category,
+            concept.difficulty,
+            concept.tags.join(" ")
+        );
+        let cases_json = serde_json::to_string(&concept.real_world_cases)?;
+
+        tx.execute(
+            "INSERT INTO concepts (id, item_id, slug, title, skill_domain, category, difficulty, signal_score, tldr, mental_model, mermaid_diagram, real_world_cases_json, wiki_path, tags_json, learned_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+            params![
+                concept_id,
+                item.id,
+                concept.slug,
+                concept.title,
+                concept.skill_domain.to_string(),
+                concept.category,
+                concept.difficulty,
+                concept.signal_score as i64,
+                concept.tldr,
+                concept.mental_model,
+                concept.mermaid_diagram,
+                cases_json,
+                wiki_path,
+                tags_json,
+                now.to_rfc3339(),
+            ],
+        )?;
+
+        tx.execute(
+            "INSERT INTO concepts_fts (slug, title, tldr, mental_model, tags)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![
+                concept.slug,
+                concept.title,
+                concept.tldr,
+                concept.mental_model,
+                tags_space,
+            ],
+        )?;
+
+        for quiz in &concept.quizzes {
+            let quiz_id = Uuid::new_v4().to_string();
+            let options_json = serde_json::to_string(&quiz.options)?;
+            tx.execute(
+                "INSERT INTO quizzes (id, concept_id, question_type, prompt, options_json, correct_index, explanation, xp_reward)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                params![
+                    quiz_id,
+                    concept_id,
+                    quiz.question_type,
+                    quiz.prompt,
+                    options_json,
+                    quiz.correct_index as i64,
+                    quiz.explanation,
+                    quiz.xp_reward as i64,
+                ],
+            )?;
+        }
+
+        // First active-recall checkpoint at Day +3.
+        let first_review_due = now + Duration::days(3);
+        tx.execute(
+            "INSERT INTO fsrs_cards (concept_id, stability, difficulty, reps, lapses, state, due_at, last_review_at)
+             VALUES (?1, 3.0, 5.0, 0, 0, 'new', ?2, NULL)",
+            params![concept_id, first_review_due.to_rfc3339()],
+        )?;
+
+        tx.commit()?;
+        Ok(concept_id)
+    }
+
+    pub fn list_concepts(&self, limit: usize) -> Result<Vec<ConceptSummary>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT c.id, c.slug, c.title, c.skill_domain, c.category, c.difficulty,
+                    c.signal_score, c.tldr, c.mental_model, c.mermaid_diagram,
+                    c.real_world_cases_json, c.wiki_path, i.source_name, i.url_or_path,
+                    i.clip_path, c.tags_json, c.learned_at
+             FROM concepts c
+             JOIN items i ON i.id = c.item_id
+             ORDER BY c.learned_at DESC
+             LIMIT ?1",
+        )?;
+
+        let rows = stmt.query_map(params![limit as i64], |row| {
+            let cases_raw: String = row.get(10)?;
+            let tags_raw: String = row.get(15)?;
+            let real_world_cases: Vec<RealWorldCase> =
+                serde_json::from_str(&cases_raw).unwrap_or_default();
+            let tags: Vec<String> = serde_json::from_str(&tags_raw).unwrap_or_default();
+            Ok(ConceptSummary {
+                id: row.get(0)?,
+                slug: row.get(1)?,
+                title: row.get(2)?,
+                skill_domain: row.get(3)?,
+                category: row.get(4)?,
+                difficulty: row.get(5)?,
+                signal_score: row.get::<_, i64>(6)?.clamp(0, 100) as u8,
+                tldr: row.get(7)?,
+                mental_model: row.get(8)?,
+                mermaid_diagram: row.get(9)?,
+                real_world_cases,
+                wiki_path: row.get(11)?,
+                source_name: row.get(12)?,
+                source_url: row.get(13)?,
+                clip_path: row.get(14)?,
+                tags,
+                learned_at: row.get(16)?,
+            })
+        })?;
+
+        let mut list = Vec::new();
+        for r in rows {
+            list.push(r?);
+        }
+        Ok(list)
+    }
+
+    pub fn get_concept_by_slug(&self, slug: &str) -> Result<Option<ConceptSummary>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT c.id, c.slug, c.title, c.skill_domain, c.category, c.difficulty,
+                    c.signal_score, c.tldr, c.mental_model, c.mermaid_diagram,
+                    c.real_world_cases_json, c.wiki_path, i.source_name, i.url_or_path,
+                    i.clip_path, c.tags_json, c.learned_at
+             FROM concepts c
+             JOIN items i ON i.id = c.item_id
+             WHERE c.slug = ?1",
+        )?;
+
+        let mut rows = stmt.query_map(params![slug], |row| {
+            let cases_raw: String = row.get(10)?;
+            let tags_raw: String = row.get(15)?;
+            let real_world_cases: Vec<RealWorldCase> =
+                serde_json::from_str(&cases_raw).unwrap_or_default();
+            let tags: Vec<String> = serde_json::from_str(&tags_raw).unwrap_or_default();
+            Ok(ConceptSummary {
+                id: row.get(0)?,
+                slug: row.get(1)?,
+                title: row.get(2)?,
+                skill_domain: row.get(3)?,
+                category: row.get(4)?,
+                difficulty: row.get(5)?,
+                signal_score: row.get::<_, i64>(6)?.clamp(0, 100) as u8,
+                tldr: row.get(7)?,
+                mental_model: row.get(8)?,
+                mermaid_diagram: row.get(9)?,
+                real_world_cases,
+                wiki_path: row.get(11)?,
+                source_name: row.get(12)?,
+                source_url: row.get(13)?,
+                clip_path: row.get(14)?,
+                tags,
+                learned_at: row.get(16)?,
+            })
+        })?;
+
+        match rows.next() {
+            Some(r) => Ok(Some(r?)),
+            None => Ok(None),
+        }
+    }
+
+    pub fn list_recent_quizzes(&self, limit: usize) -> Result<Vec<StoredQuiz>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT q.id, c.slug, c.title, c.skill_domain, q.question_type,
+                    q.prompt, q.options_json, q.correct_index, q.explanation, q.xp_reward
+             FROM quizzes q
+             JOIN concepts c ON c.id = q.concept_id
+             ORDER BY c.learned_at DESC
+             LIMIT ?1",
+        )?;
+
+        let rows = stmt.query_map(params![limit as i64], |row| {
+            let options_raw: String = row.get(6)?;
+            let options: Vec<String> = serde_json::from_str(&options_raw).unwrap_or_default();
+            Ok(StoredQuiz {
+                id: row.get(0)?,
+                concept_slug: row.get(1)?,
+                concept_title: row.get(2)?,
+                skill_domain: row.get(3)?,
+                question_type: row.get(4)?,
+                prompt: row.get(5)?,
+                options,
+                correct_index: row.get::<_, i64>(7)? as usize,
+                explanation: row.get(8)?,
+                xp_reward: row.get(9)?,
+            })
+        })?;
+
+        let mut list = Vec::new();
+        for r in rows {
+            list.push(r?);
+        }
+        Ok(list)
+    }
+
+    pub fn search_concepts(&self, query: &str, limit: usize) -> Result<Vec<SearchHit>> {
+        self.search_concepts_filtered(query, None, limit)
+    }
+
+    pub fn search_concepts_filtered(
+        &self,
+        query: &str,
+        tag_filter: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<SearchHit>> {
+        let combined_q = match tag_filter {
+            Some(tag) if !tag.trim().is_empty() => format!("{query} {tag}"),
+            _ => query.to_string(),
+        };
+        let cleaned = combined_q
+            .split(|c: char| !c.is_alphanumeric() && c != '_' && c != '-')
+            .filter(|w| w.len() >= 2)
+            .take(12)
+            .map(|w| format!("\"{}\"", w.replace('"', "")))
+            .collect::<Vec<_>>()
+            .join(" OR ");
+        if cleaned.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let mut stmt = self.conn.prepare(
+            "SELECT c.slug, c.title, c.skill_domain, c.tldr, c.wiki_path, c.tags_json, c.category
+             FROM concepts_fts f
+             JOIN concepts c ON c.slug = f.slug
+             WHERE concepts_fts MATCH ?1
+             ORDER BY bm25(concepts_fts)
+             LIMIT ?2",
+        )?;
+
+        let fetch_limit = if tag_filter.is_some() {
+            (limit * 3) as i64
+        } else {
+            limit as i64
+        };
+        let rows = stmt.query_map(params![cleaned, fetch_limit], |row| {
+            Ok((
+                SearchHit {
+                    slug: row.get(0)?,
+                    title: row.get(1)?,
+                    skill_domain: row.get(2)?,
+                    tldr: row.get(3)?,
+                    wiki_path: row.get(4)?,
+                },
+                row.get::<_, String>(5)?,
+                row.get::<_, String>(6)?,
+            ))
+        })?;
+
+        let mut hits = Vec::new();
+        for row in rows {
+            let (hit, tags_json, category) = row?;
+            if let Some(tag) = tag_filter {
+                let needle = tag.to_ascii_lowercase();
+                if !tags_json.to_ascii_lowercase().contains(&needle)
+                    && !category.to_ascii_lowercase().contains(&needle)
+                    && !hit.skill_domain.to_ascii_lowercase().contains(&needle)
+                {
+                    continue;
+                }
+            }
+            hits.push(hit);
+            if hits.len() >= limit {
+                break;
+            }
+        }
+        Ok(hits)
+    }
+
+    pub fn upcoming_reviews(&self, within_days: i64) -> Result<Vec<ReviewItem>> {
+        let cutoff = (Utc::now() + Duration::days(within_days)).to_rfc3339();
+        let mut stmt = self.conn.prepare(
+            "SELECT c.slug, c.title, c.skill_domain, c.tldr, c.mermaid_diagram,
+                    f.due_at, f.reps, c.wiki_path
+             FROM fsrs_cards f
+             JOIN concepts c ON c.id = f.concept_id
+             WHERE f.due_at <= ?1
+             ORDER BY f.due_at ASC
+             LIMIT 20",
+        )?;
+
+        let rows = stmt.query_map(params![cutoff], |row| {
+            Ok(ReviewItem {
+                concept_slug: row.get(0)?,
+                title: row.get(1)?,
+                skill_domain: row.get(2)?,
+                tldr: row.get(3)?,
+                mermaid_diagram: row.get(4)?,
+                due_at: row.get(5)?,
+                reps: row.get(6)?,
+                wiki_path: row.get(7)?,
+            })
+        })?;
+
+        let mut list = Vec::new();
+        for item in rows {
+            list.push(item?);
+        }
+        Ok(list)
+    }
+
+    /// Grades an active-recall review with FSRS, updates due date (3d -> 7d -> 21d),
+    /// and awards XP + updates streak.
+    pub fn submit_review(&mut self, concept_slug: &str, rating: ReviewRating) -> Result<FsrsState> {
+        let (concept_id, skill_domain, stability, difficulty, reps, lapses, state, due_raw): (
+            String,
+            String,
+            f64,
+            f64,
+            i64,
+            i64,
+            String,
+            String,
+        ) = self
+            .conn
+            .query_row(
+                "SELECT c.id, c.skill_domain, f.stability, f.difficulty, f.reps, f.lapses, f.state, f.due_at
+                 FROM concepts c
+                 JOIN fsrs_cards f ON f.concept_id = c.id
+                 WHERE c.slug = ?1",
+                params![concept_slug],
+                |r| {
+                    Ok((
+                        r.get(0)?,
+                        r.get(1)?,
+                        r.get(2)?,
+                        r.get(3)?,
+                        r.get(4)?,
+                        r.get(5)?,
+                        r.get(6)?,
+                        r.get(7)?,
+                    ))
+                },
+            )
+            .with_context(|| format!("concept '{concept_slug}' not found for review"))?;
+
+        let now = Utc::now();
+        let due_at = DateTime::parse_from_rfc3339(&due_raw)
+            .map(|dt| dt.with_timezone(&Utc))
+            .unwrap_or(now);
+
+        let current = FsrsState {
+            stability,
+            difficulty,
+            reps,
+            lapses,
+            state,
+            due_at,
+        };
+        let next = schedule_next_review(&current, rating, now);
+
+        self.conn.execute(
+            "UPDATE fsrs_cards
+             SET stability = ?1, difficulty = ?2, reps = ?3, lapses = ?4, state = ?5, due_at = ?6, last_review_at = ?7
+             WHERE concept_id = ?8",
+            params![
+                next.stability,
+                next.difficulty,
+                next.reps,
+                next.lapses,
+                next.state,
+                next.due_at.to_rfc3339(),
+                now.to_rfc3339(),
+                concept_id,
+            ],
+        )?;
+
+        let xp = match rating {
+            ReviewRating::Again => 10,
+            ReviewRating::Hard => 25,
+            ReviewRating::Good => 40,
+            ReviewRating::Easy => 50,
+        };
+        self.award_xp(xp, Some(&skill_domain), false)?;
+        Ok(next)
+    }
+
+    pub fn award_xp(
+        &self,
+        xp: i64,
+        skill_domain: Option<&str>,
+        increment_stage: bool,
+    ) -> Result<DailyQuestState> {
+        let today = Utc::now().format("%Y-%m-%d").to_string();
+        let yesterday = (Utc::now() - Duration::days(1))
+            .format("%Y-%m-%d")
+            .to_string();
+
+        let prev_streak: i64 = self
+            .conn
+            .query_row(
+                "SELECT streak_count FROM daily_quests WHERE date = ?1",
+                params![yesterday],
+                |r| r.get(0),
+            )
+            .unwrap_or(0);
+
+        let existing: Option<(i64, i64, i64)> = self
+            .conn
+            .query_row(
+                "SELECT xp_earned, streak_count, completed_stages FROM daily_quests WHERE date = ?1",
+                params![today],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .ok();
+
+        let (new_xp, new_streak, new_stages) = match existing {
+            Some((cur_xp, cur_streak, cur_stages)) => {
+                let stages = if increment_stage {
+                    (cur_stages + 1).min(3)
+                } else {
+                    cur_stages
+                };
+                (cur_xp + xp, cur_streak.max(1), stages)
+            }
+            None => {
+                let stages = if increment_stage { 1 } else { 0 };
+                (xp, prev_streak + 1, stages)
+            }
+        };
+
+        self.conn.execute(
+            "INSERT INTO daily_quests (date, xp_earned, streak_count, completed_stages)
+             VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(date) DO UPDATE SET
+                xp_earned = excluded.xp_earned,
+                streak_count = excluded.streak_count,
+                completed_stages = excluded.completed_stages",
+            params![today, new_xp, new_streak, new_stages],
+        )?;
+
+        if let Some(domain) = skill_domain {
+            self.conn.execute(
+                "INSERT INTO domain_xp (skill_domain, xp) VALUES (?1, ?2)
+                 ON CONFLICT(skill_domain) DO UPDATE SET xp = xp + excluded.xp",
+                params![domain, xp],
+            )?;
+        }
+
+        Ok(DailyQuestState {
+            date: today,
+            xp_earned: new_xp,
+            streak_count: new_streak,
+            completed_stages: new_stages,
+        })
+    }
+
+    pub fn skill_tree(&self) -> Result<Vec<SkillLevel>> {
+        let domains = [
+            "ai_workflow",
+            "system_design",
+            "dsa_algorithms",
+            "reverse_eng",
+            "rust_systems",
+            "frontend_craft",
+        ];
+
+        let mut tree = Vec::new();
+        for domain in domains {
+            let xp: i64 = self
+                .conn
+                .query_row(
+                    "SELECT COALESCE(xp, 0) FROM domain_xp WHERE skill_domain = ?1",
+                    params![domain],
+                    |r| r.get(0),
+                )
+                .unwrap_or(0);
+            let count: i64 = self
+                .conn
+                .query_row(
+                    "SELECT COUNT(1) FROM concepts WHERE skill_domain = ?1",
+                    params![domain],
+                    |r| r.get(0),
+                )
+                .unwrap_or(0);
+            tree.push(skill_level_from_xp(domain, xp, count));
+        }
+        Ok(tree)
+    }
+
+    /// Checks project-hint cooldowns (max 3/day and 14-day per-concept cooldown).
+    pub fn can_emit_project_hint(&self, concept_slug: &str, max_per_day: i64) -> Result<bool> {
+        let day_ago = (Utc::now() - Duration::hours(24)).to_rfc3339();
+        let today_count: i64 = self.conn.query_row(
+            "SELECT COUNT(1) FROM project_hints WHERE shown_at >= ?1",
+            params![day_ago],
+            |r| r.get(0),
+        )?;
+        if today_count >= max_per_day {
+            return Ok(false);
+        }
+
+        let fortnight_ago = (Utc::now() - Duration::days(14)).to_rfc3339();
+        let recent_same: i64 = self.conn.query_row(
+            "SELECT COUNT(1)
+             FROM project_hints h
+             JOIN concepts c ON c.id = h.concept_id
+             WHERE c.slug = ?1 AND h.shown_at >= ?2",
+            params![concept_slug, fortnight_ago],
+            |r| r.get(0),
+        )?;
+        Ok(recent_same == 0)
+    }
+
+    pub fn record_project_hint(
+        &self,
+        project_name: &str,
+        file_context: &str,
+        concept_slug: &str,
+        similarity_score: f64,
+    ) -> Result<String> {
+        let concept_id: String = self
+            .conn
+            .query_row(
+                "SELECT id FROM concepts WHERE slug = ?1",
+                params![concept_slug],
+                |r| r.get(0),
+            )
+            .map_err(|_| anyhow!("concept '{concept_slug}' not found"))?;
+
+        let id = Uuid::new_v4().to_string();
+        self.conn.execute(
+            "INSERT INTO project_hints (id, project_name, file_context, concept_id, similarity_score, user_feedback, shown_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, NULL, ?6)",
+            params![
+                id,
+                project_name,
+                file_context,
+                concept_id,
+                similarity_score,
+                Utc::now().to_rfc3339(),
+            ],
+        )?;
+        Ok(id)
+    }
+
+    pub fn rate_project_hint(&self, hint_id: &str, feedback: &str) -> Result<()> {
+        self.conn.execute(
+            "UPDATE project_hints SET user_feedback = ?1 WHERE id = ?2",
+            params![feedback, hint_id],
+        )?;
+
+        if feedback == "helpful" {
+            let domain: Option<String> = self
+                .conn
+                .query_row(
+                    "SELECT c.skill_domain
+                     FROM project_hints h
+                     JOIN concepts c ON c.id = h.concept_id
+                     WHERE h.id = ?1",
+                    params![hint_id],
+                    |r| r.get(0),
+                )
+                .ok();
+            self.award_xp(30, domain.as_deref(), false)?;
+        }
+        Ok(())
+    }
+
+    pub fn recent_project_hints(&self, limit: usize) -> Result<Vec<ProjectHintRecord>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT h.id, h.project_name, h.file_context, c.slug, c.title, c.tldr,
+                    c.wiki_path, h.similarity_score, h.user_feedback, h.shown_at
+             FROM project_hints h
+             JOIN concepts c ON c.id = h.concept_id
+             ORDER BY h.shown_at DESC
+             LIMIT ?1",
+        )?;
+
+        let rows = stmt.query_map(params![limit as i64], |r| {
+            Ok(ProjectHintRecord {
+                id: r.get(0)?,
+                project_name: r.get(1)?,
+                file_context: r.get(2)?,
+                concept_slug: r.get(3)?,
+                concept_title: r.get(4)?,
+                concept_tldr: r.get(5)?,
+                wiki_path: r.get(6)?,
+                similarity_score: r.get(7)?,
+                user_feedback: r.get(8)?,
+                shown_at: r.get(9)?,
+            })
+        })?;
+
+        let mut list = Vec::new();
+        for item in rows {
+            list.push(item?);
+        }
+        Ok(list)
+    }
+
+    pub fn record_telemetry(&self, rec: &TelemetryRecord) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO telemetry_runs (
+                id, recorded_at, provider, model, task_kind, decision,
+                latency_ms, ram_before_pct, ram_after_pct, ollama_rss_mb,
+                cpu_before_pct, memory_pressure, overloaded
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+            params![
+                rec.id,
+                rec.recorded_at.to_rfc3339(),
+                rec.provider,
+                rec.model,
+                rec.task_kind,
+                rec.decision,
+                rec.latency_ms as i64,
+                rec.ram_before_pct,
+                rec.ram_after_pct,
+                rec.ollama_rss_mb,
+                rec.cpu_before_pct,
+                rec.memory_pressure,
+                if rec.overloaded { 1 } else { 0 },
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn telemetry_summary(&self, days: i64) -> Result<TelemetrySummary> {
+        let since: DateTime<Utc> = Utc::now() - Duration::days(days);
+        let since_str = since.to_rfc3339();
+
+        let total_runs: i64 = self.conn.query_row(
+            "SELECT COUNT(1) FROM telemetry_runs WHERE recorded_at >= ?1",
+            params![since_str],
+            |r| r.get(0),
+        )?;
+        let local_runs: i64 = self.conn.query_row(
+            "SELECT COUNT(1) FROM telemetry_runs WHERE recorded_at >= ?1 AND provider = 'ollama'",
+            params![since_str],
+            |r| r.get(0),
+        )?;
+        let cloud_runs: i64 = self.conn.query_row(
+            "SELECT COUNT(1) FROM telemetry_runs WHERE recorded_at >= ?1 AND provider = 'gemini'",
+            params![since_str],
+            |r| r.get(0),
+        )?;
+        let overloaded_events: i64 = self.conn.query_row(
+            "SELECT COUNT(1) FROM telemetry_runs WHERE recorded_at >= ?1 AND overloaded = 1",
+            params![since_str],
+            |r| r.get(0),
+        )?;
+        let peak_ollama_rss_mb: f64 = self.conn.query_row(
+            "SELECT COALESCE(MAX(ollama_rss_mb), 0.0) FROM telemetry_runs WHERE recorded_at >= ?1",
+            params![since_str],
+            |r| r.get(0),
+        )?;
+        let avg_local_latency_ms: f64 = self.conn.query_row(
+            "SELECT COALESCE(AVG(latency_ms), 0.0) FROM telemetry_runs WHERE recorded_at >= ?1 AND provider = 'ollama'",
+            params![since_str],
+            |r| r.get(0),
+        )?;
+
+        Ok(TelemetrySummary {
+            total_runs,
+            local_runs,
+            cloud_runs,
+            overloaded_events,
+            peak_ollama_rss_mb,
+            avg_local_latency_ms,
+        })
+    }
+
+    pub fn status_summary(&self) -> Result<StatusSummary> {
+        let now = Utc::now().to_rfc3339();
+        let seven_days = (Utc::now() + Duration::days(7)).to_rfc3339();
+        let today = Utc::now().format("%Y-%m-%d").to_string();
+
+        let total_concepts: i64 =
+            self.conn
+                .query_row("SELECT COUNT(1) FROM concepts", [], |r| r.get(0))?;
+        let total_quizzes: i64 = self
+            .conn
+            .query_row("SELECT COUNT(1) FROM quizzes", [], |r| r.get(0))?;
+        let due_now: i64 = self.conn.query_row(
+            "SELECT COUNT(1) FROM fsrs_cards WHERE due_at <= ?1",
+            params![now],
+            |r| r.get(0),
+        )?;
+        let due_within_7_days: i64 = self.conn.query_row(
+            "SELECT COUNT(1) FROM fsrs_cards WHERE due_at <= ?1",
+            params![seven_days],
+            |r| r.get(0),
+        )?;
+        let total_xp: i64 = self.conn.query_row(
+            "SELECT COALESCE(SUM(xp_earned), 0) FROM daily_quests",
+            [],
+            |r| r.get(0),
+        )?;
+        let (current_streak, today_stages_completed): (i64, i64) = self
+            .conn
+            .query_row(
+                "SELECT streak_count, completed_stages FROM daily_quests WHERE date = ?1",
+                params![today],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap_or_else(|_| {
+                let latest_streak = self
+                    .conn
+                    .query_row(
+                        "SELECT streak_count FROM daily_quests ORDER BY date DESC LIMIT 1",
+                        [],
+                        |r| r.get(0),
+                    )
+                    .unwrap_or(0);
+                (latest_streak, 0)
+            });
+
+        Ok(StatusSummary {
+            total_concepts,
+            total_quizzes,
+            due_now,
+            due_within_7_days,
+            total_xp,
+            current_streak,
+            today_stages_completed,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use learnforge_core::{ProjectHook, QuizDraft, SkillDomain, SourceKind};
+
+    #[test]
+    fn saves_searches_reviews_and_tracks_project_hint_cooldown() {
+        let mut store = Store::open_in_memory().unwrap();
+        let item = RawItem {
+            id: "item-1".into(),
+            source_id: "yt-ibm".into(),
+            source_name: "IBM Technology".into(),
+            kind: SourceKind::YoutubeChannel,
+            skill_domain: SkillDomain::SystemDesign,
+            title: "Outbox Pattern Explained".into(),
+            url_or_path: "https://youtube.com/watch?v=abc".into(),
+            content: "Transactional outbox prevents dual writes.".into(),
+            content_hash: "hash-123".into(),
+            is_private: false,
+            fetched_at: Utc::now(),
+        };
+        let concept = SynthesizedConcept {
+            slug: "outbox-pattern".into(),
+            title: "Transactional Outbox Pattern".into(),
+            skill_domain: SkillDomain::SystemDesign,
+            category: "system_design".into(),
+            difficulty: "intermediate".into(),
+            signal_score: 91,
+            slop_flags: vec![],
+            tldr: "Avoid dual-write bugs between DB and message broker.".into(),
+            mental_model: "Write domain row and event row in one ACID transaction.".into(),
+            mermaid_diagram: "flowchart LR\n  App --> DB[(DB + Outbox)]\n  Relay --> Broker".into(),
+            key_takeaways: vec!["Single ACID transaction".into()],
+            real_world_cases: vec![RealWorldCase {
+                company_or_system: "Stripe / Payment Webhooks".into(),
+                problem: "Payment succeeded in DB but webhook crashed before sending.".into(),
+                how_concept_solves_it:
+                    "Outbox table written in same transaction guarantees delivery.".into(),
+                interview_pitch:
+                    "Transactional Outbox removes the dual-write race between Postgres and Kafka."
+                        .into(),
+            }],
+            project_hooks: vec![ProjectHook {
+                project: "gradland".into(),
+                idea: "Use outbox for async email notifications".into(),
+            }],
+            highlight_start_secs: Some(120),
+            highlight_reason: Some("Core dual-write failure diagram".into()),
+            tags: vec!["system-design".into(), "distributed".into()],
+            related_topics: vec!["idempotency".into()],
+            quizzes: vec![QuizDraft {
+                question_type: "scenario".into(),
+                prompt: "Why does writing to DB then publishing to Kafka fail?".into(),
+                options: vec!["Dual-write crash window".into(), "Kafka is slow".into()],
+                correct_index: 0,
+                explanation: "App can crash after DB commit before broker publish.".into(),
+                xp_reward: 50,
+            }],
+        };
+
+        store
+            .save_concept(&item, &concept, "topics/outbox-pattern.md", None)
+            .unwrap();
+        assert!(store.has_item_hash("hash-123").unwrap());
+
+        let hits = store.search_concepts("outbox dual", 5).unwrap();
+        assert_eq!(hits.len(), 1);
+
+        // Submit FSRS review and verify XP + next schedule
+        let next = store
+            .submit_review("outbox-pattern", ReviewRating::Good)
+            .unwrap();
+        assert_eq!(next.reps, 1);
+        assert!(store.status_summary().unwrap().total_xp >= 40);
+
+        // Project hint cooldown
+        assert!(store.can_emit_project_hint("outbox-pattern", 3).unwrap());
+        let hint_id = store
+            .record_project_hint("gradland", "src/queue.ts", "outbox-pattern", 0.88)
+            .unwrap();
+        assert!(!store.can_emit_project_hint("outbox-pattern", 3).unwrap());
+        store.rate_project_hint(&hint_id, "helpful").unwrap();
+        assert!(store.status_summary().unwrap().total_xp >= 70);
+    }
+}

@@ -1,0 +1,19 @@
+[package]
+name = "learnforge-desktop"
+version = "0.1.0"
+edition = "2024"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1.0"
+learnforge-core = { path = "../../../crates/core" }
+learnforge-game = { path = "../../../crates/game" }
+learnforge-guard = { path = "../../../crates/guard" }
+learnforge-media = { path = "../../../crates/media" }
+learnforge-portfolio = { path = "../../../crates/portfolio" }
+learnforge-storage = { path = "../../../crates/storage" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tauri = { version = "2", features = ["tray-icon"] }

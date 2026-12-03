@@ -1,0 +1,9 @@
+[package]
+name = "learnforge-wiki"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+learnforge-core = { path = "../core" }

@@ -1,0 +1,11 @@
+[package]
+name = "learnforge-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+serde.workspace = true
+sha2.workspace = true
+toml.workspace = true

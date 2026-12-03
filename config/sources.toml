@@ -1,0 +1,62 @@
+# LearnForge Knowledge Radar Sources
+# Supported kinds:
+#   - youtube_channel (handle URL via yt-dlp or direct Atom RSS URL)
+#   - github_repo     (owner/repo README & releases)
+#   - local_courses   (scans local courses/ directory for undigested notes/code)
+#   - brain_raw       (Karpathy-style drop zone in ~/workspace/brain/raw/)
+
+[[sources]]
+id = "yt-ibm-technology"
+name = "IBM Technology"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@IBMTechnology/videos"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "yt-ai-engineer"
+name = "AI Engineer"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@aiDotEngineer/videos"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "yt-cloud-x-berry"
+name = "Cloud X Berry"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@CloudXBerry/videos"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "gh-mattpocock-skills"
+name = "Matt Pocock Engineering Skills"
+kind = "github_repo"
+target = "mattpocock/skills"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "gh-system-design-primer"
+name = "System Design Primer"
+kind = "github_repo"
+target = "donnemartin/system-design-primer"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "local-courses-vault"
+name = "Local Courses Vault"
+kind = "local_courses"
+target = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/courses"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "brain-raw-dropzone"
+name = "Brain Raw Drop Zone"
+kind = "brain_raw"
+target = "/Users/tsaishengwei/workspace/brain/raw"
+skill_domain = "ai_workflow"
+enabled = true

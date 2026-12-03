@@ -1,0 +1,9 @@
+[package]
+name = "learnforge-guard"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chrono.workspace = true
+learnforge-core = { path = "../core" }
+sysinfo.workspace = true

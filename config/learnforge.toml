@@ -1,0 +1,43 @@
+[paths]
+brain_dir = "/Users/tsaishengwei/workspace/brain"
+courses_dir = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/courses"
+projects_dir = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects"
+data_dir = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/learnforge/data"
+
+[ai]
+# Primary cloud model via Google AI Studio (reads GEMINI_API_KEY env or macOS Keychain)
+gemini_model = "gemini-2.5-flash"
+# Local Ollama model for lightweight / private tasks (auto-unloaded with keep_alive = "0")
+ollama_url = "http://127.0.0.1:11434"
+ollama_model = "qwen2.5:7b"
+ollama_embed_model = "bge-m3"
+ollama_keep_alive = "0"
+# Max items synthesized per daily run to keep learning bite-sized (5-15 min)
+daily_external_limit = 3
+daily_local_course_limit = 1
+
+[guard]
+# Mirrors macOS kernel metrics shown in Stats.app to protect developer workflow
+max_ram_percent = 75.0
+max_cpu_percent = 70.0
+max_swap_used_gb = 4.0
+# Pause local LLM on battery when below this percent
+min_battery_percent = 30.0
+# Block local LLM when macOS memory_pressure is Warning or Critical
+require_normal_memory_pressure = true
+# If local model is throttled, automatically route public tasks to Gemini
+fallback_to_cloud_when_busy = true
+
+[media]
+# Extract 60-90s highlight clips with yt-dlp + ffmpeg when enabled
+enable_clip_download = false
+clip_duration_secs = 75
+
+[projects_focus]
+# Active projects used by the synthesizer to suggest concrete application hooks
+active = ["gradland", "devfolio-advisor", "atelier-system-lab", "neoquest.nvim"]
+
+[quality]
+# Anti-slop quality threshold (0-100): blocks AI hype/clickbait below this score
+min_signal_score = 65
+block_hype_clickbait = true

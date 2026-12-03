@@ -1,0 +1,75 @@
+# Active Learning Platforms & Courses Tracker
+# Log lessons via `learnforge course log <id> --lesson "..." --url "..."`
+# or via the 1-click browser bookmarklet (`learnforge capture-server`).
+
+[[courses]]
+id = "frontendmasters"
+platform = "FrontendMasters (Master.dev)"
+title = "Full-Stack / TypeScript & Architecture Track"
+skill_domain = "frontend_craft"
+completed_lessons = 0
+total_lessons = 20
+resume_url = "https://frontendmasters.com/learn/"
+
+[[courses]]
+id = "bootdev"
+platform = "Boot.dev"
+title = "Backend Development (Go / Python / SQL / Systems)"
+skill_domain = "system_design"
+completed_lessons = 0
+total_lessons = 30
+resume_url = "https://www.boot.dev/tracks/backend"
+
+[[courses]]
+id = "jsmastery"
+platform = "JS Mastery"
+title = "AI & Full-Stack Production Apps"
+skill_domain = "ai_workflow"
+completed_lessons = 0
+total_lessons = 16
+resume_url = "https://jsmastery.pro/"
+
+[[courses]]
+id = "scrimba"
+platform = "Scrimba"
+title = "Interactive AI & Frontend Engineering"
+skill_domain = "frontend_craft"
+completed_lessons = 0
+total_lessons = 24
+resume_url = "https://scrimba.com/"
+
+[[courses]]
+id = "ztm"
+platform = "Zero To Mastery Academy"
+title = "System Design & Algorithms / Career Track"
+skill_domain = "dsa_algorithms"
+completed_lessons = 0
+total_lessons = 25
+resume_url = "https://academy.zerotomastery.io/"
+
+[[courses]]
+id = "lowlevel"
+platform = "Low Level Academy"
+title = "Systems Internals, Memory & Reverse Engineering"
+skill_domain = "reverse_eng"
+completed_lessons = 0
+total_lessons = 20
+resume_url = "https://lowlevel.academy/"
+
+[[courses]]
+id = "codinggopher"
+platform = "CodingGopher"
+title = "Practical Go Backend Engineering"
+skill_domain = "rust_systems"
+completed_lessons = 0
+total_lessons = 18
+resume_url = "https://codinggopher.com/"
+
+[[courses]]
+id = "designcourse"
+platform = "DesignCourse"
+title = "UI/UX Craft & Clean Visual Hierarchy"
+skill_domain = "frontend_craft"
+completed_lessons = 0
+total_lessons = 20
+resume_url = "https://designcourse.com/"

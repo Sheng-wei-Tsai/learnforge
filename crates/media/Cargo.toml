@@ -1,0 +1,8 @@
+[package]
+name = "learnforge-media"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+learnforge-core = { path = "../core" }

@@ -1,0 +1,9 @@
+{
+  "name": "LearnForge — Engineering Growth & Portfolio Cockpit",
+  "short_name": "LearnForge",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "description": "Anti-Slop Tech Wiki, 8-Platform Course Tracker, FSRS 3/7-Day Reviews, and Objective Project Ship-Readiness Monitor."
+}

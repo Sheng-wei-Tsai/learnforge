@@ -1,0 +1,621 @@
+{
+  "concepts": [],
+  "courses": [
+    {
+      "completed_lessons": 0,
+      "id": "frontendmasters",
+      "last_lesson": null,
+      "last_studied_at": null,
+      "nudge": "尚未開始記錄 — 看完一堂課用 Bookmarklet 或 CLI 一鍵打卡",
+      "platform": "FrontendMasters (Master.dev)",
+      "progress_pct": 0,
+      "resume_url": "https://frontendmasters.com/learn/",
+      "skill_domain": "frontend_craft",
+      "stale_days": null,
+      "title": "Full-Stack / TypeScript & Architecture Track",
+      "total_lessons": 20
+    },
+    {
+      "completed_lessons": 0,
+      "id": "bootdev",
+      "last_lesson": null,
+      "last_studied_at": null,
+      "nudge": "尚未開始記錄 — 看完一堂課用 Bookmarklet 或 CLI 一鍵打卡",
+      "platform": "Boot.dev",
+      "progress_pct": 0,
+      "resume_url": "https://www.boot.dev/tracks/backend",
+      "skill_domain": "system_design",
+      "stale_days": null,
+      "title": "Backend Development (Go / Python / SQL / Systems)",
+      "total_lessons": 30
+    },
+    {
+      "completed_lessons": 0,
+      "id": "jsmastery",
+      "last_lesson": null,
+      "last_studied_at": null,
+      "nudge": "尚未開始記錄 — 看完一堂課用 Bookmarklet 或 CLI 一鍵打卡",
+      "platform": "JS Mastery",
+      "progress_pct": 0,
+      "resume_url": "https://jsmastery.pro/",
+      "skill_domain": "ai_workflow",
+      "stale_days": null,
+      "title": "AI & Full-Stack Production Apps",
+      "total_lessons": 16
+    },
+    {
+      "completed_lessons": 0,
+      "id": "scrimba",
+      "last_lesson": null,
+      "last_studied_at": null,
+      "nudge": "尚未開始記錄 — 看完一堂課用 Bookmarklet 或 CLI 一鍵打卡",
+      "platform": "Scrimba",
+      "progress_pct": 0,
+      "resume_url": "https://scrimba.com/",
+      "skill_domain": "frontend_craft",
+      "stale_days": null,
+      "title": "Interactive AI & Frontend Engineering",
+      "total_lessons": 24
+    },
+    {
+      "completed_lessons": 0,
+      "id": "ztm",
+      "last_lesson": null,
+      "last_studied_at": null,
+      "nudge": "尚未開始記錄 — 看完一堂課用 Bookmarklet 或 CLI 一鍵打卡",
+      "platform": "Zero To Mastery Academy",
+      "progress_pct": 0,
+      "resume_url": "https://academy.zerotomastery.io/",
+      "skill_domain": "dsa_algorithms",
+      "stale_days": null,
+      "title": "System Design & Algorithms / Career Track",
+      "total_lessons": 25
+    },
+    {
+      "completed_lessons": 0,
+      "id": "lowlevel",
+      "last_lesson": null,
+      "last_studied_at": null,
+      "nudge": "尚未開始記錄 — 看完一堂課用 Bookmarklet 或 CLI 一鍵打卡",
+      "platform": "Low Level Academy",
+      "progress_pct": 0,
+      "resume_url": "https://lowlevel.academy/",
+      "skill_domain": "reverse_eng",
+      "stale_days": null,
+      "title": "Systems Internals, Memory & Reverse Engineering",
+      "total_lessons": 20
+    },
+    {
+      "completed_lessons": 0,
+      "id": "codinggopher",
+      "last_lesson": null,
+      "last_studied_at": null,
+      "nudge": "尚未開始記錄 — 看完一堂課用 Bookmarklet 或 CLI 一鍵打卡",
+      "platform": "CodingGopher",
+      "progress_pct": 0,
+      "resume_url": "https://codinggopher.com/",
+      "skill_domain": "rust_systems",
+      "stale_days": null,
+      "title": "Practical Go Backend Engineering",
+      "total_lessons": 18
+    },
+    {
+      "completed_lessons": 0,
+      "id": "designcourse",
+      "last_lesson": null,
+      "last_studied_at": null,
+      "nudge": "尚未開始記錄 — 看完一堂課用 Bookmarklet 或 CLI 一鍵打卡",
+      "platform": "DesignCourse",
+      "progress_pct": 0,
+      "resume_url": "https://designcourse.com/",
+      "skill_domain": "frontend_craft",
+      "stale_days": null,
+      "title": "UI/UX Craft & Clean Visual Hierarchy",
+      "total_lessons": 20
+    }
+  ],
+  "generated_at": "2026-12-03T12:12:29.945017+00:00",
+  "guard_private": "OK — Safe to run local Ollama",
+  "guard_public": "OK — Safe to run local Ollama",
+  "health": {
+    "battery_percent": null,
+    "captured_at": "2026-12-03T12:12:29.367311Z",
+    "cpu_usage_percent": 49.03300094604492,
+    "memory_pressure": "normal",
+    "ollama_cpu_percent": 0.0,
+    "ollama_rss_mb": 0.0,
+    "ollama_running": false,
+    "on_ac_power": true,
+    "ram_total_gb": 36.0,
+    "ram_usage_percent": 63.29239739312066,
+    "ram_used_gb": 22.785263061523438,
+    "swap_used_gb": 0.0,
+    "thermal_level": "unknown"
+  },
+  "hints": [],
+  "projects": [
+    {
+      "checks": [
+        {
+          "detail": "README.md (3828 bytes)",
+          "key": "readme",
+          "label": "Clear README & Setup",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Branch 'ai/codex/review-evaluation-demo' clean",
+          "key": "git",
+          "label": "Clean Git Working Tree",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "1 test file(s)/module(s) detected",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "detail": ".github/workflows CI detected",
+          "key": "ci",
+          "label": "GitHub Actions CI",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Architecture/PRD docs present",
+          "key": "docs",
+          "label": "PRD / ADR Decisions",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Deploy config detected — ready to publish a live URL",
+          "key": "deploy",
+          "label": "Live Demo Published",
+          "passed": false,
+          "weight": 20
+        }
+      ],
+      "completeness_pct": 90,
+      "concrete_next_step": "測試與設定都齊了！不要再加功能，現在就部署上線並把 live_url 填進 portfolio.toml。",
+      "core_pain_solved": "Deterministic AI review workbench & structured evaluation for developer portfolios.",
+      "days_since_last_commit": 19,
+      "git_branch": "ai/codex/review-evaluation-demo",
+      "id": "devfolio-advisor",
+      "improvements": [
+        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+      ],
+      "live_url": null,
+      "name": "Devfolio Advisor",
+      "ready_to_deploy": true,
+      "repo_url": "https://github.com/Sheng-wei-Tsai/devfolio-advisor",
+      "role_focus": "AI Product Engineer / Full-Stack",
+      "ship_verdict": "READY TO DEPLOY NOW",
+      "target_stack": [
+        "TypeScript",
+        "Next.js",
+        "AI Evals",
+        "CI"
+      ],
+      "uncommitted_files": 0
+    },
+    {
+      "checks": [
+        {
+          "detail": "README.md (4407 bytes)",
+          "key": "readme",
+          "label": "Clear README & Setup",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Branch 'main' clean",
+          "key": "git",
+          "label": "Clean Git Working Tree",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "13 test file(s)/module(s) detected",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "detail": ".github/workflows CI detected",
+          "key": "ci",
+          "label": "GitHub Actions CI",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Architecture/PRD docs present",
+          "key": "docs",
+          "label": "PRD / ADR Decisions",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Deploy config detected — ready to publish a live URL",
+          "key": "deploy",
+          "label": "Live Demo Published",
+          "passed": false,
+          "weight": 20
+        }
+      ],
+      "completeness_pct": 90,
+      "concrete_next_step": "測試與設定都齊了！不要再加功能，現在就部署上線並把 live_url 填進 portfolio.toml。",
+      "core_pain_solved": "Native macOS Rust AI learning agent with Anti-Slop filter, FSRS reviews, MCP Server, and Resource Guard.",
+      "days_since_last_commit": 0,
+      "git_branch": "main",
+      "id": "learnforge",
+      "improvements": [
+        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+      ],
+      "live_url": null,
+      "name": "LearnForge",
+      "ready_to_deploy": true,
+      "repo_url": "https://github.com/Sheng-wei-Tsai/learnforge",
+      "role_focus": "AI Systems / Software Engineer",
+      "ship_verdict": "READY TO DEPLOY NOW",
+      "target_stack": [
+        "Rust",
+        "Tauri v2",
+        "SQLite FTS5",
+        "MCP",
+        "React"
+      ],
+      "uncommitted_files": 0
+    },
+    {
+      "checks": [
+        {
+          "detail": "README.md (12280 bytes)",
+          "key": "readme",
+          "label": "Clear README & Setup",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Branch 'main' has 1 uncommitted path(s)",
+          "key": "git",
+          "label": "Clean Git Working Tree",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "77 test file(s)/module(s) detected",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "detail": ".github/workflows CI detected",
+          "key": "ci",
+          "label": "GitHub Actions CI",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Architecture/PRD docs present",
+          "key": "docs",
+          "label": "PRD / ADR Decisions",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Deploy config detected — ready to publish a live URL",
+          "key": "deploy",
+          "label": "Live Demo Published",
+          "passed": false,
+          "weight": 20
+        }
+      ],
+      "completeness_pct": 75,
+      "concrete_next_step": "核心條件已達標（75%）：先把 1 個變更 commit/push，立刻部署到線上取得 Demo 連結。",
+      "core_pain_solved": "End-to-end career platform with auth, AI integrations, and 1,000+ automated tests.",
+      "days_since_last_commit": 18,
+      "git_branch": "main",
+      "id": "gradland",
+      "improvements": [
+        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。",
+        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+      ],
+      "live_url": null,
+      "name": "Gradland",
+      "ready_to_deploy": true,
+      "repo_url": "https://github.com/Sheng-wei-Tsai/gradland",
+      "role_focus": "Full-Stack / Product Engineer",
+      "ship_verdict": "READY TO COMMIT & DEPLOY",
+      "target_stack": [
+        "TypeScript",
+        "React",
+        "Node 22",
+        "AI"
+      ],
+      "uncommitted_files": 1
+    },
+    {
+      "checks": [
+        {
+          "detail": "README.md (1676 bytes)",
+          "key": "readme",
+          "label": "Clear README & Setup",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Branch 'master' has 23 uncommitted path(s)",
+          "key": "git",
+          "label": "Clean Git Working Tree",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "Add focused tests covering the 1 core user flow & failure path",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": false,
+          "weight": 20
+        },
+        {
+          "detail": "Add minimal build + test workflow so GitHub shows green checks",
+          "key": "ci",
+          "label": "GitHub Actions CI",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "Architecture/PRD docs present",
+          "key": "docs",
+          "label": "PRD / ADR Decisions",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "No live URL or deploy config yet",
+          "key": "deploy",
+          "label": "Live Demo Published",
+          "passed": false,
+          "weight": 20
+        }
+      ],
+      "completeness_pct": 30,
+      "concrete_next_step": "整理並提交目前的 23 個未提交變更，避免本機進度卡住無法部署。",
+      "core_pain_solved": "Clean Go API boundaries and job application tracking workflow.",
+      "days_since_last_commit": 216,
+      "git_branch": "master",
+      "id": "get-the-it-job",
+      "improvements": [
+        "整理並提交目前的 23 個未提交變更，避免本機進度卡住無法部署。",
+        "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
+        "加上極簡 GitHub Actions CI（build + test），面試官看 repo 最吃這套。",
+        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+      ],
+      "live_url": null,
+      "name": "Get The IT Job",
+      "ready_to_deploy": false,
+      "repo_url": "https://github.com/Sheng-wei-Tsai/get-the-IT-job",
+      "role_focus": "Backend / Full-Stack (Go + Web)",
+      "ship_verdict": "IN PROGRESS — KEEP SCOPE TIGHT",
+      "target_stack": [
+        "Go",
+        "Next.js",
+        "SQL",
+        "REST API"
+      ],
+      "uncommitted_files": 23
+    },
+    {
+      "checks": [
+        {
+          "detail": "README.md (4373 bytes)",
+          "key": "readme",
+          "label": "Clear README & Setup",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Branch 'master' has 22 uncommitted path(s)",
+          "key": "git",
+          "label": "Clean Git Working Tree",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "7 test file(s)/module(s) detected",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "detail": "Add minimal build + test workflow so GitHub shows green checks",
+          "key": "ci",
+          "label": "GitHub Actions CI",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "Architecture/PRD docs present",
+          "key": "docs",
+          "label": "PRD / ADR Decisions",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Deploy config detected — ready to publish a live URL",
+          "key": "deploy",
+          "label": "Live Demo Published",
+          "passed": false,
+          "weight": 20
+        }
+      ],
+      "completeness_pct": 60,
+      "concrete_next_step": "核心條件已達標（60%）：先把 22 個變更 commit/push，立刻部署到線上取得 Demo 連結。",
+      "core_pain_solved": "Reusable UI primitives and visual craft showcase.",
+      "days_since_last_commit": 218,
+      "git_branch": "master",
+      "id": "atelier-system-lab",
+      "improvements": [
+        "整理並提交目前的 22 個未提交變更，避免本機進度卡住無法部署。",
+        "加上極簡 GitHub Actions CI（build + test），面試官看 repo 最吃這套。",
+        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+      ],
+      "live_url": null,
+      "name": "Atelier System Lab",
+      "ready_to_deploy": true,
+      "repo_url": null,
+      "role_focus": "Frontend / Design Systems",
+      "ship_verdict": "READY TO COMMIT & DEPLOY",
+      "target_stack": [
+        "TypeScript",
+        "React",
+        "Design System"
+      ],
+      "uncommitted_files": 22
+    },
+    {
+      "checks": [
+        {
+          "detail": "README.md (4208 bytes)",
+          "key": "readme",
+          "label": "Clear README & Setup",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Branch 'master' clean",
+          "key": "git",
+          "label": "Clean Git Working Tree",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Add focused tests covering the 1 core user flow & failure path",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": false,
+          "weight": 20
+        },
+        {
+          "detail": "Add minimal build + test workflow so GitHub shows green checks",
+          "key": "ci",
+          "label": "GitHub Actions CI",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "Add 1 short ADR explaining the hardest tradeoff (no fluff)",
+          "key": "docs",
+          "label": "PRD / ADR Decisions",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "No live URL or deploy config yet",
+          "key": "deploy",
+          "label": "Live Demo Published",
+          "passed": false,
+          "weight": 20
+        }
+      ],
+      "completeness_pct": 30,
+      "concrete_next_step": "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
+      "core_pain_solved": "Gamified Neovim learning plugin inside the editor.",
+      "days_since_last_commit": 242,
+      "git_branch": "master",
+      "id": "neoquest-nvim",
+      "improvements": [
+        "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
+        "加上極簡 GitHub Actions CI（build + test），面試官看 repo 最吃這套。",
+        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+      ],
+      "live_url": null,
+      "name": "NeoQuest.nvim",
+      "ready_to_deploy": false,
+      "repo_url": null,
+      "role_focus": "Developer Tools / Craft",
+      "ship_verdict": "IN PROGRESS — KEEP SCOPE TIGHT",
+      "target_stack": [
+        "Lua",
+        "Neovim"
+      ],
+      "uncommitted_files": 0
+    }
+  ],
+  "quizzes": [],
+  "reviews": [],
+  "skill_tree": [
+    {
+      "concepts_count": 0,
+      "domain": "ai_workflow",
+      "label": "AI Engineering & Workflows",
+      "level": 1,
+      "progress_pct": 0,
+      "xp": 0
+    },
+    {
+      "concepts_count": 0,
+      "domain": "system_design",
+      "label": "System Design & Distributed",
+      "level": 1,
+      "progress_pct": 0,
+      "xp": 0
+    },
+    {
+      "concepts_count": 0,
+      "domain": "dsa_algorithms",
+      "label": "DSA & Algorithms (Real Cases)",
+      "level": 1,
+      "progress_pct": 0,
+      "xp": 0
+    },
+    {
+      "concepts_count": 0,
+      "domain": "reverse_eng",
+      "label": "Reverse Engineering & Internals",
+      "level": 1,
+      "progress_pct": 0,
+      "xp": 0
+    },
+    {
+      "concepts_count": 0,
+      "domain": "rust_systems",
+      "label": "Rust & Native Systems",
+      "level": 1,
+      "progress_pct": 0,
+      "xp": 0
+    },
+    {
+      "concepts_count": 0,
+      "domain": "frontend_craft",
+      "label": "Frontend / UI Craft",
+      "level": 1,
+      "progress_pct": 0,
+      "xp": 0
+    }
+  ],
+  "status": {
+    "current_streak": 0,
+    "due_now": 0,
+    "due_within_7_days": 0,
+    "today_stages_completed": 0,
+    "total_concepts": 0,
+    "total_quizzes": 0,
+    "total_xp": 0
+  },
+  "telemetry": {
+    "avg_local_latency_ms": 0.0,
+    "cloud_runs": 0,
+    "local_runs": 0,
+    "overloaded_events": 0,
+    "peak_ollama_rss_mb": 0.0,
+    "total_runs": 0
+  }
+}
