@@ -13,6 +13,8 @@ pub struct RawItem {
     pub url_or_path: String,
     pub content: String,
     pub content_hash: String,
+    #[serde(default)]
+    pub duration_secs: Option<u64>,
     pub is_private: bool,
     pub fetched_at: DateTime<Utc>,
 }

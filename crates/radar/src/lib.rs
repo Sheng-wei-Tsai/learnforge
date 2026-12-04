@@ -298,6 +298,7 @@ mod tests {
             url_or_path: "https://youtube.com/watch?v=1".into(),
             content: "outbox pattern".into(),
             content_hash: "h1".into(),
+            duration_secs: None,
             is_private: false,
             fetched_at: Utc::now(),
         };

@@ -24,10 +24,12 @@ export const UI_COPY: Record<
   {
     subtitle: string;
     tabProjects: string;
+    tabChannels: string;
     tabQuest: string;
     tabWiki: string;
     tabHealth: string;
     mobProjects: string;
+    mobChannels: string;
     mobQuest: string;
     mobWiki: string;
     mobHealth: string;
@@ -95,17 +97,20 @@ export const UI_COPY: Record<
     toastDismissed: string;
     toastShortWeb: string;
     toastShortGenerating: string;
+    toastStageCleared: (title: string, xp: number) => string;
   }
 > = {
   zh: {
-    subtitle: "專案推進 · 8 大課程追蹤 · 反灌水技術 Wiki",
+    subtitle: "專案推進 · YouTube 頻道闖關 · Anti-Slop 技術 Wiki",
     tabProjects: "專案進度與部署",
+    tabChannels: "📺 YouTube 頻道闖關",
     tabQuest: "每日闖關與複習",
     tabWiki: "Wiki 與 8 大課程",
     tabHealth: "macOS 效能與雷達",
     mobProjects: "專案",
+    mobChannels: "頻道",
     mobQuest: "闖關",
-    mobWiki: "Wiki/課",
+    mobWiki: "Wiki",
     mobHealth: "系統",
     jobHuntBadge: "🎯 Brisbane & AU-Remote 求職進度",
     alignedPostings: (n) => `對齊 ${n} 份澳洲即時職缺`,
@@ -176,14 +181,17 @@ export const UI_COPY: Record<
     toastDismissed: "已忽略此提示",
     toastShortWeb: "在 Mac 本機模式可呼叫系統語音 `say` + `ffmpeg` 產出 60s 離線複習短片",
     toastShortGenerating: "正在用 macOS 語音與 ffmpeg 合成 60 秒複習短片...",
+    toastStageCleared: (title, xp) => `🏆 通關成功！「${title}」(+${xp} XP)`,
   },
   en: {
-    subtitle: "Ship Projects · 8 Course Platforms · Anti-Slop Tech Wiki",
+    subtitle: "Ship Projects · YouTube Channel Worlds · Anti-Slop Tech Wiki",
     tabProjects: "Projects & Ship",
+    tabChannels: "📺 Channel Worlds",
     tabQuest: "Daily Quest & FSRS",
     tabWiki: "Wiki & Courses",
     tabHealth: "macOS Guard & Radar",
     mobProjects: "Projects",
+    mobChannels: "Channels",
     mobQuest: "Quest",
     mobWiki: "Wiki",
     mobHealth: "System",
@@ -256,6 +264,7 @@ export const UI_COPY: Record<
     toastDismissed: "Hint dismissed — cooldown updated",
     toastShortWeb: "Run locally on macOS to synthesize a 60s narrated MP4 via `say` + `ffmpeg`",
     toastShortGenerating: "Generating 60s narrated diagram short via macOS `say` + `ffmpeg`...",
+    toastStageCleared: (title, xp) => `🏆 Stage Cleared! "${title}" (+${xp} XP)`,
   },
 };
 

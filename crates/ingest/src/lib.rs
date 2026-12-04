@@ -88,6 +88,10 @@ impl Ingestor {
                     val["url"].as_str().unwrap_or(&source.target).to_string()
                 };
                 let description = val["description"].as_str().unwrap_or("").to_string();
+                let duration_secs = val["duration"]
+                    .as_f64()
+                    .filter(|d| *d > 0.0)
+                    .map(|d| d.round() as u64);
                 let transcript = fetch_youtube_transcript(&url).unwrap_or_default();
                 let combined = if transcript.is_empty() {
                     format!("Video Title: {title}\n\n{description}")
@@ -108,6 +112,7 @@ impl Ingestor {
                     url_or_path: url,
                     content: combined,
                     content_hash: hash,
+                    duration_secs,
                     is_private: false,
                     fetched_at: Utc::now(),
                 });
@@ -139,6 +144,7 @@ impl Ingestor {
             url_or_path: format!("https://github.com/{repo}"),
             content: body,
             content_hash: hash,
+            duration_secs: None,
             is_private: false,
             fetched_at: Utc::now(),
         }])
@@ -204,6 +210,7 @@ impl Ingestor {
                     url_or_path: path.display().to_string(),
                     content,
                     content_hash: hash,
+                    duration_secs: None,
                     is_private,
                     fetched_at: Utc::now(),
                 });
@@ -362,6 +369,7 @@ pub fn parse_youtube_atom_feed(
                             url_or_path: url,
                             content: format!("Video: {}\n\n{}", title.trim(), desc.trim()),
                             content_hash: hash,
+                            duration_secs: None,
                             is_private: false,
                             fetched_at: Utc::now(),
                         });

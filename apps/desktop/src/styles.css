@@ -640,7 +640,39 @@ code {
     display: none;
   }
 
-  .job-hunt-card {
+  .mobile-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(11, 17, 32, 0.94);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-nav button {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 2px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .mobile-nav button.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.4);
+    color: var(--text);
+  }
+}
+
+.job-hunt-card {
   border-color: rgba(52, 211, 153, 0.38);
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(17, 24, 39, 0.88));
 }
@@ -672,34 +704,194 @@ code {
   color: var(--text);
 }
 
-.mobile-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 30;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    background: rgba(11, 17, 32, 0.94);
-    backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border);
-  }
+/* YouTube Channel Worlds + Anti-Slop Shield */
+.slop-shield-card {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(17, 24, 39, 0.9));
+}
 
-  .mobile-nav button {
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--muted);
-    padding: 8px 4px;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 700;
-  }
+.slop-log-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(127, 29, 29, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
-  .mobile-nav button.active {
-    background: rgba(56, 189, 248, 0.16);
-    border-color: rgba(56, 189, 248, 0.4);
-    color: var(--text);
-  }
+.slop-log-box h4 {
+  margin: 0;
+  font-size: 13px;
+  color: #fca5a5;
+}
+
+.slop-row {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(248, 113, 113, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slop-score-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(248, 113, 113, 0.2);
+  color: var(--red);
+}
+
+.slop-title {
+  font-size: 13px;
+  text-decoration: line-through;
+  color: #fecaca;
+}
+
+.channel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.channel-card {
+  text-align: left;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(17, 24, 39, 0.85);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.channel-card:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  transform: translateY(-1px);
+}
+
+.channel-card.selected {
+  border-color: var(--accent);
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(17, 24, 39, 0.94));
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.channel-card h3 {
+  margin: 8px 0 2px;
+  font-size: 15px;
+}
+
+.channel-handle {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.stage-arena {
+  border-color: rgba(167, 139, 250, 0.35);
+}
+
+.stage-pill-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 12px;
+}
+
+.stage-pill {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.8);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stage-pill.current {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.stage-pill.cleared {
+  border-color: rgba(52, 211, 153, 0.48);
+}
+
+.stage-title {
+  margin: 4px 0 6px;
+  font-size: 19px;
+}
+
+.time-saved-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--amber);
+}
+
+.takeaways-box {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+}
+
+.takeaways-box h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.takeaways-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.stage-quiz-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stage-quiz-box h4 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--purple);
+}
+
+.stage-quiz-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cli-snippet-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cli-snippet-stack code {
+  display: block;
+  padding: 8px 10px;
+  overflow-x: auto;
+  white-space: nowrap;
 }

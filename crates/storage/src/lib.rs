@@ -34,13 +34,26 @@ pub struct ConceptSummary {
     pub tldr: String,
     pub mental_model: String,
     pub mermaid_diagram: String,
+    pub key_takeaways: Vec<String>,
     pub real_world_cases: Vec<RealWorldCase>,
     pub wiki_path: String,
     pub source_name: String,
     pub source_url: String,
+    pub duration_secs: Option<u64>,
     pub clip_path: Option<String>,
     pub tags: Vec<String>,
     pub learned_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SlopBlockedRecord {
+    pub id: String,
+    pub source_name: String,
+    pub title: String,
+    pub url_or_path: String,
+    pub signal_score: u8,
+    pub reasons: Vec<String>,
+    pub blocked_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -146,6 +159,7 @@ impl Store {
                 title TEXT NOT NULL,
                 url_or_path TEXT NOT NULL,
                 content_hash TEXT NOT NULL UNIQUE,
+                duration_secs INTEGER,
                 clip_path TEXT,
                 fetched_at TEXT NOT NULL
             );
@@ -162,10 +176,21 @@ impl Store {
                 tldr TEXT NOT NULL,
                 mental_model TEXT NOT NULL,
                 mermaid_diagram TEXT NOT NULL,
+                key_takeaways_json TEXT NOT NULL DEFAULT '[]',
                 real_world_cases_json TEXT NOT NULL DEFAULT '[]',
                 wiki_path TEXT NOT NULL,
                 tags_json TEXT NOT NULL,
                 learned_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS slop_log (
+                id TEXT PRIMARY KEY,
+                source_name TEXT NOT NULL,
+                title TEXT NOT NULL,
+                url_or_path TEXT NOT NULL,
+                signal_score INTEGER NOT NULL,
+                reasons_json TEXT NOT NULL DEFAULT '[]',
+                blocked_at TEXT NOT NULL
             );
 
             CREATE VIRTUAL TABLE IF NOT EXISTS concepts_fts USING fts5(
@@ -254,6 +279,13 @@ impl Store {
             "ALTER TABLE concepts ADD COLUMN real_world_cases_json TEXT NOT NULL DEFAULT '[]'",
             [],
         );
+        let _ = self.conn.execute(
+            "ALTER TABLE concepts ADD COLUMN key_takeaways_json TEXT NOT NULL DEFAULT '[]'",
+            [],
+        );
+        let _ = self
+            .conn
+            .execute("ALTER TABLE items ADD COLUMN duration_secs INTEGER", []);
         Ok(())
     }
 
@@ -278,8 +310,8 @@ impl Store {
         let concept_id = Uuid::new_v4().to_string();
 
         tx.execute(
-            "INSERT INTO items (id, source_id, source_name, kind, title, url_or_path, content_hash, clip_path, fetched_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            "INSERT INTO items (id, source_id, source_name, kind, title, url_or_path, content_hash, duration_secs, clip_path, fetched_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
             params![
                 item.id,
                 item.source_id,
@@ -288,6 +320,7 @@ impl Store {
                 item.title,
                 item.url_or_path,
                 item.content_hash,
+                item.duration_secs.map(|d| d as i64),
                 clip_path,
                 item.fetched_at.to_rfc3339(),
             ],
@@ -300,11 +333,12 @@ impl Store {
             concept.difficulty,
             concept.tags.join(" ")
         );
+        let takeaways_json = serde_json::to_string(&concept.key_takeaways)?;
         let cases_json = serde_json::to_string(&concept.real_world_cases)?;
 
         tx.execute(
-            "INSERT INTO concepts (id, item_id, slug, title, skill_domain, category, difficulty, signal_score, tldr, mental_model, mermaid_diagram, real_world_cases_json, wiki_path, tags_json, learned_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+            "INSERT INTO concepts (id, item_id, slug, title, skill_domain, category, difficulty, signal_score, tldr, mental_model, mermaid_diagram, key_takeaways_json, real_world_cases_json, wiki_path, tags_json, learned_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
             params![
                 concept_id,
                 item.id,
@@ -317,6 +351,7 @@ impl Store {
                 concept.tldr,
                 concept.mental_model,
                 concept.mermaid_diagram,
+                takeaways_json,
                 cases_json,
                 wiki_path,
                 tags_json,
@@ -371,8 +406,8 @@ impl Store {
         let mut stmt = self.conn.prepare(
             "SELECT c.id, c.slug, c.title, c.skill_domain, c.category, c.difficulty,
                     c.signal_score, c.tldr, c.mental_model, c.mermaid_diagram,
-                    c.real_world_cases_json, c.wiki_path, i.source_name, i.url_or_path,
-                    i.clip_path, c.tags_json, c.learned_at
+                    c.key_takeaways_json, c.real_world_cases_json, c.wiki_path, i.source_name,
+                    i.url_or_path, i.duration_secs, i.clip_path, c.tags_json, c.learned_at
              FROM concepts c
              JOIN items i ON i.id = c.item_id
              ORDER BY c.learned_at DESC
@@ -380,11 +415,15 @@ impl Store {
         )?;
 
         let rows = stmt.query_map(params![limit as i64], |row| {
-            let cases_raw: String = row.get(10)?;
-            let tags_raw: String = row.get(15)?;
+            let takeaways_raw: String = row.get(10)?;
+            let cases_raw: String = row.get(11)?;
+            let tags_raw: String = row.get(17)?;
+            let key_takeaways: Vec<String> =
+                serde_json::from_str(&takeaways_raw).unwrap_or_default();
             let real_world_cases: Vec<RealWorldCase> =
                 serde_json::from_str(&cases_raw).unwrap_or_default();
             let tags: Vec<String> = serde_json::from_str(&tags_raw).unwrap_or_default();
+            let duration_secs: Option<i64> = row.get(15)?;
             Ok(ConceptSummary {
                 id: row.get(0)?,
                 slug: row.get(1)?,
@@ -396,13 +435,15 @@ impl Store {
                 tldr: row.get(7)?,
                 mental_model: row.get(8)?,
                 mermaid_diagram: row.get(9)?,
+                key_takeaways,
                 real_world_cases,
-                wiki_path: row.get(11)?,
-                source_name: row.get(12)?,
-                source_url: row.get(13)?,
-                clip_path: row.get(14)?,
+                wiki_path: row.get(12)?,
+                source_name: row.get(13)?,
+                source_url: row.get(14)?,
+                duration_secs: duration_secs.and_then(|d| u64::try_from(d).ok()),
+                clip_path: row.get(16)?,
                 tags,
-                learned_at: row.get(16)?,
+                learned_at: row.get(18)?,
             })
         })?;
 
@@ -417,19 +458,23 @@ impl Store {
         let mut stmt = self.conn.prepare(
             "SELECT c.id, c.slug, c.title, c.skill_domain, c.category, c.difficulty,
                     c.signal_score, c.tldr, c.mental_model, c.mermaid_diagram,
-                    c.real_world_cases_json, c.wiki_path, i.source_name, i.url_or_path,
-                    i.clip_path, c.tags_json, c.learned_at
+                    c.key_takeaways_json, c.real_world_cases_json, c.wiki_path, i.source_name,
+                    i.url_or_path, i.duration_secs, i.clip_path, c.tags_json, c.learned_at
              FROM concepts c
              JOIN items i ON i.id = c.item_id
              WHERE c.slug = ?1",
         )?;
 
         let mut rows = stmt.query_map(params![slug], |row| {
-            let cases_raw: String = row.get(10)?;
-            let tags_raw: String = row.get(15)?;
+            let takeaways_raw: String = row.get(10)?;
+            let cases_raw: String = row.get(11)?;
+            let tags_raw: String = row.get(17)?;
+            let key_takeaways: Vec<String> =
+                serde_json::from_str(&takeaways_raw).unwrap_or_default();
             let real_world_cases: Vec<RealWorldCase> =
                 serde_json::from_str(&cases_raw).unwrap_or_default();
             let tags: Vec<String> = serde_json::from_str(&tags_raw).unwrap_or_default();
+            let duration_secs: Option<i64> = row.get(15)?;
             Ok(ConceptSummary {
                 id: row.get(0)?,
                 slug: row.get(1)?,
@@ -441,13 +486,15 @@ impl Store {
                 tldr: row.get(7)?,
                 mental_model: row.get(8)?,
                 mermaid_diagram: row.get(9)?,
+                key_takeaways,
                 real_world_cases,
-                wiki_path: row.get(11)?,
-                source_name: row.get(12)?,
-                source_url: row.get(13)?,
-                clip_path: row.get(14)?,
+                wiki_path: row.get(12)?,
+                source_name: row.get(13)?,
+                source_url: row.get(14)?,
+                duration_secs: duration_secs.and_then(|d| u64::try_from(d).ok()),
+                clip_path: row.get(16)?,
                 tags,
-                learned_at: row.get(16)?,
+                learned_at: row.get(18)?,
             })
         })?;
 
@@ -1012,6 +1059,59 @@ impl Store {
             today_stages_completed,
         })
     }
+
+    pub fn record_slop_block(
+        &self,
+        source_name: &str,
+        title: &str,
+        url_or_path: &str,
+        signal_score: u8,
+        reasons: &[String],
+    ) -> Result<()> {
+        let id = Uuid::new_v4().to_string();
+        let reasons_json = serde_json::to_string(reasons)?;
+        self.conn.execute(
+            "INSERT INTO slop_log (id, source_name, title, url_or_path, signal_score, reasons_json, blocked_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                id,
+                source_name,
+                title,
+                url_or_path,
+                signal_score as i64,
+                reasons_json,
+                Utc::now().to_rfc3339(),
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn recent_slop_blocks(&self, limit: usize) -> Result<Vec<SlopBlockedRecord>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, source_name, title, url_or_path, signal_score, reasons_json, blocked_at
+             FROM slop_log
+             ORDER BY blocked_at DESC
+             LIMIT ?1",
+        )?;
+        let rows = stmt.query_map(params![limit as i64], |row| {
+            let raw: String = row.get(5)?;
+            let reasons: Vec<String> = serde_json::from_str(&raw).unwrap_or_default();
+            Ok(SlopBlockedRecord {
+                id: row.get(0)?,
+                source_name: row.get(1)?,
+                title: row.get(2)?,
+                url_or_path: row.get(3)?,
+                signal_score: row.get::<_, i64>(4)?.clamp(0, 100) as u8,
+                reasons,
+                blocked_at: row.get(6)?,
+            })
+        })?;
+        let mut out = Vec::new();
+        for r in rows {
+            out.push(r?);
+        }
+        Ok(out)
+    }
 }
 
 #[cfg(test)]
@@ -1032,6 +1132,7 @@ mod tests {
             url_or_path: "https://youtube.com/watch?v=abc".into(),
             content: "Transactional outbox prevents dual writes.".into(),
             content_hash: "hash-123".into(),
+            duration_secs: Some(3720),
             is_private: false,
             fetched_at: Utc::now(),
         };

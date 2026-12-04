@@ -247,6 +247,7 @@ mod tests {
             url_or_path: "https://www.youtube.com/watch?v=demo".into(),
             content: "events".into(),
             content_hash: "h".into(),
+            duration_secs: None,
             is_private: false,
             fetched_at: Utc::now(),
         };

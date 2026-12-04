@@ -114,21 +114,21 @@
       "total_lessons": 20
     }
   ],
-  "generated_at": "2026-12-03T13:25:25.031052+00:00",
+  "generated_at": "2026-12-04T11:46:21.223916+00:00",
   "guard_private": "OK — Safe to run local Ollama",
   "guard_public": "OK — Safe to run local Ollama",
   "health": {
     "battery_percent": 100.0,
-    "captured_at": "2026-12-03T13:25:24.892931Z",
-    "cpu_usage_percent": 13.220553398132324,
+    "captured_at": "2026-12-04T11:46:21.016619Z",
+    "cpu_usage_percent": 21.967041015625,
     "memory_pressure": "normal",
     "ollama_cpu_percent": 0.0,
     "ollama_rss_mb": 0.0,
     "ollama_running": false,
     "on_ac_power": true,
     "ram_total_gb": 36.0,
-    "ram_usage_percent": 64.48919508192274,
-    "ram_used_gb": 23.216110229492188,
+    "ram_usage_percent": 69.81031629774306,
+    "ram_used_gb": 25.1317138671875,
     "swap_used_gb": 0.0,
     "thermal_level": "nominal"
   },
@@ -196,7 +196,7 @@
       "completeness_pct": 90,
       "concrete_next_step": "測試與設定都齊了！不要再加功能，現在就部署上線並把 live_url 填進 portfolio.toml。",
       "core_pain_solved": "Deterministic AI review workbench & structured evaluation for developer portfolios.",
-      "days_since_last_commit": 19,
+      "days_since_last_commit": 20,
       "git_branch": "ai/codex/review-evaluation-demo",
       "id": "devfolio-advisor",
       "improvements": [
@@ -226,7 +226,7 @@
           "weight": 15
         },
         {
-          "detail": "Branch 'main' has 17 uncommitted path(s)",
+          "detail": "Branch 'main' has 19 uncommitted path(s)",
           "key": "git",
           "label": "Clean Git Working Tree",
           "passed": false,
@@ -268,7 +268,7 @@
       "git_branch": "main",
       "id": "learnforge",
       "improvements": [
-        "整理並提交目前的 17 個未提交變更，避免本機進度卡住無法部署。"
+        "整理並提交目前的 19 個未提交變更，避免本機進度卡住無法部署。"
       ],
       "live_url": "https://learnforge-alpha.vercel.app",
       "name": "LearnForge",
@@ -283,7 +283,7 @@
         "MCP",
         "React"
       ],
-      "uncommitted_files": 17
+      "uncommitted_files": 19
     },
     {
       "checks": [
@@ -333,7 +333,7 @@
       "completeness_pct": 75,
       "concrete_next_step": "核心條件已達標（75%）：先把 1 個變更 commit/push，立刻部署到線上取得 Demo 連結。",
       "core_pain_solved": "End-to-end career platform with auth, AI integrations, and 1,000+ automated tests.",
-      "days_since_last_commit": 18,
+      "days_since_last_commit": 19,
       "git_branch": "main",
       "id": "gradland",
       "improvements": [
@@ -402,7 +402,7 @@
       "completeness_pct": 30,
       "concrete_next_step": "整理並提交目前的 23 個未提交變更，避免本機進度卡住無法部署。",
       "core_pain_solved": "Clean Go API boundaries and job application tracking workflow.",
-      "days_since_last_commit": 216,
+      "days_since_last_commit": 217,
       "git_branch": "master",
       "id": "get-the-it-job",
       "improvements": [
@@ -542,7 +542,7 @@
       "completeness_pct": 30,
       "concrete_next_step": "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
       "core_pain_solved": "Gamified Neovim learning plugin inside the editor.",
-      "days_since_last_commit": 242,
+      "days_since_last_commit": 243,
       "git_branch": "master",
       "id": "neoquest-nvim",
       "improvements": [
@@ -615,6 +615,7 @@
       "xp": 0
     }
   ],
+  "slop_log": [],
   "status": {
     "current_streak": 0,
     "due_now": 0,

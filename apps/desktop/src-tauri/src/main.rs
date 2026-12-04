@@ -9,8 +9,8 @@ use learnforge_portfolio::{
     ProjectReadinessReport, load_job_hunt_summary,
 };
 use learnforge_storage::{
-    ConceptSummary, ProjectHintRecord, ReviewItem, SearchHit, StatusSummary, Store, StoredQuiz,
-    TelemetrySummary,
+    ConceptSummary, ProjectHintRecord, ReviewItem, SearchHit, SlopBlockedRecord, StatusSummary,
+    Store, StoredQuiz, TelemetrySummary,
 };
 use serde::Serialize;
 use std::path::PathBuf;
@@ -28,6 +28,7 @@ struct DashboardPayload {
     quizzes: Vec<StoredQuiz>,
     reviews: Vec<ReviewItem>,
     hints: Vec<ProjectHintRecord>,
+    slop_log: Vec<SlopBlockedRecord>,
     projects: Vec<ProjectReadinessReport>,
     courses: Vec<CourseProgressView>,
     job_hunt: JobHuntSummary,
@@ -83,10 +84,11 @@ fn get_dashboard_state() -> Result<DashboardPayload, String> {
     Ok(DashboardPayload {
         status: store.status_summary().map_err(|e| e.to_string())?,
         skill_tree: store.skill_tree().map_err(|e| e.to_string())?,
-        concepts: store.list_concepts(30).map_err(|e| e.to_string())?,
-        quizzes: store.list_recent_quizzes(10).map_err(|e| e.to_string())?,
+        concepts: store.list_concepts(40).map_err(|e| e.to_string())?,
+        quizzes: store.list_recent_quizzes(24).map_err(|e| e.to_string())?,
         reviews: store.upcoming_reviews(7).map_err(|e| e.to_string())?,
         hints: store.recent_project_hints(10).map_err(|e| e.to_string())?,
+        slop_log: store.recent_slop_blocks(20).map_err(|e| e.to_string())?,
         projects,
         courses,
         job_hunt,

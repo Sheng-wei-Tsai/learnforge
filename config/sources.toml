@@ -6,11 +6,11 @@
 #   - brain_raw       (Karpathy-style drop zone in ~/workspace/brain/raw/)
 
 [[sources]]
-id = "yt-ibm-technology"
-name = "IBM Technology"
+id = "yt-andrej-karpathy"
+name = "Andrej Karpathy"
 kind = "youtube_channel"
-target = "https://www.youtube.com/@IBMTechnology/videos"
-skill_domain = "system_design"
+target = "https://www.youtube.com/@AndrejKarpathy/videos"
+skill_domain = "ai_workflow"
 enabled = true
 
 [[sources]]
@@ -22,11 +22,51 @@ skill_domain = "ai_workflow"
 enabled = true
 
 [[sources]]
-id = "yt-cloud-x-berry"
-name = "Cloud X Berry"
+id = "yt-ibm-technology"
+name = "IBM Technology"
 kind = "youtube_channel"
-target = "https://www.youtube.com/@CloudXBerry/videos"
-skill_domain = "ai_workflow"
+target = "https://www.youtube.com/@IBMTechnology/videos"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "yt-bytebytego"
+name = "ByteByteGo"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@ByteByteGo/videos"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "yt-computerphile"
+name = "Computerphile"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@Computerphile/videos"
+skill_domain = "reverse_eng"
+enabled = true
+
+[[sources]]
+id = "yt-hussein-nasser"
+name = "Hussein Nasser"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@hnasr/videos"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "yt-networkchuck"
+name = "NetworkChuck"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@NetworkChuck/videos"
+skill_domain = "rust_systems"
+enabled = true
+
+[[sources]]
+id = "yt-pragmatic-engineer"
+name = "The Pragmatic Engineer"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@pragmaticengineer/videos"
+skill_domain = "dsa_algorithms"
 enabled = true
 
 [[sources]]

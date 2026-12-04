@@ -289,6 +289,7 @@ mod tests {
             url_or_path: "https://example.com".into(),
             content: "Spec driven software factory".into(),
             content_hash: "h1".into(),
+            duration_secs: None,
             is_private: false,
             fetched_at: Utc::now(),
         };

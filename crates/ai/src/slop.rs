@@ -24,6 +24,32 @@ const HYPE_PATTERNS: &[(&str, i32)] = &[
     ("get rich", 35),
     ("click here", 20),
     ("overnight", 15),
+    ("new ai just", 24),
+    ("nobody is talking about", 25),
+    ("you're using ai wrong", 24),
+    ("watch before it's deleted", 35),
+    ("replace programmers", 30),
+    ("replace developers", 30),
+    ("zero coding", 24),
+    ("secret prompt", 28),
+    ("quit your job", 28),
+    ("dead forever", 28),
+    ("insane ai", 22),
+    ("free money", 35),
+    ("ai wrapper", 16),
+];
+
+const TRUSTED_FIRST_PRINCIPLES_CHANNELS: &[&str] = &[
+    "andrej karpathy",
+    "3blue1brown",
+    "computerphile",
+    "mit opencourseware",
+    "ibm technology",
+    "hussein nasser",
+    "martin kleppmann",
+    "bytebytego",
+    "ai engineer",
+    "pragmatic engineer",
 ];
 
 const HIGH_SIGNAL_TERMS: &[&str] = &[
@@ -64,6 +90,28 @@ const HIGH_SIGNAL_TERMS: &[&str] = &[
     "kubernetes",
     "protocol",
     "rfc",
+    "transformer",
+    "attention",
+    "tokeniz",
+    "backprop",
+    "rlhf",
+    "kv cache",
+    "fine-tuning",
+    "tcp",
+    "udp",
+    "dns",
+    "bgp",
+    "tls",
+    "http/3",
+    "quic",
+    "subnet",
+    "vlan",
+    "firewall",
+    "load balancer",
+    "linux",
+    "docker",
+    "system design",
+    "interview",
 ];
 
 /// Fast, zero-cost deterministic anti-slop filter run BEFORE invoking any LLM.
@@ -138,6 +186,24 @@ pub fn assess_slop_prefilter(item: &RawItem, cfg: &QualityConfig) -> SlopAssessm
         reasons.push("very short content with no concrete technical signals".into());
     }
 
+    // Long-form first-principles lecture signal (e.g. 45m+ Karpathy / university deep dives)
+    if let Some(secs) = item.duration_secs
+        && secs >= 2700
+        && tech_hits >= 2
+        && reasons.is_empty()
+    {
+        score += 6;
+    }
+
+    let source_lower = item.source_name.to_ascii_lowercase();
+    if TRUSTED_FIRST_PRINCIPLES_CHANNELS
+        .iter()
+        .any(|c| source_lower.contains(c))
+        && reasons.is_empty()
+    {
+        score += 6;
+    }
+
     let final_score = score.clamp(0, 100) as u8;
     let is_slop = final_score < cfg.min_signal_score;
 
@@ -165,6 +231,7 @@ mod tests {
             url_or_path: "https://youtube.com/watch?v=x".into(),
             content: content.into(),
             content_hash: "h".into(),
+            duration_secs: None,
             is_private: false,
             fetched_at: Utc::now(),
         }
@@ -193,5 +260,27 @@ mod tests {
         let res = assess_slop_prefilter(&good, &cfg);
         assert!(!res.is_slop);
         assert!(res.signal_score >= 80);
+    }
+
+    #[test]
+    fn boosts_long_form_karpathy_lecture_and_blocks_ai_wrapper_slop() {
+        let cfg = QualityConfig::default();
+        let mut karpathy = make_item(
+            "Deep Dive into LLMs like ChatGPT",
+            "Transformer tokenization, pretraining, RLHF, KV cache, benchmark evals and latency trade-offs.",
+        );
+        karpathy.source_name = "Andrej Karpathy".into();
+        karpathy.duration_secs = Some(12_660);
+        let good = assess_slop_prefilter(&karpathy, &cfg);
+        assert!(!good.is_slop);
+        assert!(good.signal_score >= 90);
+
+        let slop = make_item(
+            "You're Using AI Wrong! Secret Prompt to Quit Your Job with Zero Coding",
+            "Watch before it's deleted — new AI just replaced programmers overnight!",
+        );
+        let bad = assess_slop_prefilter(&slop, &cfg);
+        assert!(bad.is_slop);
+        assert!(bad.signal_score < cfg.min_signal_score);
     }
 }

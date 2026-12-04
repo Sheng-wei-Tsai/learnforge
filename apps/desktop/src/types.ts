@@ -35,10 +35,12 @@ export interface ConceptSummary {
   tldr: string;
   mental_model: string;
   mermaid_diagram: string;
+  key_takeaways?: string[];
   real_world_cases: RealWorldCase[];
   wiki_path: string;
   source_name: string;
   source_url: string;
+  duration_secs?: number | null;
   clip_path: string | null;
   tags: string[];
   learned_at: string;
@@ -163,6 +165,16 @@ export interface JobHuntSummary {
   next_action: string;
 }
 
+export interface SlopBlockedRecord {
+  id: string;
+  source_name: string;
+  title: string;
+  url_or_path: string;
+  signal_score: number;
+  reasons: string[];
+  blocked_at: string;
+}
+
 export interface DashboardPayload {
   status: StatusSummary;
   skill_tree: SkillLevel[];
@@ -170,6 +182,7 @@ export interface DashboardPayload {
   quizzes: StoredQuiz[];
   reviews: ReviewItem[];
   hints: ProjectHintRecord[];
+  slop_log?: SlopBlockedRecord[];
   projects: ProjectReadinessReport[];
   courses: CourseProgressView[];
   job_hunt?: JobHuntSummary;

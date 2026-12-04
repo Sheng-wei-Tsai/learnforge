@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { ChannelWorlds } from "./components/ChannelWorlds";
 import { MermaidDiagram } from "./components/MermaidDiagram";
 import {
   detectInitialLang,
@@ -12,7 +13,7 @@ import {
 } from "./i18n";
 import type { DashboardPayload } from "./types";
 
-type TabKey = "projects" | "quest" | "wiki" | "health";
+type TabKey = "projects" | "channels" | "quest" | "wiki" | "health";
 
 const BASE_FALLBACK: DashboardPayload = {
   status: {
@@ -281,6 +282,9 @@ export function App() {
         <button className={tab === "projects" ? "active" : ""} onClick={() => setTab("projects")}>
           {t.tabProjects} ({data.projects.length})
         </button>
+        <button className={tab === "channels" ? "active" : ""} onClick={() => setTab("channels")}>
+          {t.tabChannels}
+        </button>
         <button className={tab === "quest" ? "active" : ""} onClick={() => setTab("quest")}>
           {t.tabQuest} ({data.status.today_stages_completed}/3)
         </button>
@@ -295,6 +299,33 @@ export function App() {
       {toast && <div className="toast">{toast}</div>}
 
       <main className="content">
+        {tab === "channels" && (
+          <ChannelWorlds
+            lang={lang}
+            concepts={data.concepts}
+            quizzes={data.quizzes}
+            slopLog={data.slop_log ?? []}
+            onStageCleared={(xp, stageTitle) => {
+              setData((prev) => ({
+                ...prev,
+                status: {
+                  ...prev.status,
+                  total_xp: prev.status.total_xp + xp,
+                  today_stages_completed: Math.min(3, prev.status.today_stages_completed + 1),
+                },
+              }));
+              flash(t.toastStageCleared(stageTitle, xp));
+              if (isTauriRuntime()) {
+                void invoke("complete_quiz", {
+                  skillDomain: "ai_workflow",
+                  xp,
+                  incrementStage: true,
+                }).catch(() => {});
+              }
+            }}
+          />
+        )}
+
         {tab === "projects" && (
           <section className="stack">
             {data.job_hunt && (
@@ -759,6 +790,9 @@ export function App() {
       <nav className="mobile-nav" aria-label="Mobile Navigation">
         <button className={tab === "projects" ? "active" : ""} onClick={() => setTab("projects")}>
           {t.mobProjects}
+        </button>
+        <button className={tab === "channels" ? "active" : ""} onClick={() => setTab("channels")}>
+          {t.mobChannels}
         </button>
         <button className={tab === "quest" ? "active" : ""} onClick={() => setTab("quest")}>
           {t.mobQuest}

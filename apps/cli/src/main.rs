@@ -1,8 +1,10 @@
 use anyhow::Result;
 use chrono::Utc;
 use clap::{Parser, Subcommand};
-use learnforge_ai::{HybridRouter, resolve_gemini_api_key};
-use learnforge_core::{AppConfig, GuardDecision, SourceKind, SourcesFile};
+use learnforge_ai::{HybridRouter, assess_slop_prefilter, resolve_gemini_api_key};
+use learnforge_core::{
+    AppConfig, GuardDecision, SkillDomain, SourceConfig, SourceKind, SourcesFile, slugify,
+};
 use learnforge_game::ReviewRating;
 use learnforge_guard::{capture_snapshot, evaluate_local_guard};
 use learnforge_ingest::{Ingestor, import_takeout_subscriptions};
@@ -53,6 +55,18 @@ enum Commands {
 
     /// List configured YouTube, GitHub, and local course sources
     Sources,
+
+    /// Add a YouTube channel (e.g. https://www.youtube.com/@AndrejKarpathy/videos) to config/sources.toml
+    AddChannel {
+        /// Channel handle URL or Atom feed URL
+        url: String,
+        /// Display name (e.g. "Andrej Karpathy")
+        #[arg(long)]
+        name: String,
+        /// Track: ai_workflow | system_design | dsa_algorithms | reverse_eng | rust_systems | frontend_craft
+        #[arg(long, default_value = "ai_workflow")]
+        domain: String,
+    },
 
     /// Run daily knowledge ingestion -> synthesis -> Obsidian Wiki + FSRS scheduling
     Digest {
@@ -191,6 +205,9 @@ async fn main() -> Result<()> {
     match cli.command {
         Commands::Health => cmd_health(&cfg)?,
         Commands::Sources => cmd_sources(&cli.sources)?,
+        Commands::AddChannel { url, name, domain } => {
+            cmd_add_channel(&cli.sources, &url, &name, &domain)?
+        }
         Commands::Digest {
             dry_run,
             local_only,
@@ -359,6 +376,46 @@ fn cmd_sources(sources_path: &Path) -> Result<()> {
     Ok(())
 }
 
+fn cmd_add_channel(sources_path: &Path, url: &str, name: &str, domain: &str) -> Result<()> {
+    let mut sources = SourcesFile::load(sources_path)?;
+    let normalized = if url.contains("/videos") || url.contains("feeds/videos.xml") {
+        url.trim().to_string()
+    } else {
+        format!("{}/videos", url.trim().trim_end_matches('/'))
+    };
+    if sources.sources.iter().any(|s| s.target == normalized) {
+        println!(
+            "Channel '{}' is already tracked in {}",
+            name,
+            sources_path.display()
+        );
+        return Ok(());
+    }
+    let skill_domain = match domain.trim().to_ascii_lowercase().as_str() {
+        "system_design" | "network" | "networking" | "it" => SkillDomain::SystemDesign,
+        "dsa_algorithms" | "dsa" | "jobs" | "tech_jobs" => SkillDomain::DsaAlgorithms,
+        "reverse_eng" | "security" => SkillDomain::ReverseEng,
+        "rust_systems" | "systems" => SkillDomain::RustSystems,
+        "frontend_craft" | "frontend" => SkillDomain::FrontendCraft,
+        _ => SkillDomain::AiWorkflow,
+    };
+    let id = format!("yt-{}", slugify(name));
+    sources.sources.push(SourceConfig {
+        id: id.clone(),
+        name: name.trim().to_string(),
+        kind: SourceKind::YoutubeChannel,
+        target: normalized.clone(),
+        skill_domain,
+        enabled: true,
+    });
+    sources.save(sources_path)?;
+    println!(
+        "Added YouTube channel '{}' ({id}) -> {normalized} [domain: {skill_domain}]",
+        name.trim()
+    );
+    Ok(())
+}
+
 async fn cmd_digest(
     cfg: &AppConfig,
     sources: &SourcesFile,
@@ -482,7 +539,23 @@ async fn cmd_digest(
                 }
             }
             Err(err) => {
-                eprintln!("     [skipped] {err}");
+                let msg = err.to_string();
+                if !dry_run && (msg.contains("hype/slop") || msg.contains("signal judge")) {
+                    let pre = assess_slop_prefilter(item, &cfg.quality);
+                    let reasons = if pre.reasons.is_empty() {
+                        vec![msg.clone()]
+                    } else {
+                        pre.reasons
+                    };
+                    let _ = store.record_slop_block(
+                        &item.source_name,
+                        &item.title,
+                        &item.url_or_path,
+                        pre.signal_score,
+                        &reasons,
+                    );
+                }
+                eprintln!("     [skipped] {msg}");
             }
         }
     }
@@ -694,10 +767,11 @@ fn cmd_export_web(
         "generated_at": Utc::now().to_rfc3339(),
         "status": store.status_summary()?,
         "skill_tree": store.skill_tree()?,
-        "concepts": store.list_concepts(30)?,
-        "quizzes": store.list_recent_quizzes(10)?,
+        "concepts": store.list_concepts(40)?,
+        "quizzes": store.list_recent_quizzes(24)?,
         "reviews": store.upcoming_reviews(7)?,
         "hints": store.recent_project_hints(10)?,
+        "slop_log": store.recent_slop_blocks(20)?,
         "projects": projects,
         "courses": courses,
         "job_hunt": job_hunt,

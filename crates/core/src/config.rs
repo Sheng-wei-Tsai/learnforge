@@ -165,4 +165,11 @@ impl SourcesFile {
             .with_context(|| format!("failed to read sources at {}", path.display()))?;
         toml::from_str(&raw).with_context(|| format!("invalid TOML in {}", path.display()))
     }
+
+    pub fn save(&self, path: &Path) -> Result<()> {
+        let serialized = toml::to_string_pretty(self)?;
+        std::fs::write(path, serialized)
+            .with_context(|| format!("failed to write sources at {}", path.display()))?;
+        Ok(())
+    }
 }

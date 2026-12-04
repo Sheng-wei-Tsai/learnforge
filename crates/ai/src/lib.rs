@@ -513,6 +513,7 @@ mod tests {
             url_or_path: "https://github.com/example/repo".into(),
             content: "Prefix tree autocomplete".into(),
             content_hash: "abc".into(),
+            duration_secs: None,
             is_private: false,
             fetched_at: Utc::now(),
         };
