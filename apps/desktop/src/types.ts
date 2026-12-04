@@ -124,6 +124,9 @@ export interface ProjectReadinessReport {
   target_stack: string[];
   repo_url: string | null;
   live_url: string | null;
+  demo_url?: string | null;
+  case_study_url?: string | null;
+  showcase?: boolean;
   completeness_pct: number;
   ship_verdict: string;
   ready_to_deploy: boolean;

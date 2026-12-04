@@ -26,6 +26,12 @@ pub struct TrackedProjectConfig {
     pub local_path: PathBuf,
     pub repo_url: Option<String>,
     pub live_url: Option<String>,
+    #[serde(default)]
+    pub demo_url: Option<String>,
+    #[serde(default)]
+    pub case_study_url: Option<String>,
+    #[serde(default)]
+    pub showcase: bool,
     pub target_stack: Vec<String>,
 }
 
@@ -47,6 +53,9 @@ pub struct ProjectReadinessReport {
     pub target_stack: Vec<String>,
     pub repo_url: Option<String>,
     pub live_url: Option<String>,
+    pub demo_url: Option<String>,
+    pub case_study_url: Option<String>,
+    pub showcase: bool,
     pub completeness_pct: u8,
     pub ship_verdict: String,
     pub ready_to_deploy: bool,
@@ -266,6 +275,9 @@ pub fn scan_single_project(cfg: &TrackedProjectConfig) -> ProjectReadinessReport
         target_stack: cfg.target_stack.clone(),
         repo_url: cfg.repo_url.clone(),
         live_url: cfg.live_url.clone(),
+        demo_url: cfg.demo_url.clone(),
+        case_study_url: cfg.case_study_url.clone(),
+        showcase: cfg.showcase,
         completeness_pct,
         ship_verdict,
         ready_to_deploy,
@@ -408,6 +420,9 @@ mod tests {
             local_path: tmp.clone(),
             repo_url: None,
             live_url: None,
+            demo_url: None,
+            case_study_url: None,
+            showcase: true,
             target_stack: vec!["TypeScript".into()],
         };
 

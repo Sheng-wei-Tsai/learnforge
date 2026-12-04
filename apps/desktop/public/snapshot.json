@@ -114,21 +114,21 @@
       "total_lessons": 20
     }
   ],
-  "generated_at": "2026-12-04T11:46:21.223916+00:00",
+  "generated_at": "2026-12-04T23:30:42.751671+00:00",
   "guard_private": "OK — Safe to run local Ollama",
   "guard_public": "OK — Safe to run local Ollama",
   "health": {
     "battery_percent": 100.0,
-    "captured_at": "2026-12-04T11:46:21.016619Z",
-    "cpu_usage_percent": 21.967041015625,
+    "captured_at": "2026-12-04T23:30:42.620590Z",
+    "cpu_usage_percent": 8.971861839294434,
     "memory_pressure": "normal",
     "ollama_cpu_percent": 0.0,
     "ollama_rss_mb": 0.0,
     "ollama_running": false,
     "on_ac_power": true,
     "ram_total_gb": 36.0,
-    "ram_usage_percent": 69.81031629774306,
-    "ram_used_gb": 25.1317138671875,
+    "ram_usage_percent": 72.87025451660156,
+    "ram_used_gb": 26.233291625976562,
     "swap_used_gb": 0.0,
     "thermal_level": "nominal"
   },
@@ -149,6 +149,152 @@
   },
   "projects": [
     {
+      "case_study_url": "https://github.com/Sheng-wei-Tsai/learnforge/blob/main/docs/ENGINEERING_CASE_STUDY.md",
+      "checks": [
+        {
+          "detail": "README.md (4587 bytes)",
+          "key": "readme",
+          "label": "Clear README & Setup",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Branch 'main' has 5 uncommitted path(s)",
+          "key": "git",
+          "label": "Clean Git Working Tree",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "14 test file(s)/module(s) detected",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "detail": ".github/workflows CI detected",
+          "key": "ci",
+          "label": "GitHub Actions CI",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Architecture/PRD docs present",
+          "key": "docs",
+          "label": "PRD / ADR Decisions",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Live URL configured and ready to share",
+          "key": "deploy",
+          "label": "Live Demo Published",
+          "passed": true,
+          "weight": 20
+        }
+      ],
+      "completeness_pct": 85,
+      "concrete_next_step": "已達求職展示標準！不要再過度堆功能，直接放進履歷並準備 2 分鐘架構口述。",
+      "core_pain_solved": "Native macOS Rust AI learning cockpit with Two-Stage Anti-Slop filter, YouTube Channel Worlds, FSRS reviews, JSON-RPC MCP Server, and M3 Resource Guard.",
+      "days_since_last_commit": 0,
+      "demo_url": "/demos/learnforge-demo.mp4",
+      "git_branch": "main",
+      "id": "learnforge",
+      "improvements": [
+        "整理並提交目前的 5 個未提交變更，避免本機進度卡住無法部署。"
+      ],
+      "live_url": "https://learnforge-alpha.vercel.app",
+      "name": "LearnForge",
+      "ready_to_deploy": true,
+      "repo_url": "https://github.com/Sheng-wei-Tsai/learnforge",
+      "role_focus": "AI Systems / Software Engineer",
+      "ship_verdict": "SHIPPED & SHOWCASE-READY",
+      "showcase": true,
+      "target_stack": [
+        "Rust",
+        "Tauri v2",
+        "SQLite FTS5",
+        "MCP",
+        "React",
+        "TypeScript"
+      ],
+      "uncommitted_files": 5
+    },
+    {
+      "case_study_url": null,
+      "checks": [
+        {
+          "detail": "README.md (12280 bytes)",
+          "key": "readme",
+          "label": "Clear README & Setup",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Branch 'main' has 1 uncommitted path(s)",
+          "key": "git",
+          "label": "Clean Git Working Tree",
+          "passed": false,
+          "weight": 15
+        },
+        {
+          "detail": "77 test file(s)/module(s) detected",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "detail": ".github/workflows CI detected",
+          "key": "ci",
+          "label": "GitHub Actions CI",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Architecture/PRD docs present",
+          "key": "docs",
+          "label": "PRD / ADR Decisions",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Live URL configured and ready to share",
+          "key": "deploy",
+          "label": "Live Demo Published",
+          "passed": true,
+          "weight": 20
+        }
+      ],
+      "completeness_pct": 85,
+      "concrete_next_step": "已達求職展示標準！不要再過度堆功能，直接放進履歷並準備 2 分鐘架構口述。",
+      "core_pain_solved": "Australian graduate career platform with Supabase/PostgreSQL auth, live job discovery, AI resume matching, and 1,037 automated tests.",
+      "days_since_last_commit": 19,
+      "demo_url": null,
+      "git_branch": "main",
+      "id": "gradland",
+      "improvements": [
+        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。"
+      ],
+      "live_url": "https://gradland.au",
+      "name": "Gradland",
+      "ready_to_deploy": true,
+      "repo_url": "https://github.com/Sheng-wei-Tsai/gradland",
+      "role_focus": "Full-Stack / Product Engineer",
+      "ship_verdict": "SHIPPED & SHOWCASE-READY",
+      "showcase": true,
+      "target_stack": [
+        "TypeScript",
+        "Next.js",
+        "PostgreSQL",
+        "Supabase",
+        "Vitest"
+      ],
+      "uncommitted_files": 1
+    },
+    {
+      "case_study_url": null,
       "checks": [
         {
           "detail": "README.md (3828 bytes)",
@@ -195,8 +341,9 @@
       ],
       "completeness_pct": 90,
       "concrete_next_step": "測試與設定都齊了！不要再加功能，現在就部署上線並把 live_url 填進 portfolio.toml。",
-      "core_pain_solved": "Deterministic AI review workbench & structured evaluation for developer portfolios.",
+      "core_pain_solved": "Deterministic AI review workbench & structured evaluation pipeline for developer portfolios.",
       "days_since_last_commit": 20,
+      "demo_url": null,
       "git_branch": "ai/codex/review-evaluation-demo",
       "id": "devfolio-advisor",
       "improvements": [
@@ -208,6 +355,7 @@
       "repo_url": "https://github.com/Sheng-wei-Tsai/devfolio-advisor",
       "role_focus": "AI Product Engineer / Full-Stack",
       "ship_verdict": "READY TO DEPLOY NOW",
+      "showcase": true,
       "target_stack": [
         "TypeScript",
         "Next.js",
@@ -217,144 +365,78 @@
       "uncommitted_files": 0
     },
     {
+      "case_study_url": null,
       "checks": [
         {
-          "detail": "README.md (4529 bytes)",
+          "detail": "README.md (4208 bytes)",
           "key": "readme",
           "label": "Clear README & Setup",
           "passed": true,
           "weight": 15
         },
         {
-          "detail": "Branch 'main' has 19 uncommitted path(s)",
+          "detail": "Branch 'master' clean",
           "key": "git",
           "label": "Clean Git Working Tree",
+          "passed": true,
+          "weight": 15
+        },
+        {
+          "detail": "Add focused tests covering the 1 core user flow & failure path",
+          "key": "tests",
+          "label": "Automated Tests",
+          "passed": false,
+          "weight": 20
+        },
+        {
+          "detail": "Add minimal build + test workflow so GitHub shows green checks",
+          "key": "ci",
+          "label": "GitHub Actions CI",
           "passed": false,
           "weight": 15
         },
         {
-          "detail": "14 test file(s)/module(s) detected",
-          "key": "tests",
-          "label": "Automated Tests",
-          "passed": true,
-          "weight": 20
-        },
-        {
-          "detail": ".github/workflows CI detected",
-          "key": "ci",
-          "label": "GitHub Actions CI",
-          "passed": true,
-          "weight": 15
-        },
-        {
-          "detail": "Architecture/PRD docs present",
+          "detail": "Add 1 short ADR explaining the hardest tradeoff (no fluff)",
           "key": "docs",
           "label": "PRD / ADR Decisions",
-          "passed": true,
-          "weight": 15
-        },
-        {
-          "detail": "Live URL configured and ready to share",
-          "key": "deploy",
-          "label": "Live Demo Published",
-          "passed": true,
-          "weight": 20
-        }
-      ],
-      "completeness_pct": 85,
-      "concrete_next_step": "已達求職展示標準！不要再過度堆功能，直接放進履歷並準備 2 分鐘架構口述。",
-      "core_pain_solved": "Native macOS Rust AI learning agent with Anti-Slop filter, FSRS reviews, MCP Server, and Resource Guard.",
-      "days_since_last_commit": 0,
-      "git_branch": "main",
-      "id": "learnforge",
-      "improvements": [
-        "整理並提交目前的 19 個未提交變更，避免本機進度卡住無法部署。"
-      ],
-      "live_url": "https://learnforge-alpha.vercel.app",
-      "name": "LearnForge",
-      "ready_to_deploy": true,
-      "repo_url": "https://github.com/Sheng-wei-Tsai/learnforge",
-      "role_focus": "AI Systems / Software Engineer",
-      "ship_verdict": "SHIPPED & SHOWCASE-READY",
-      "target_stack": [
-        "Rust",
-        "Tauri v2",
-        "SQLite FTS5",
-        "MCP",
-        "React"
-      ],
-      "uncommitted_files": 19
-    },
-    {
-      "checks": [
-        {
-          "detail": "README.md (12280 bytes)",
-          "key": "readme",
-          "label": "Clear README & Setup",
-          "passed": true,
-          "weight": 15
-        },
-        {
-          "detail": "Branch 'main' has 1 uncommitted path(s)",
-          "key": "git",
-          "label": "Clean Git Working Tree",
           "passed": false,
           "weight": 15
         },
         {
-          "detail": "77 test file(s)/module(s) detected",
-          "key": "tests",
-          "label": "Automated Tests",
-          "passed": true,
-          "weight": 20
-        },
-        {
-          "detail": ".github/workflows CI detected",
-          "key": "ci",
-          "label": "GitHub Actions CI",
-          "passed": true,
-          "weight": 15
-        },
-        {
-          "detail": "Architecture/PRD docs present",
-          "key": "docs",
-          "label": "PRD / ADR Decisions",
-          "passed": true,
-          "weight": 15
-        },
-        {
-          "detail": "Deploy config detected — ready to publish a live URL",
+          "detail": "No live URL or deploy config yet",
           "key": "deploy",
           "label": "Live Demo Published",
           "passed": false,
           "weight": 20
         }
       ],
-      "completeness_pct": 75,
-      "concrete_next_step": "核心條件已達標（75%）：先把 1 個變更 commit/push，立刻部署到線上取得 Demo 連結。",
-      "core_pain_solved": "End-to-end career platform with auth, AI integrations, and 1,000+ automated tests.",
-      "days_since_last_commit": 19,
-      "git_branch": "main",
-      "id": "gradland",
+      "completeness_pct": 30,
+      "concrete_next_step": "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
+      "core_pain_solved": "Gamified Neovim learning plugin inside the editor.",
+      "days_since_last_commit": 244,
+      "demo_url": null,
+      "git_branch": "master",
+      "id": "neoquest-nvim",
       "improvements": [
-        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。",
+        "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
+        "加上極簡 GitHub Actions CI（build + test），面試官看 repo 最吃這套。",
         "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
       ],
       "live_url": null,
-      "name": "Gradland",
-      "ready_to_deploy": true,
-      "repo_url": "https://github.com/Sheng-wei-Tsai/gradland",
-      "role_focus": "Full-Stack / Product Engineer",
-      "ship_verdict": "READY TO COMMIT & DEPLOY",
+      "name": "NeoQuest.nvim",
+      "ready_to_deploy": false,
+      "repo_url": "https://github.com/Sheng-wei-Tsai/neoquest.nvim",
+      "role_focus": "Developer Tools / Craft",
+      "ship_verdict": "IN PROGRESS — KEEP SCOPE TIGHT",
+      "showcase": false,
       "target_stack": [
-        "TypeScript",
-        "React",
-        "Node 22",
-        "AI"
+        "Lua",
+        "Neovim"
       ],
-      "uncommitted_files": 1
+      "uncommitted_files": 0
     },
     {
+      "case_study_url": null,
       "checks": [
         {
           "detail": "README.md (1676 bytes)",
@@ -403,6 +485,7 @@
       "concrete_next_step": "整理並提交目前的 23 個未提交變更，避免本機進度卡住無法部署。",
       "core_pain_solved": "Clean Go API boundaries and job application tracking workflow.",
       "days_since_last_commit": 217,
+      "demo_url": null,
       "git_branch": "master",
       "id": "get-the-it-job",
       "improvements": [
@@ -417,6 +500,7 @@
       "repo_url": "https://github.com/Sheng-wei-Tsai/get-the-IT-job",
       "role_focus": "Backend / Full-Stack (Go + Web)",
       "ship_verdict": "IN PROGRESS — KEEP SCOPE TIGHT",
+      "showcase": false,
       "target_stack": [
         "Go",
         "Next.js",
@@ -426,6 +510,7 @@
       "uncommitted_files": 23
     },
     {
+      "case_study_url": null,
       "checks": [
         {
           "detail": "README.md (4373 bytes)",
@@ -473,7 +558,8 @@
       "completeness_pct": 60,
       "concrete_next_step": "核心條件已達標（60%）：先把 22 個變更 commit/push，立刻部署到線上取得 Demo 連結。",
       "core_pain_solved": "Reusable UI primitives and visual craft showcase.",
-      "days_since_last_commit": 219,
+      "days_since_last_commit": 220,
+      "demo_url": null,
       "git_branch": "master",
       "id": "atelier-system-lab",
       "improvements": [
@@ -487,80 +573,13 @@
       "repo_url": null,
       "role_focus": "Frontend / Design Systems",
       "ship_verdict": "READY TO COMMIT & DEPLOY",
+      "showcase": false,
       "target_stack": [
         "TypeScript",
         "React",
         "Design System"
       ],
       "uncommitted_files": 22
-    },
-    {
-      "checks": [
-        {
-          "detail": "README.md (4208 bytes)",
-          "key": "readme",
-          "label": "Clear README & Setup",
-          "passed": true,
-          "weight": 15
-        },
-        {
-          "detail": "Branch 'master' clean",
-          "key": "git",
-          "label": "Clean Git Working Tree",
-          "passed": true,
-          "weight": 15
-        },
-        {
-          "detail": "Add focused tests covering the 1 core user flow & failure path",
-          "key": "tests",
-          "label": "Automated Tests",
-          "passed": false,
-          "weight": 20
-        },
-        {
-          "detail": "Add minimal build + test workflow so GitHub shows green checks",
-          "key": "ci",
-          "label": "GitHub Actions CI",
-          "passed": false,
-          "weight": 15
-        },
-        {
-          "detail": "Add 1 short ADR explaining the hardest tradeoff (no fluff)",
-          "key": "docs",
-          "label": "PRD / ADR Decisions",
-          "passed": false,
-          "weight": 15
-        },
-        {
-          "detail": "No live URL or deploy config yet",
-          "key": "deploy",
-          "label": "Live Demo Published",
-          "passed": false,
-          "weight": 20
-        }
-      ],
-      "completeness_pct": 30,
-      "concrete_next_step": "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
-      "core_pain_solved": "Gamified Neovim learning plugin inside the editor.",
-      "days_since_last_commit": 243,
-      "git_branch": "master",
-      "id": "neoquest-nvim",
-      "improvements": [
-        "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
-        "加上極簡 GitHub Actions CI（build + test），面試官看 repo 最吃這套。",
-        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
-      ],
-      "live_url": null,
-      "name": "NeoQuest.nvim",
-      "ready_to_deploy": false,
-      "repo_url": null,
-      "role_focus": "Developer Tools / Craft",
-      "ship_verdict": "IN PROGRESS — KEEP SCOPE TIGHT",
-      "target_stack": [
-        "Lua",
-        "Neovim"
-      ],
-      "uncommitted_files": 0
     }
   ],
   "quizzes": [],

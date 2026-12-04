@@ -1,6 +1,10 @@
 # LearnForge
 
-> **Live Interactive Web / iPhone PWA Demo**: [https://learnforge-alpha.vercel.app](https://learnforge-alpha.vercel.app)
+> **Live Recruiter Showcase (English)**: [https://learnforge-alpha.vercel.app/?lang=en](https://learnforge-alpha.vercel.app/?lang=en)  
+> **45s Computer-in-Use Demo Video**: [`docs/demo/learnforge-demo.mp4`](docs/demo/learnforge-demo.mp4) (also playable inline via **▶ Watch 45s Demo** on the live site)  
+> **Engineering Case Study (Problems & How I Solved Them)**: [`docs/ENGINEERING_CASE_STUDY.md`](docs/ENGINEERING_CASE_STUDY.md)
+
+[![LearnForge Computer-in-Use Demo Preview](docs/demo/learnforge-poster.png)](https://learnforge-alpha.vercel.app/?lang=en)
 
 **Native macOS Rust + Tauri v2 personal AI learning agent** — curates high-signal engineering knowledge & local courses into Obsidian Wiki cards with Mermaid diagrams, concrete **real-world production case studies** for System Design / DSA, **FSRS Day 1/3/7/21** spaced repetition, **macOS FSEvents Project Radar**, a built-in **MCP Server**, and a **macOS Resource & Thermal Guard**.
 
@@ -12,11 +16,28 @@
 - **Native macOS Resource & Thermal Guard (`crates/guard`)**: Reads the same macOS kernel metrics as `Stats.app` (`kern.memorystatus_vm_pressure_level`, RAM/Swap, CPU, `pmset`, Ollama RSS). Auto-throttles local models, enforces `keep_alive: "0"`, and never sends private project code to external APIs.
 - **Contextual Project Radar + Local MCP Server**: Watches `projects/` via macOS FSEvents with 14-day per-concept cooldowns, and exposes 4 JSON-RPC 2.0 MCP tools (`recall_learned_concepts`, `get_today_learning_brief`, `mark_concept_applied`, `drop_learning_seed`) to Claude Code, Cursor, and Antigravity.
 
-## Architecture Decision Records
+## Architecture & Engineering Case Study
 
+- **[Engineering Case Study — Real Challenges & How I Solved Them](docs/ENGINEERING_CASE_STUDY.md)** (FTS5 camelCase tokenization bug, macOS `ffmpeg` missing `drawtext`, Apple Silicon RAM/privacy guardrails, pnpm 12 CI & Vercel deploy fixes)
 - [ADR 001: Hybrid AI Routing & macOS Resource Guard](docs/adr/001-hybrid-ai-and-macos-guard.md)
 - [ADR 002: Two-Stage Anti-Slop Filter & Real-World Cases](docs/adr/002-anti-slop-and-real-world-cases.md)
 - [ADR 003: Single-File SQLite + Rust Workspace + Tauri v2](docs/adr/003-sqlite-rust-tauri-architecture.md)
+
+## Running Tests & Verification
+
+```bash
+# Rust workspace formatting, strict lints (0 warnings), and unit tests (23 tests across 11 crates)
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+
+# Tauri v2 desktop backend compile check
+(cd apps/desktop/src-tauri && cargo check)
+
+# Frontend TypeScript typecheck & production build
+pnpm install --frozen-lockfile
+pnpm build
+```
 
 ## Quick Start
 

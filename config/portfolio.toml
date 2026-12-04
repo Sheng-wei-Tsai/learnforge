@@ -1,33 +1,50 @@
 # Tracked Portfolio Projects — Objective Ship-Readiness Monitor
 # Focus on a small set of clean, shippable products (anti-Frankenstein discipline).
-
-[[projects]]
-id = "devfolio-advisor"
-name = "Devfolio Advisor"
-role_focus = "AI Product Engineer / Full-Stack"
-core_pain_solved = "Deterministic AI review workbench & structured evaluation for developer portfolios."
-local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/devfolio-advisor"
-repo_url = "https://github.com/Sheng-wei-Tsai/devfolio-advisor"
-target_stack = ["TypeScript", "Next.js", "AI Evals", "CI"]
+# Each project's demo video & engineering case study live in its OWN repository.
 
 [[projects]]
 id = "learnforge"
 name = "LearnForge"
 role_focus = "AI Systems / Software Engineer"
-core_pain_solved = "Native macOS Rust AI learning agent with Anti-Slop filter, FSRS reviews, MCP Server, and Resource Guard."
+core_pain_solved = "Native macOS Rust AI learning cockpit with Two-Stage Anti-Slop filter, YouTube Channel Worlds, FSRS reviews, JSON-RPC MCP Server, and M3 Resource Guard."
 local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/learnforge"
 repo_url = "https://github.com/Sheng-wei-Tsai/learnforge"
 live_url = "https://learnforge-alpha.vercel.app"
-target_stack = ["Rust", "Tauri v2", "SQLite FTS5", "MCP", "React"]
+demo_url = "/demos/learnforge-demo.mp4"
+case_study_url = "https://github.com/Sheng-wei-Tsai/learnforge/blob/main/docs/ENGINEERING_CASE_STUDY.md"
+showcase = true
+target_stack = ["Rust", "Tauri v2", "SQLite FTS5", "MCP", "React", "TypeScript"]
 
 [[projects]]
 id = "gradland"
 name = "Gradland"
 role_focus = "Full-Stack / Product Engineer"
-core_pain_solved = "End-to-end career platform with auth, AI integrations, and 1,000+ automated tests."
+core_pain_solved = "Australian graduate career platform with Supabase/PostgreSQL auth, live job discovery, AI resume matching, and 1,037 automated tests."
 local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/gradland"
 repo_url = "https://github.com/Sheng-wei-Tsai/gradland"
-target_stack = ["TypeScript", "React", "Node 22", "AI"]
+live_url = "https://gradland.au"
+showcase = true
+target_stack = ["TypeScript", "Next.js", "PostgreSQL", "Supabase", "Vitest"]
+
+[[projects]]
+id = "devfolio-advisor"
+name = "Devfolio Advisor"
+role_focus = "AI Product Engineer / Full-Stack"
+core_pain_solved = "Deterministic AI review workbench & structured evaluation pipeline for developer portfolios."
+local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/devfolio-advisor"
+repo_url = "https://github.com/Sheng-wei-Tsai/devfolio-advisor"
+showcase = true
+target_stack = ["TypeScript", "Next.js", "AI Evals", "CI"]
+
+[[projects]]
+id = "neoquest-nvim"
+name = "NeoQuest.nvim"
+role_focus = "Developer Tools / Craft"
+core_pain_solved = "Gamified Neovim learning plugin inside the editor."
+local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/neoquest.nvim"
+repo_url = "https://github.com/Sheng-wei-Tsai/neoquest.nvim"
+showcase = false
+target_stack = ["Lua", "Neovim"]
 
 [[projects]]
 id = "get-the-it-job"
@@ -36,6 +53,7 @@ role_focus = "Backend / Full-Stack (Go + Web)"
 core_pain_solved = "Clean Go API boundaries and job application tracking workflow."
 local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/get-the-IT-job"
 repo_url = "https://github.com/Sheng-wei-Tsai/get-the-IT-job"
+showcase = false
 target_stack = ["Go", "Next.js", "SQL", "REST API"]
 
 [[projects]]
@@ -44,12 +62,5 @@ name = "Atelier System Lab"
 role_focus = "Frontend / Design Systems"
 core_pain_solved = "Reusable UI primitives and visual craft showcase."
 local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/atelier-system-lab"
+showcase = false
 target_stack = ["TypeScript", "React", "Design System"]
-
-[[projects]]
-id = "neoquest-nvim"
-name = "NeoQuest.nvim"
-role_focus = "Developer Tools / Craft"
-core_pain_solved = "Gamified Neovim learning plugin inside the editor."
-local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/neoquest.nvim"
-target_stack = ["Lua", "Neovim"]

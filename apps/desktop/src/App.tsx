@@ -84,8 +84,24 @@ function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
+function detectInitialShowcaseMode(): boolean {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get("mode");
+  if (mode === "showcase" || mode === "recruiter") return true;
+  if (mode === "cockpit") return false;
+  return params.get("lang") === "en";
+}
+
 export function App() {
   const [lang, setLang] = useState<Lang>(detectInitialLang);
+  const [showcaseMode, setShowcaseMode] = useState<boolean>(detectInitialShowcaseMode);
+  const [activeDemo, setActiveDemo] = useState<{
+    name: string;
+    url: string;
+    repoUrl: string | null;
+    caseStudyUrl: string | null;
+  } | null>(null);
   const [tab, setTab] = useState<TabKey>("projects");
   const [data, setData] = useState<DashboardPayload>(BASE_FALLBACK);
   const [toast, setToast] = useState<string | null>(null);
@@ -267,6 +283,30 @@ export function App() {
           <button
             type="button"
             className="lang-toggle"
+            onClick={() => setShowcaseMode((v) => !v)}
+            title={
+              showcaseMode
+                ? lang === "zh"
+                  ? "切換成個人控制台（含求職漏斗與全部 Repo）"
+                  : "Switch to Personal Cockpit"
+                : lang === "zh"
+                  ? "切換成 Recruiter 展示視角（隱藏私人漏斗與未完成 Repo）"
+                  : "Switch to Recruiter Showcase"
+            }
+          >
+            <span className={showcaseMode ? "lang-active" : ""}>
+              {showcaseMode
+                ? lang === "zh"
+                  ? "🎯 展示模式"
+                  : "🎯 Showcase"
+                : lang === "zh"
+                  ? "🛠️ 個人控制台"
+                  : "🛠️ Cockpit"}
+            </span>
+          </button>
+          <button
+            type="button"
+            className="lang-toggle"
             onClick={toggleLang}
             aria-label="Switch language between English and Traditional Chinese"
             title={lang === "zh" ? "Switch to English" : "切換成繁體中文"}
@@ -328,66 +368,134 @@ export function App() {
 
         {tab === "projects" && (
           <section className="stack">
-            {data.job_hunt && (
-              <div className="card job-hunt-card">
+            {showcaseMode ? (
+              <div className="card recruiter-hero-card">
                 <div className="card-head">
-                  <span className="verdict-badge verdict-ready">{t.jobHuntBadge}</span>
-                  <span className="muted">{t.alignedPostings(data.job_hunt.market_postings)}</span>
+                  <div className="badge-group">
+                    <span className="verdict-badge verdict-ready">
+                      {lang === "zh" ? "🎯 工程作品展示" : "🎯 Engineering Portfolio Showcase"}
+                    </span>
+                    <span className="diff-badge">
+                      {lang === "zh"
+                        ? "Brisbane, AU · 澳洲全職工簽 (485) · Open to Remote"
+                        : "Brisbane, AU · Full Australian Work Rights · Open to Remote"}
+                    </span>
+                  </div>
+                  <div className="hint-actions">
+                    <a
+                      className="btn-ghost link-btn"
+                      href="https://github.com/Sheng-wei-Tsai"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      GitHub
+                    </a>
+                    <a
+                      className="btn-ghost link-btn"
+                      href="https://www.linkedin.com/in/sheng-wei-tsai/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      LinkedIn
+                    </a>
+                  </div>
                 </div>
+                <h2 className="recruiter-hero-title">
+                  {lang === "zh"
+                    ? "Henry (Sheng-Wei) Tsai — Full-Stack & AI Systems Engineer"
+                    : "Henry (Sheng-Wei) Tsai — Full-Stack & AI Systems Engineer"}
+                </h2>
+                <p className="tldr">
+                  {lang === "zh"
+                    ? "專注打造可驗證、可上線的工程產品（Rust、TypeScript/React、Next.js、PostgreSQL/Supabase、MCP 與 AI 評估管線）。每個專案皆附 45 秒實機 Demo 與「問題與解法」工程紀錄。"
+                    : "Building verified, production-shipped software across Rust, TypeScript/React, Next.js, PostgreSQL/Supabase, MCP, and AI evaluation pipelines. Every showcase repo includes a 45-second walkthrough demo and an Engineering Case Study documenting real challenges solved."}
+                </p>
                 <div className="score-strip">
                   <div className="score-tile">
-                    <span>{t.resumeLabel}</span>
-                    <strong>{data.job_hunt.resume_score ?? "-"} / 100</strong>
+                    <span>{lang === "zh" ? "核心技術棧" : "Core Stack"}</span>
+                    <strong>Rust · TS · SQL</strong>
                   </div>
                   <div className="score-tile">
-                    <span>{t.linkedinLabel}</span>
-                    <strong>{data.job_hunt.linkedin_score ?? "-"} / 100</strong>
+                    <span>{lang === "zh" ? "自動化測試實證" : "Automated Tests"}</span>
+                    <strong>1,100+ PASS</strong>
                   </div>
                   <div className="score-tile">
-                    <span>{t.githubLabel}</span>
-                    <strong>{data.job_hunt.github_score ?? "-"} / 100</strong>
+                    <span>{lang === "zh" ? "AI 工程實作" : "AI Systems"}</span>
+                    <strong>MCP · Evals · Guard</strong>
                   </div>
                   <div className="score-tile">
-                    <span>{t.weeklyAppsLabel}</span>
-                    <strong>
-                      {data.job_hunt.applied_this_week} / {data.job_hunt.weekly_target}
-                    </strong>
+                    <span>{lang === "zh" ? "工作模式" : "Availability"}</span>
+                    <strong>Brisbane / AU Remote</strong>
                   </div>
-                  <div className="score-tile">
-                    <span>{t.interviewsFollowupsLabel}</span>
-                    <strong>
-                      {data.job_hunt.interviews} / {data.job_hunt.followups_due}
-                    </strong>
-                  </div>
-                </div>
-                <div className="bar bar-lg">
-                  <div
-                    className="fill fill-ready"
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        Math.round(
-                          (data.job_hunt.applied_this_week / Math.max(1, data.job_hunt.weekly_target)) * 100,
-                        ),
-                      )}%`,
-                    }}
-                  />
-                </div>
-                <div className="next-step-box">
-                  <strong>{t.todayJobAction}</strong> {localizeJobAction(data.job_hunt, lang)}
                 </div>
               </div>
+            ) : (
+              data.job_hunt && (
+                <div className="card job-hunt-card">
+                  <div className="card-head">
+                    <span className="verdict-badge verdict-ready">{t.jobHuntBadge}</span>
+                    <span className="muted">{t.alignedPostings(data.job_hunt.market_postings)}</span>
+                  </div>
+                  <div className="score-strip">
+                    <div className="score-tile">
+                      <span>{t.resumeLabel}</span>
+                      <strong>{data.job_hunt.resume_score ?? "-"} / 100</strong>
+                    </div>
+                    <div className="score-tile">
+                      <span>{t.linkedinLabel}</span>
+                      <strong>{data.job_hunt.linkedin_score ?? "-"} / 100</strong>
+                    </div>
+                    <div className="score-tile">
+                      <span>{t.githubLabel}</span>
+                      <strong>{data.job_hunt.github_score ?? "-"} / 100</strong>
+                    </div>
+                    <div className="score-tile">
+                      <span>{t.weeklyAppsLabel}</span>
+                      <strong>
+                        {data.job_hunt.applied_this_week} / {data.job_hunt.weekly_target}
+                      </strong>
+                    </div>
+                    <div className="score-tile">
+                      <span>{t.interviewsFollowupsLabel}</span>
+                      <strong>
+                        {data.job_hunt.interviews} / {data.job_hunt.followups_due}
+                      </strong>
+                    </div>
+                  </div>
+                  <div className="bar bar-lg">
+                    <div
+                      className="fill fill-ready"
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          Math.round(
+                            (data.job_hunt.applied_this_week / Math.max(1, data.job_hunt.weekly_target)) * 100,
+                          ),
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="next-step-box">
+                    <strong>{t.todayJobAction}</strong> {localizeJobAction(data.job_hunt, lang)}
+                  </div>
+                </div>
+              )
             )}
 
-            <div className="section-note">
-              <strong>{t.projectsNoteStrong}</strong>
-              {t.projectsNoteBody}
-            </div>
+            {!showcaseMode && (
+              <div className="section-note">
+                <strong>{t.projectsNoteStrong}</strong>
+                {t.projectsNoteBody}
+              </div>
+            )}
 
             {data.projects.length === 0 ? (
               <div className="card empty">{t.noProjectsSnapshot}</div>
             ) : (
-              data.projects.map((p) => {
+              (showcaseMode
+                ? data.projects.filter((p) => p.showcase !== false && (p.showcase === true || p.completeness_pct >= 70))
+                : data.projects
+              ).map((p) => {
                 const isOpen = expandedProject === p.id;
                 const verdictClass = p.ready_to_deploy ? "verdict-ready" : "verdict-wip";
                 return (
@@ -410,18 +518,25 @@ export function App() {
                       />
                     </div>
 
-                    <div className="next-step-box">
-                      <strong>{t.nextStepLabel}</strong> {localizeProjectStep(p, lang)}
-                    </div>
+                    {!showcaseMode && (
+                      <>
+                        <div className="next-step-box">
+                          <strong>{t.nextStepLabel}</strong> {localizeProjectStep(p, lang)}
+                        </div>
 
-                    <div className="project-meta">
-                      {p.git_branch && (
-                        <span>
-                          {t.branchLabel}: <code>{p.git_branch}</code> · {t.uncommittedLabel}: {p.uncommitted_files}
-                          {p.days_since_last_commit !== null ? ` · ${t.lastCommitDays(p.days_since_last_commit)}` : ""}
-                        </span>
-                      )}
-                    </div>
+                        <div className="project-meta">
+                          {p.git_branch && (
+                            <span>
+                              {t.branchLabel}: <code>{p.git_branch}</code> · {t.uncommittedLabel}:{" "}
+                              {p.uncommitted_files}
+                              {p.days_since_last_commit !== null
+                                ? ` · ${t.lastCommitDays(p.days_since_last_commit)}`
+                                : ""}
+                            </span>
+                          )}
+                        </div>
+                      </>
+                    )}
 
                     <div className="card-footer">
                       <div className="inline-tags">
@@ -432,6 +547,32 @@ export function App() {
                         ))}
                       </div>
                       <div className="hint-actions">
+                        {p.demo_url && (
+                          <button
+                            type="button"
+                            className="btn-demo"
+                            onClick={() =>
+                              setActiveDemo({
+                                name: p.name,
+                                url: p.demo_url!,
+                                repoUrl: p.repo_url,
+                                caseStudyUrl: p.case_study_url ?? null,
+                              })
+                            }
+                          >
+                            {lang === "zh" ? "▶ 觀看 45s 實機 Demo" : "▶ Watch 45s Demo"}
+                          </button>
+                        )}
+                        {p.case_study_url && (
+                          <a
+                            className="btn-ghost link-btn"
+                            href={p.case_study_url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {lang === "zh" ? "📖 問題與解法文件" : "📖 Case Study"}
+                          </a>
+                        )}
                         {p.live_url && (
                           <a className="btn-primary link-btn" href={p.live_url} target="_blank" rel="noreferrer">
                             {t.openLiveDemo}
@@ -786,6 +927,68 @@ export function App() {
           </section>
         )}
       </main>
+
+      {activeDemo && (
+        <div
+          className="demo-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setActiveDemo(null)}
+        >
+          <div className="demo-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="card-head">
+              <h3>
+                🎬 {activeDemo.name} —{" "}
+                {lang === "zh" ? "Computer-in-Use 實機演示" : "Computer-in-Use Walkthrough"}
+              </h3>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => setActiveDemo(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <video
+              className="demo-video"
+              src={activeDemo.url}
+              controls
+              autoPlay
+              playsInline
+              muted
+            />
+            <div className="card-footer" style={{ marginTop: 10 }}>
+              <span className="muted">
+                {lang === "zh"
+                  ? "此 Demo 檔案存放於專案專屬 GitHub Repo 內，展現真實互動與系統驗證。"
+                  : "Recorded directly from the live app and versioned inside this project's own GitHub repository."}
+              </span>
+              <div className="hint-actions">
+                {activeDemo.caseStudyUrl && (
+                  <a
+                    className="btn-primary link-btn"
+                    href={activeDemo.caseStudyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {lang === "zh" ? "📖 閱讀問題與解法紀錄" : "📖 Read Engineering Case Study"}
+                  </a>
+                )}
+                {activeDemo.repoUrl && (
+                  <a
+                    className="btn-ghost link-btn"
+                    href={activeDemo.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    GitHub
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <nav className="mobile-nav" aria-label="Mobile Navigation">
         <button className={tab === "projects" ? "active" : ""} onClick={() => setTab("projects")}>
