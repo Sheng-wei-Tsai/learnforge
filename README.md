@@ -75,7 +75,7 @@ PATH="/opt/homebrew/opt/node/bin:$PATH" pnpm tauri dev
 npx vercel --prod
 ```
 
-*(Or connect this GitHub repo in Vercel Dashboard with **Root Directory = `apps/desktop`** — `vercel.json` is preconfigured.)*
+*(Or connect this GitHub repo in the Vercel dashboard and leave **Root Directory** at the repository root. The root `vercel.json` installs the pnpm workspace and builds `apps/desktop`.)*
 
 ## Honest Limitations
 

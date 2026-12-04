@@ -1,0 +1,7 @@
+{
+  "name": "learnforge",
+  "private": true,
+  "scripts": {
+    "build": "pnpm --dir apps/desktop build"
+  }
+}
