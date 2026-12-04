@@ -3,6 +3,7 @@ import type { ConceptSummary, SlopBlockedRecord, StoredQuiz } from "./types";
 
 export type ChannelTrack =
   | "all"
+  | "hot_emerging"
   | "ai_engineering"
   | "software_dev"
   | "networking_it"
@@ -17,6 +18,12 @@ export interface TrackTagMeta {
 }
 
 export const TRACK_TAG_META: Record<Exclude<ChannelTrack, "all">, TrackTagMeta> = {
+  hot_emerging: {
+    key: "hot_emerging",
+    labelZh: "🔥 熱門新詞",
+    labelEn: "🔥 Hot & Emerging",
+    cssClass: "track-tag-hot",
+  },
   ai_engineering: {
     key: "ai_engineering",
     labelZh: "🤖 AI 工程",
@@ -179,6 +186,183 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
 export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
   const isZh = lang === "zh";
   return [
+    {
+      id: "yt-hot-emerging-terms",
+      name: isZh ? "🔥 熱門新詞雷達 (Anti-Hype 解碼)" : "🔥 Hot AI & Dev Terms Radar",
+      handle: "Agent-Native · Software Factory · Context Eng · RLVR",
+      channelUrl: "https://www.youtube.com/@aiDotEngineer/videos",
+      track: "hot_emerging",
+      tags: ["HOT", "Agent-Native", "Software Factory", "Context Eng"],
+      tagline: isZh
+        ? "每天都有新 AI 名詞冒出來 — 這裡幫你剝掉炒作包裝，只留面試與實戰真正用得到的硬核定義"
+        : "New AI terms drop every week — stripped of hype so you learn only the durable engineering definitions",
+      avgSignal: 98,
+      blockedCount: 4,
+      stages: [
+        {
+          id: "hot-agent-native-harness",
+          stageNumber: 1,
+          title: isZh
+            ? "🔥 Agent-Native & Agent Harness：什麼才是真正的 Agent-Native 軟體？"
+            : "🔥 Agent-Native & Agent Harness: What Real Agent-Native Software Looks Like",
+          videoUrl: "https://www.youtube.com/watch?v=hUCn9ZnXujQ",
+          durationMins: 35,
+          digestMins: 3,
+          signalScore: 98,
+          tldr: isZh
+            ? "在舊網站右下角塞一顆 ChatGPT 泡泡不是 Agent-Native！真正的 Agent-Native 是從第一天就把 AI Agent 當作一等公民使用者：提供結構化 CLI/MCP/API、清楚的錯誤回饋、權限沙盒與自動驗證迴圈。"
+            : "Bolting a chat bubble onto a legacy UI is NOT Agent-Native. Real Agent-Native software treats AI agents as first-class users via structured CLI/MCP contracts, deterministic verification hooks, and sandboxed permissions.",
+          keyTakeaways: isZh
+            ? [
+                "反炒作解碼：套殼聊天框（Chatbot Wrapper）≠ Agent-Native；真正的 Agent-Native 讓 Agent 能透過乾淨的 CLI、MCP Tool 或 Typed API 直接讀寫狀態並自己跑測試驗證結果。",
+                "Agent Harness（外層安全骨架）：包含 Tool Registry、Permission Gate（高危操作審批）、Token 預算上限、Context 壓縮與 Default-Deny 沙盒。",
+                "為什麼澳洲與全球團隊重視？因為你的 LearnForge（同時有 Rust CLI + JSON-RPC MCP Server + Tauri/Web UI）就是標準的 Agent-Native 架構實例，面試直接能講！",
+              ]
+            : [
+                "Anti-hype test: a floating chat widget != Agent-Native. Real Agent-Native apps expose clean CLI/MCP/API primitives so agents can act and self-verify deterministically.",
+                "Agent Harness = the engineering wrapper around the LLM loop: Tool Registry, Permission Gates, Usage Budgets, Context Compaction, and Default-Deny Sandboxes.",
+                "Interview leverage: your own LearnForge (Rust CLI + stdio MCP Server + Web/Desktop UI) is a concrete Agent-Native architecture you can demo live.",
+              ],
+          mentalModel: isZh
+            ? "以前做軟體是「為人類點按鈕設計 UI」；Agent-Native 是「先設計機器可驗證的乾淨介面（CLI/MCP/Tests），再把人類 UI 蓋在上面」。"
+            : "Legacy apps design clicks for humans first; Agent-Native apps design verifiable CLI/MCP contracts first and layer the human UI on top.",
+          mermaidDiagram:
+            "flowchart LR\n  Core[Clean Domain Core + Deterministic Tests] --> Human[Human UI / iPhone PWA]\n  Core --> Agent[CLI + MCP Server + Sandboxed Harness]\n  Agent -->|Verify Every Action| Core",
+          quizzes: [
+            {
+              id: "q-hot-agent-native",
+              prompt: isZh
+                ? "以下哪一種設計才算真正符合「Agent-Native」工程定義？"
+                : "Which design genuinely meets the engineering definition of 'Agent-Native'?",
+              options: isZh
+                ? [
+                    "在現有網站右下角嵌入一個只能聊天、無法呼叫系統驗證的 AI 客服泡泡",
+                    "從底層就提供結構化 CLI / MCP 工具契約、最小權限沙盒與可自動驗證結果的測試介面，讓 Agent 與人類都能安全操作核心能力",
+                    "把公司產品名稱前面加上 AI 兩個字",
+                  ]
+                : [
+                    "Adding a floating Q&A chat bubble to the bottom-right corner of a legacy website",
+                    "Exposing structured CLI/MCP contracts, sandboxed permissions, and deterministic verification hooks so agents operate core capabilities safely alongside humans",
+                    "Renaming an existing CRUD app to include 'AI' in the title",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "Agent-Native 的本質是「介面可操作＋權限受控＋結果可驗證」，而不是多一顆聊天按鈕。"
+                : "Agent-Native means machine-operable contracts, guarded execution boundaries, and deterministic verification — not cosmetic chat bubbles.",
+              xp_reward: 65,
+            },
+          ],
+        },
+        {
+          id: "hot-software-factory",
+          stageNumber: 2,
+          title: isZh
+            ? "🔥 Software Factory & Spec-Driven Dev：從手寫樣板進化成經營軟體工廠"
+            : "🔥 Software Factory & Spec-Driven Dev: Operating an Agentic Delivery Line",
+          videoUrl: "https://www.youtube.com/watch?v=Zo4hSRXD1Ww",
+          durationMins: 40,
+          digestMins: 3,
+          signalScore: 98,
+          tldr: isZh
+            ? "Software Factory（軟體工廠）不是放任 AI 亂寫 code，而是由人類牢牢守住「Gate 1 規格審查」與「Gate 2 實機驗收」兩道大門，中間用獨立分支、自動化測試、跨模型 Code Review 與證據包（Evidence Packet）穩定交付。"
+            : "A Software Factory is NOT autonomous YOLO coding: humans own Gate 1 (Spec/Ticket approval) and Gate 2 (Live Preview Acceptance), while agents run isolated branches with TDD, cross-model review, and verifiable evidence packets.",
+          keyTakeaways: isZh
+            ? [
+                "Spec-Driven Development（規格驅動開發）：先寫清楚目標、非目標、邊界條件與驗證方式，再讓 Agent 實作 — 規格模糊是 AI 寫出垃圾扣的頭號元兇。",
+                "兩道人類閘門（Two Human Gates）：Gate 1 審 Spec / Ticket（標記 `ready-for-agent`）；Gate 2 親自照 2 分鐘試用腳本驗收 Preview 與截圖證據後才 Merge。",
+                "跨模型審查（Author ≠ Reviewer）：寫扣的 Agent 絕不自己審自己，改由不同模型對照 Acceptance Criteria 逐條抓 Bug 並附上指令輸出證據。",
+              ]
+            : [
+                "Spec-Driven Dev: explicit goals, non-goals, and verify criteria come BEFORE coding — vague prompts cause 90% of AI regressions.",
+                "Two Human Gates: humans approve Gate 1 (Spec/Ticket) and Gate 2 (Live Acceptance Packet) — unattended agents never merge or deploy blindly.",
+                "Cross-Model Review (Author != Reviewer): a separate model verifies diffs line-by-line against acceptance criteria and command evidence.",
+              ],
+          mentalModel: isZh
+            ? "工程師的新槓桿不是打字速度，而是「把模糊需求變成可驗證規格 + 建立自動防呆產線」的能力。"
+            : "Your leverage isn't typing speed; it's turning ambiguous needs into airtight specs and automated verification pipelines.",
+          mermaidDiagram:
+            "flowchart LR\n  G1[Gate 1: Human Approves Spec] --> Build[Isolated Branch + TDD Build]\n  Build --> Rev[CI + Cross-Model Review]\n  Rev --> Packet[Acceptance Packet: Preview + Evidence]\n  Packet --> G2[Gate 2: Human Accepts & Deploys]",
+          quizzes: [
+            {
+              id: "q-hot-factory",
+              prompt: isZh
+                ? "在 Software Factory 模式裡，為什麼規定「寫扣的 Agent 不能自己當 Reviewer，且人類必須把關 Gate 1 與 Gate 2」？"
+                : "In a Software Factory workflow, why enforce Author != Reviewer and keep humans on Gate 1 & Gate 2?",
+              options: isZh
+                ? [
+                    "為了刻意拖慢開發進度",
+                    "防止單一模型陷入同一個盲點、避免規格跑偏或未驗證的改動直接上線傷及用戶",
+                    "因為 GitHub 不允許同一個帳號開 PR",
+                  ]
+                : [
+                    "To artificially slow down releases",
+                    "To break single-model blind spots, prevent spec drift, and guarantee no unverified code reaches production users",
+                    "Because GitHub blocks single-author PRs",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "自動化負責高頻實作與測試，跨模型審查抓盲點，人類負責產品意圖與最終上線責任 — 這才是真正可信的 AI 工程團隊做法。"
+                : "Automation scales implementation and checks, cross-model review catches blind spots, and humans retain product intent and production accountability.",
+              xp_reward: 65,
+            },
+          ],
+        },
+        {
+          id: "hot-context-eng-rlvr-skills",
+          stageNumber: 3,
+          title: isZh
+            ? "🔥 Context Engineering, RLVR & Agent Skills：取代 Prompt Engineering 的三大新基石"
+            : "🔥 Context Engineering, RLVR & Agent Skills: Beyond Prompt Engineering",
+          videoUrl: "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+          durationMins: 30,
+          digestMins: 3,
+          signalScore: 97,
+          tldr: isZh
+            ? "2026 年沒有工程師在背「神奇咒語」了：真正核心變成 Context Engineering（決定每一輪放進什麼精準資訊）、RLVR（用測試/編譯器當獎勵）與 Agent Skills（可跨工具複用的標準作業程序）。"
+            : "Prompt tricks are dead; modern AI engineering centers on Context Engineering (curating exact working memory per turn), RLVR (verifiable test/compiler rewards), and portable Agent Skills.",
+          keyTakeaways: isZh
+            ? [
+                "Context Engineering（上下文工程）：把 Context Window 當成稀缺 RAM 管理 — 精簡常駐規則（Progressive Disclosure）、適時 Compaction 壓縮、精準檢索而非整庫亂塞。",
+                "Agent Skills（`SKILL.md`）：把重複工程流程（如 TDD、Code Review、PR 拆解）寫成結構化按需載入模組，避免每次對話重新教 AI。",
+                "RLVR（Verifiable Rewards）：凡是有客觀驗證器（單元測試、型別檢查、SQL 執行結果）的領域，AI 進步速度是指數級的 — 所以幫程式碼補好測試就是最強的 AI 加速器！",
+              ]
+            : [
+                "Context Engineering treats the Context Window as scarce RAM: progressive disclosure, timely compaction, and surgical retrieval beat dumping whole repos.",
+                "Agent Skills (`SKILL.md`) package repeatable engineering SOPs on demand across Claude, Codex, and Antigravity without bloating every prompt.",
+                "RLVR proves AI compounds fastest wherever deterministic verifiers exist — writing great automated tests directly supercharges your AI agents.",
+              ],
+          mentalModel: isZh
+            ? "好 Prompt 只能贏一次對話；好的 Context Engineering + Skills + 自動測試，能讓你每一個專案天天複利加速。"
+            : "A clever prompt helps one chat; Context Engineering + Skills + fast tests compound across every repo every day.",
+          mermaidDiagram:
+            "flowchart LR\n  RAM[Context Engineering: Curated RAM] --> Agent[Reasoning Model]\n  Skills[On-Demand SKILL.md SOPs] --> Agent\n  Agent --> Verifier[Deterministic Verifier: Tests / tsc / clippy] -->|RLVR Signal| Fix[Self-Correct & Ship]",
+          quizzes: [
+            {
+              id: "q-hot-context",
+              prompt: isZh
+                ? "為什麼說「Context Engineering」正在取代早期的「Prompt Engineering」？"
+                : "Why is 'Context Engineering' replacing early 'Prompt Engineering'?",
+              options: isZh
+                ? [
+                    "因為模型不再接受文字輸入",
+                    "因為單靠措辭技巧不夠，決定 Agent 成敗的是系統性地管理每一輪進入 Context 的檔案、工具結果、記憶壓縮與按需技能（Progressive Disclosure）",
+                    "因為 Context Window 越小越好且不能放程式碼",
+                  ]
+                : [
+                    "Because models no longer accept text",
+                    "Because phrasing tricks aren't enough — reliability depends on systematically curating retrieved files, tool outputs, compaction, and on-demand skills per turn",
+                    "Because code should never enter the context window",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "給對的資訊、清掉雜訊、設計好工具回饋與驗證器，遠比寫一段華麗咒語有效十倍。"
+                : "Curating exact signal, compacting noise, and pairing crisp tool feedback with verifiers beats prompt wordsmithing by an order of magnitude.",
+              xp_reward: 65,
+            },
+          ],
+        },
+      ],
+    },
     {
       id: "yt-andrej-karpathy",
       name: "Andrej Karpathy",
@@ -1799,4 +1983,60 @@ export function buildChannelWorlds(
   }
 
   return worlds;
+}
+
+export interface DailySpotlight {
+  dateLabel: string;
+  world: ChannelWorld;
+  stage: ChannelStage;
+  motivation: string;
+  whatsNewTag: string;
+}
+
+/**
+ * Deterministically picks one fresh high-signal stage per calendar day so
+ * opening LearnForge each morning delivers a crisp "What's New & Worth Learning" nudge.
+ */
+export function getDailySpotlight(worlds: ChannelWorld[], lang: Lang): DailySpotlight | null {
+  const allPairs: { world: ChannelWorld; stage: ChannelStage }[] = [];
+  for (const w of worlds) {
+    for (const s of w.stages) {
+      allPairs.push({ world: w, stage: s });
+    }
+  }
+  if (allPairs.length === 0) return null;
+
+  const now = new Date();
+  const dateLabel = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const daySeed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+
+  // Prioritize Hot & Emerging + high-signal picks cleanly across days.
+  const pick = allPairs[daySeed % allPairs.length];
+  const isZh = lang === "zh";
+  const motivationsZh = [
+    "只需 3 分鐘！今天吸收 1 個高訊噪概念，比滑 2 小時 AI 焦慮短片強十倍。",
+    "每天通關 1 關，澳洲面試官聊到新名詞時你能直接講出底層取捨！",
+    "拒絕 AI 灌水焦慮：只花 3 分鐘吃下真正值得學的硬核知識，馬上拿 XP 延續 Streak。",
+  ];
+  const motivationsEn = [
+    "Just 3 minutes today: 1 high-signal concept beats 2 hours of AI hype doomscrolling.",
+    "Clear 1 stage daily so you can explain real engineering trade-offs fluently in AU/Remote interviews.",
+    "Zero hype, pure leverage: absorb today's distilled pick and keep your learning streak alive.",
+  ];
+  const list = isZh ? motivationsZh : motivationsEn;
+
+  return {
+    dateLabel,
+    world: pick.world,
+    stage: pick.stage,
+    motivation: list[daySeed % list.length],
+    whatsNewTag:
+      pick.world.track === "hot_emerging"
+        ? isZh
+          ? "🔥 今日熱門新詞"
+          : "🔥 Hot Term Today"
+        : isZh
+          ? "⚡ 今日最值得學"
+          : "⚡ Worth Learning Today",
+  };
 }

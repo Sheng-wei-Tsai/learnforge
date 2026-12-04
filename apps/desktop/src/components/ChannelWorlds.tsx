@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   buildChannelWorlds,
   formatDuration,
+  getDailySpotlight,
   getSeedSlopLog,
   TRACK_TAG_META,
   type ChannelQuiz,
@@ -45,14 +46,17 @@ export function ChannelWorlds({
   const [track, setTrack] = useState<ChannelTrack>("all");
   const [showSlopLog, setShowSlopLog] = useState(false);
   const [clearedStages, setClearedStages] = useState<string[]>(loadClearedStages);
-  const [selectedChannelId, setSelectedChannelId] = useState<string>("yt-andrej-karpathy");
+  const [selectedChannelId, setSelectedChannelId] = useState<string>("yt-hot-emerging-terms");
   const [selectedStageId, setSelectedStageId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [notifyStatus, setNotifyStatus] = useState<string | null>(null);
 
   const worlds = useMemo(
     () => buildChannelWorlds(concepts, quizzes, lang),
     [concepts, quizzes, lang],
   );
+
+  const dailySpotlight = useMemo(() => getDailySpotlight(worlds, lang), [worlds, lang]);
 
   const visibleWorlds = useMemo(
     () => (track === "all" ? worlds : worlds.filter((w) => w.track === track)),
@@ -114,6 +118,7 @@ export function ChannelWorlds({
   const trackCounts = useMemo(() => {
     const counts: Record<ChannelTrack, number> = {
       all: worlds.length,
+      hot_emerging: 0,
       ai_engineering: 0,
       software_dev: 0,
       networking_it: 0,
@@ -125,6 +130,35 @@ export function ChannelWorlds({
     }
     return counts;
   }, [worlds]);
+
+  const handleTestDailyNotification = async () => {
+    if (!dailySpotlight) return;
+    const title = isZh
+      ? `LearnForge 今日新知 (${dailySpotlight.dateLabel})`
+      : `LearnForge Daily Pick (${dailySpotlight.dateLabel})`;
+    const body = `${dailySpotlight.whatsNewTag}: ${dailySpotlight.stage.title} — ${dailySpotlight.motivation}`;
+
+    if (typeof window !== "undefined" && "Notification" in window) {
+      try {
+        const perm =
+          Notification.permission === "granted"
+            ? "granted"
+            : await Notification.requestPermission();
+        if (perm === "granted") {
+          new Notification(title, { body });
+          setNotifyStatus(
+            isZh
+              ? "✅ 已送出瀏覽器通知！Mac / iPhone 每日 08:30 & 19:30 自動推播請用下方 launchd 指令開啟。"
+              : "✅ Browser notification sent! Enable automatic 08:30 & 19:30 Mac/iPhone pushes with `install-notify-launchd.sh`.",
+          );
+          return;
+        }
+      } catch {
+        // Fallback to inline preview below.
+      }
+    }
+    setNotifyStatus(`${title} · ${body}`);
+  };
 
   const trackButtons: { key: ChannelTrack; label: string; cssClass: string }[] = [
     {
@@ -141,6 +175,55 @@ export function ChannelWorlds({
 
   return (
     <section className="stack">
+      {/* Daily What's New & Worth Learning Spotlight */}
+      {dailySpotlight && (
+        <div className="card daily-spotlight-card">
+          <div className="card-head">
+            <div className="badge-group">
+              <span className="track-badge track-tag-hot">{dailySpotlight.whatsNewTag}</span>
+              <span className="diff-badge">📅 {dailySpotlight.dateLabel}</span>
+              <span className="signal-badge">Signal {dailySpotlight.stage.signalScore}/100</span>
+            </div>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => void handleTestDailyNotification()}
+            >
+              {isZh ? "🔔 測試今日推播通知" : "🔔 Test Daily Push"}
+            </button>
+          </div>
+          <h3 className="spotlight-title">{dailySpotlight.stage.title}</h3>
+          <p className="muted">{dailySpotlight.motivation}</p>
+          <div className="hint-actions" style={{ marginTop: 10 }}>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => {
+                setTrack("all");
+                setSelectedChannelId(dailySpotlight.world.id);
+                setSelectedStageId(dailySpotlight.stage.id);
+              }}
+            >
+              {isZh
+                ? `🚀 開始今日 ${dailySpotlight.stage.digestMins} 分鐘挑戰`
+                : `🚀 Start Today's ${dailySpotlight.stage.digestMins}-Min Pick`}
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => {
+                setTrack("hot_emerging");
+                setSelectedChannelId("yt-hot-emerging-terms");
+                setSelectedStageId(null);
+              }}
+            >
+              {isZh ? "🔥 逛全部熱門新詞 (Agent-Native / Software Factory)" : "🔥 Browse Hot Terms (Agent-Native / Software Factory)"}
+            </button>
+          </div>
+          {notifyStatus && <p className="notify-preview-msg">{notifyStatus}</p>}
+        </div>
+      )}
+
       {/* Anti-Slop Shield Banner */}
       <div className="card slop-shield-card">
         <div className="card-head">

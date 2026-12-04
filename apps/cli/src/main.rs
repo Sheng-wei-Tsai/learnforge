@@ -1,5 +1,5 @@
 use anyhow::Result;
-use chrono::Utc;
+use chrono::{Datelike, Utc};
 use clap::{Parser, Subcommand};
 use learnforge_ai::{HybridRouter, assess_slop_prefilter, resolve_gemini_api_key};
 use learnforge_core::{
@@ -902,6 +902,73 @@ fn resolve_ntfy_topic(cli_topic: Option<&str>) -> Option<String> {
     None
 }
 
+const DAILY_WHATS_NEW: &[(&str, &str)] = &[
+    (
+        "🔥 Agent-Native & Agent Harness",
+        "真正的 Agent-Native 是 CLI/MCP 契約＋沙盒驗證，不是塞聊天框（3 分鐘開刷）",
+    ),
+    (
+        "🔥 Software Factory & Spec-Driven Dev",
+        "人守 Gate 1 規格與 Gate 2 驗收，中間用測試＋跨模型審查穩定交付",
+    ),
+    (
+        "🔥 Context Engineering & RLVR",
+        "Prompt 咒語退場：精準管理 Context RAM＋可驗證測試獎勵才是新護城河",
+    ),
+    (
+        "🛡️ IBM Open-Shell Agent Sandboxes",
+        "用佔位符密鑰替換＋Default-Deny 代理防 Prompt Injection 外洩 Token",
+    ),
+    (
+        "🏗️ 4-Workload AI Agent Architecture",
+        "別讓 GPU 跑閒置 while 迴圈：推論(GPU)、迴圈(CPU)、工具(沙盒)、狀態(DB)拆開擴展",
+    ),
+    (
+        "🧠 Andrej Karpathy: Pretraining → SFT → RLVR",
+        "3.5 小時 LLM 長片濃縮成 3 分鐘：看懂幻覺成因與可驗證推理湧現",
+    ),
+    (
+        "⚡ CS Dojo: 7 Agent Orchestration Patterns",
+        "避開多 Agent 協作稅：Builder/Verifier 分離＋原文直傳規格（Verbatim）",
+    ),
+    (
+        "🌐 HTTP/3 QUIC vs TCP HoL Blocking",
+        "為什麼手機從 Wi-Fi 切 5G 不會斷線？QUIC Connection ID 3 分鐘搞懂",
+    ),
+    (
+        "🦀 Jon Gjengset: Rust Lifetimes & Tokio Async",
+        "編譯期讀寫鎖消除 Data Race＋為什麼 async 裡不能阻塞 Worker Thread",
+    ),
+    (
+        "💼 Hello Interview: System Design Rubric",
+        "45 分鐘系統設計高分節奏：先簡後繁、用真實瓶頸驅動引入 Redis/Kafka",
+    ),
+];
+
+fn send_macos_notification(title: &str, subtitle: &str, body: &str) {
+    #[cfg(target_os = "macos")]
+    {
+        let esc = |s: &str| {
+            s.replace('\\', "\\\\")
+                .replace('"', "\\\"")
+                .replace('\n', " · ")
+        };
+        let script = format!(
+            "display notification \"{}\" with title \"{}\" subtitle \"{}\"",
+            esc(body),
+            esc(title),
+            esc(subtitle)
+        );
+        let _ = std::process::Command::new("/usr/bin/osascript")
+            .args(["-e", &script])
+            .output();
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (title, subtitle, body);
+    }
+}
+
 async fn cmd_notify(
     cfg: &AppConfig,
     portfolio_path: &Path,
@@ -918,6 +985,9 @@ async fn cmd_notify(
         .into_iter()
         .find(|p| p.ready_to_deploy && p.live_url.is_none());
 
+    let day_idx = (Utc::now().ordinal() as usize) % DAILY_WHATS_NEW.len();
+    let (whats_new_topic, whats_new_pitch) = DAILY_WHATS_NEW[day_idx];
+
     let scores = format!(
         "Resume {} | LI {} | GH {}",
         jh.resume_score
@@ -932,9 +1002,11 @@ async fn cmd_notify(
     );
 
     let mut lines = vec![
+        format!("🆕 今日最值得學：{whats_new_topic}"),
+        format!("💡 {whats_new_pitch}"),
         format!(
-            "📊 {scores} · 本週投遞 {}/{}",
-            jh.applied_this_week, jh.weekly_target
+            "📊 {scores} · 本週投遞 {}/{} · 🔥 Streak {} 天",
+            jh.applied_this_week, jh.weekly_target, status.current_streak
         ),
         format!("🎯 {}", jh.next_action),
     ];
@@ -949,40 +1021,49 @@ async fn cmd_notify(
     }
 
     let title = if jh.followups_due > 0 {
-        format!("Brisbane Job Hunt · {} 筆到期 Follow-up!", jh.followups_due)
+        format!(
+            "LearnForge · {} 筆 Follow-up 到期 + 今日新知",
+            jh.followups_due
+        )
     } else {
-        "LearnForge · Brisbane 求職與學習提醒".into()
+        format!("LearnForge 今日新知 · {whats_new_topic}")
     };
     let body = lines.join("\n");
 
     if dry_run {
-        println!("=== ntfy Push Preview ===");
+        println!("=== Daily Push Preview (macOS + iPhone ntfy) ===");
         println!("Title: {title}");
         println!("{body}");
         println!("Click: https://learnforge-alpha.vercel.app");
         return Ok(());
     }
 
-    let topic = resolve_ntfy_topic(cli_topic).ok_or_else(|| {
-        anyhow::anyhow!(
-            "no ntfy topic configured; pass --topic <secret-topic>, set LEARNFORGE_NTFY_TOPIC, or save to Keychain 'learnforge-ntfy-topic'"
-        )
-    })?;
+    // 1. Always deliver native macOS Notification Center banner (zero setup, instant motivation).
+    let mac_body = format!("{whats_new_pitch} | {}", jh.next_action);
+    send_macos_notification("LearnForge 今日新知 & 學習提醒", whats_new_topic, &mac_body);
+    println!("Sent macOS Notification Center alert: {title}");
 
-    let url = format!("https://ntfy.sh/{topic}");
-    let client = reqwest::Client::new();
-    let resp = client
-        .post(&url)
-        .header("Title", &title)
-        .header("Tags", "briefcase,rocket")
-        .header("Click", "https://learnforge-alpha.vercel.app")
-        .body(body)
-        .send()
-        .await?;
+    // 2. Also push to iPhone via ntfy.sh whenever a private topic is configured.
+    if let Some(topic) = resolve_ntfy_topic(cli_topic) {
+        let url = format!("https://ntfy.sh/{topic}");
+        let client = reqwest::Client::new();
+        let resp = client
+            .post(&url)
+            .header("Title", &title)
+            .header("Tags", "fire,rocket,briefcase")
+            .header("Click", "https://learnforge-alpha.vercel.app")
+            .body(body)
+            .send()
+            .await?;
 
-    if !resp.status().is_success() {
-        anyhow::bail!("ntfy.sh returned HTTP {}", resp.status());
+        if !resp.status().is_success() {
+            anyhow::bail!("ntfy.sh returned HTTP {}", resp.status());
+        }
+        println!("Sent iPhone push notification to https://ntfy.sh/{topic}");
+    } else {
+        println!(
+            "Tip: iPhone push via ntfy.sh not configured yet (macOS alert already sent). Save a private topic with:\n  security add-generic-password -a \"$USER\" -s learnforge-ntfy-topic -w \"<your-secret-topic>\" -U"
+        );
     }
-    println!("Sent iPhone push notification to https://ntfy.sh/{topic}");
     Ok(())
 }

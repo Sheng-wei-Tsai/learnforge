@@ -911,6 +911,38 @@ code {
   color: #7dd3fc;
 }
 
+.track-tag-hot {
+  background: rgba(249, 115, 22, 0.18);
+  border-color: rgba(239, 68, 68, 0.52);
+  color: #fca5a5;
+}
+
+.tag-pill.track-tag-hot.active {
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.36), rgba(249, 115, 22, 0.36));
+  border-color: #f87171;
+  color: #fff1f2;
+}
+
+.daily-spotlight-card {
+  border-color: rgba(249, 115, 22, 0.48);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(249, 115, 22, 0.08), rgba(17, 24, 39, 0.92));
+}
+
+.spotlight-title {
+  margin: 8px 0 4px;
+  font-size: 17px;
+}
+
+.notify-preview-msg {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #bae6fd;
+}
+
 .track-tag-sw {
   background: rgba(167, 139, 250, 0.16);
   border-color: rgba(167, 139, 250, 0.42);
