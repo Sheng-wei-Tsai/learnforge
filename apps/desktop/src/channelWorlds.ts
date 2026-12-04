@@ -52,61 +52,79 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
   if (lang === "en") {
     return [
       {
-        id: "slop-1",
-        source_name: "AI Hype Daily (Blocked)",
-        title: "RIP CODERS!!! THIS NEW AI JUST KILLED SOFTWARE ENGINEERING FOREVER!!!",
-        url_or_path: "https://youtube.com",
-        signal_score: 18,
-        reasons: ["clickbait/hype title phrase: 'rip coders'", "excessive ALL-CAPS title formatting", "excessive punctuation spam"],
-        blocked_at: "2026-12-04T08:15:00Z",
+        id: "slop-gopher-1",
+        source_name: "The Coding Gopher (Filtered)",
+        title: "This New Language Just Beat C++",
+        url_or_path: "https://www.youtube.com/watch?v=5AAZSKEF4gI",
+        signal_score: 42,
+        reasons: ["clickbait headline pattern ('Just Beat C++')", "3m53s short hot-take without benchmark/architecture depth"],
+        blocked_at: "2026-12-04T12:10:00Z",
       },
       {
-        id: "slop-2",
-        source_name: "Prompt Guru Hacks (Blocked)",
-        title: "You're Using AI Wrong! Secret Prompt to Quit Your Job with Zero Coding",
-        url_or_path: "https://youtube.com",
-        signal_score: 22,
-        reasons: ["clickbait/hype title phrase: 'secret prompt'", "clickbait/hype title phrase: 'zero coding'", "no concrete technical signals"],
-        blocked_at: "2026-12-04T07:40:00Z",
+        id: "slop-gopher-2",
+        source_name: "The Coding Gopher (Filtered)",
+        title: "Learn To Code Like a GENIUS and Not Waste Time",
+        url_or_path: "https://www.youtube.com/watch?v=J73sT7-CtTg",
+        signal_score: 38,
+        reasons: ["ALL-CAPS clickbait hook ('GENIUS')", "generic motivational framing instead of concrete engineering trade-offs"],
+        blocked_at: "2026-12-04T12:10:00Z",
       },
       {
-        id: "slop-3",
-        source_name: "100x Dev Clips (Blocked)",
-        title: "Make $10,000 Passive Income with AI Wrappers Overnight (Watch Before Deleted)",
-        url_or_path: "https://youtube.com",
-        signal_score: 14,
-        reasons: ["clickbait/hype title phrase: 'passive income with ai'", "clickbait/hype title phrase: 'ai wrapper'"],
-        blocked_at: "2026-12-03T22:10:00Z",
+        id: "slop-gopher-3",
+        source_name: "The Coding Gopher (Filtered)",
+        title: "The AI Takeover Has Completely Backfired",
+        url_or_path: "https://www.youtube.com/watch?v=zvFkhtJtsYw",
+        signal_score: 45,
+        reasons: ["AI drama/commentary framing", "low actionable engineering density"],
+        blocked_at: "2026-12-04T12:10:00Z",
+      },
+      {
+        id: "slop-cxb-1",
+        source_name: "Cloud X Berry (Filtered)",
+        title: "10 Insanely Powerful AI Tools For Developers (That I Actually Use)",
+        url_or_path: "https://www.youtube.com/watch?v=wt6e9C2S_fs",
+        signal_score: 51,
+        reasons: ["hype phrase ('Insanely')", "tool listicle filtered out — kept System Design & Go deep dives instead"],
+        blocked_at: "2026-12-04T12:10:00Z",
       },
     ];
   }
   return [
     {
-      id: "slop-1",
-      source_name: "AI Hype Daily（已攔截）",
-      title: "RIP CODERS!!! THIS NEW AI JUST KILLED SOFTWARE ENGINEERING FOREVER!!!",
-      url_or_path: "https://youtube.com",
-      signal_score: 18,
-      reasons: ["標題命中誇張恐嚇詞：'rip coders'", "過度全大寫聳動排版", "無實質架構或程式碼訊號"],
-      blocked_at: "2026-12-04T08:15:00Z",
+      id: "slop-gopher-1",
+      source_name: "The Coding Gopher（已過濾）",
+      title: "This New Language Just Beat C++",
+      url_or_path: "https://www.youtube.com/watch?v=5AAZSKEF4gI",
+      signal_score: 42,
+      reasons: ["標題黨句型（'Just Beat C++'）", "不到 4 分鐘短評，缺乏實測基準與系統架構深度"],
+      blocked_at: "2026-12-04T12:10:00Z",
     },
     {
-      id: "slop-2",
-      source_name: "Prompt Guru Hacks（已攔截）",
-      title: "You're Using AI Wrong! Secret Prompt to Quit Your Job with Zero Coding",
-      url_or_path: "https://youtube.com",
-      signal_score: 22,
-      reasons: ["命中低訊噪比詞：'secret prompt'、'zero coding'", "缺乏實測基準、程式碼或工程取捨"],
-      blocked_at: "2026-12-04T07:40:00Z",
+      id: "slop-gopher-2",
+      source_name: "The Coding Gopher（已過濾）",
+      title: "Learn To Code Like a GENIUS and Not Waste Time",
+      url_or_path: "https://www.youtube.com/watch?v=J73sT7-CtTg",
+      signal_score: 38,
+      reasons: ["誇張大寫誘餌詞（'GENIUS'）", "泛泛學習雞湯，非實戰工程知識"],
+      blocked_at: "2026-12-04T12:10:00Z",
     },
     {
-      id: "slop-3",
-      source_name: "100x Dev Clips（已攔截）",
-      title: "Make $10,000 Passive Income with AI Wrappers Overnight (Watch Before Deleted)",
-      url_or_path: "https://youtube.com",
-      signal_score: 14,
-      reasons: ["命中賣課/套殼話術：'passive income with ai'、'ai wrapper'", "低於品質門檻 70/100"],
-      blocked_at: "2026-12-03T22:10:00Z",
+      id: "slop-gopher-3",
+      source_name: "The Coding Gopher（已過濾）",
+      title: "The AI Takeover Has Completely Backfired",
+      url_or_path: "https://www.youtube.com/watch?v=zvFkhtJtsYw",
+      signal_score: 45,
+      reasons: ["AI 焦慮 / 輿論熱評類內容", "可落地工程密度偏低，保留同頻道多語言架構實戰片"],
+      blocked_at: "2026-12-04T12:10:00Z",
+    },
+    {
+      id: "slop-cxb-1",
+      source_name: "Cloud X Berry（已過濾）",
+      title: "10 Insanely Powerful AI Tools For Developers (That I Actually Use)",
+      url_or_path: "https://www.youtube.com/watch?v=wt6e9C2S_fs",
+      signal_score: 51,
+      reasons: ["命中誇飾詞（'Insanely'）", "工具盤點清單已濾除，只保留同頻道 System Design 與 Go 生態硬核片"],
+      blocked_at: "2026-12-04T12:10:00Z",
     },
   ];
 }
@@ -319,62 +337,512 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       channelUrl: "https://www.youtube.com/@aiDotEngineer/videos",
       track: "ai_engineering",
       tagline: isZh
-        ? "一線工程團隊（Anthropic / OpenAI / Vercel）實戰分享：Agents、MCP、Evals，拒絕純炒作"
-        : "Production talks from Anthropic, Vercel & AI builders on Agents, MCP, and Evals — zero hype",
-      avgSignal: 93,
-      blockedCount: 2,
+        ? "你追蹤的 @aiDotEngineer 兩場 1 小時實戰工作坊：從零手刻 Coding Agent Harness 與 150 萬行 Codebase 閉環"
+        : "Two 1h+ production workshops from @aiDotEngineer: Coding Agent Harnesses (IBM) & Closing the Agentic Loop (Kent C. Dodds)",
+      avgSignal: 96,
+      blockedCount: 0,
       stages: [
         {
-          id: "aie-effective-agents-mcp",
+          id: "aie-agent-harness",
           stageNumber: 1,
           title: isZh
-            ? "Building Effective AI Agents & MCP in Production（1h 08m 精華）"
-            : "Building Effective AI Agents & MCP in Production (1h 08m Distilled)",
-          videoUrl: "https://www.youtube.com/@aiDotEngineer/videos",
-          durationMins: 68,
+            ? "Build a Coding Agent Harness From an Empty Loop — Tejas Kumar, IBM（1 小時精華）"
+            : "Build a Coding Agent Harness From an Empty Loop — Tejas Kumar, IBM (1h Distilled)",
+          videoUrl: "https://www.youtube.com/watch?v=hUCn9ZnXujQ",
+          durationMins: 61,
           digestMins: 3,
-          signalScore: 94,
+          signalScore: 96,
           tldr: isZh
-            ? "為什麼 80% 線上 AI 系統應該用「可預測的 Workflow + 工具呼叫」，而不是失控的多重自主 Agent，以及如何用 MCP 統一工具介面。"
-            : "Why 80% of production AI apps win with deterministic workflows + clean tool schemas rather than over-engineered multi-agent graphs, unified via MCP.",
+            ? "空對話迴圈不是 Agent — 真正讓 Coding Agent 能上線的是外層 Harness：Tool Registry、權限閘門、Token 預算、Context 壓縮快取與任務階段切分。"
+            : "An empty LLM loop isn't a real coding agent until wrapped in a domain harness: Tool Registry, permission gates, usage budgets, prompt caching/compaction, and phased subagents.",
           keyTakeaways: isZh
             ? [
-                "先分清 Workflow（固定編排路徑，成本與延遲可預測）vs Agent（模型動態決定下一步，只用在開放式探索）。",
-                "工具介面設計（Tool Ergonomics）比換模型更有效：參數少、錯誤訊息清楚、給範例，模型失誤率直接砍半。",
-                "Model Context Protocol (MCP) 讓一個工具伺服器能同時接進 Claude Code、Cursor、Antigravity，避免 N×M 重複串接。",
+                "沒有 Harness 會怎麼爆？無上限迴圈燒光預算、未受控的檔案/指令執行、以及 Context 膨脹導致品質驟降。",
+                "核心架構五件套：Tool Registry（工具註冊表）＋ Permission Gates（危險動作審批）＋ Usage Budgets（Token/步驟上限）＋ Context Compaction（摘要壓縮）＋ Prompt Caching。",
+                "長任務必拆 Phases 與 Subagents：把探索、規劃、實作切開，主 Context 才不會被中間日誌塞爆。",
+                "同一套 Harness 換上本地模型（如 IBM Granite / Ollama）或瀏覽器工具依然能跑 — 可複用的是 Harness 骨架，客製化的是領域工具與評測。",
               ]
             : [
-                "Distinguish deterministic Workflows (predictable latency/cost) from open-ended Agents (dynamic tool loops); start simple before adding autonomy.",
-                "Tool design (clear schemas, actionable error messages, minimal params) often improves reliability more than upgrading the base model.",
-                "MCP turns N×M custom tool integrations into a single JSON-RPC contract reusable across Claude, Cursor, and Antigravity.",
+                "Without a harness, raw loops fail via runaway token spend, unguarded shell/file mutations, and context rot.",
+                "Five core harness layers: Tool Registry, Permission Gates, Usage Budgets, Prompt Caching, and Context Compaction.",
+                "Long-horizon tasks require explicit Phases and Subagents so exploration logs don't pollute the main implementation context.",
+                "The harness skeleton is reusable across cloud models, local models (IBM Granite / Ollama), and browser tools; domain value lives in tools + evals.",
               ],
           mentalModel: isZh
-            ? "能用 50 行明確管線解決的事，不要塞 5 個互相聊天的 Agent；複雜度只有在 Eval 數據證明不夠用時才往上加。"
-            : "Never deploy 5 chatting agents when a 50-line deterministic workflow passes your evals.",
+            ? "LLM 只是引擎，Harness 才是煞車、方向盤、油量表與安全氣囊 — 決定能不能真的上路。"
+            : "The LLM is just the engine; the Harness provides brakes (permissions), fuel gauge (budgets), and steering (phases/compaction).",
           mermaidDiagram:
-            "flowchart LR\n  Input --> Router{Task Predictable?}\n  Router -->|Yes| WF[Deterministic Workflow + Guardrails]\n  Router -->|Open-ended| Loop[Bounded Agent Loop + MCP Tools]\n  WF --> Eval[Golden Eval Suite]\n  Loop --> Eval",
+            "flowchart LR\n  Loop[Empty Conversation Loop] --> Reg[Tool Registry + Permission Gate]\n  Reg --> Budget[Token Budget + Prompt Cache]\n  Budget --> Compact[Context Compaction + Subagent Phases]\n  Compact --> Eval[Domain Evals]",
           quizzes: [
             {
-              id: "q-aie-1",
+              id: "q-aie-harness-1",
               prompt: isZh
-                ? "什麼時候才應該從固定 Workflow 升級成自主 Agent Loop？"
-                : "When should you upgrade from a deterministic Workflow to an autonomous Agent loop?",
+                ? "根據 Tejas Kumar 的工作坊，為什麼超過一個對話輪次的長任務需要「Phases + Context Compaction」？"
+                : "In Tejas Kumar's harness workshop, why do long tasks require Phases and Context Compaction?",
               options: isZh
                 ? [
-                    "專案第一天就該塞滿 Multi-Agent 框架",
-                    "當任務步驟無法事先寫死（例如除錯未知 repo），且已經有步驟上限與 Eval 驗證時",
-                    "當你想增加 API 帳單時",
+                    "因為模型不支援 JSON 工具呼叫",
+                    "避免探索過程的大量工具輸出把 Context 塞爆、拉高未命中快取成本並降低推理準確率",
+                    "因為本地模型不能讀檔案",
                   ]
                 : [
-                    "On Day 1 for every feature",
-                    "Only when required steps cannot be hardcoded upfront AND you have iteration caps plus automated evals",
-                    "Whenever latency does not matter",
+                    "Because LLMs cannot parse JSON tool schemas",
+                    "To prevent verbose exploration logs from bloating context, breaking cache economics, and degrading reasoning accuracy",
+                    "Because local models cannot read files",
                   ],
               correct_index: 1,
               explanation: isZh
-                ? "多餘的自主循環會放大延遲、費用與出錯率；先用簡單 Workflow，僅在開放式問題加上有上限、有 Eval 的 Agent。"
-                : "Unnecessary autonomy multiplies cost, latency, and failure modes; add bounded agency only when evals justify it.",
+                ? "未壓縮的長歷程會同時拉高費用（未命中快取）並稀釋模型注意力；拆階段＋壓縮＋快取是生產級 Agent Harness 的關鍵。"
+                : "Unbounded context inflates uncached token costs and degrades attention; phased subagents + compaction keep signal density high.",
+              xp_reward: 60,
+            },
+          ],
+        },
+        {
+          id: "aie-closing-loop",
+          stageNumber: 2,
+          title: isZh
+            ? "Closing the Agentic Loop — Kent C. Dodds（1 小時管理 150 萬行 Codebase 精華）"
+            : "Closing the Agentic Loop — Kent C. Dodds (1h · 1.5M LOC Codebase Distilled)",
+          videoUrl: "https://www.youtube.com/watch?v=Zo4hSRXD1Ww",
+          durationMins: 63,
+          digestMins: 3,
+          signalScore: 97,
+          tldr: isZh
+            ? "Kent C. Dodds 公開用 Coding Agents 維運 150 萬行專案的完整閉環：精簡 AGENTS.md、ADR 決策紀錄、可重用元件地圖、PR 合約、確定性驗證迴圈與 Friction Log 持續進化。"
+            : "How Kent C. Dodds runs a 1.5M-LOC codebase with coding agents: small AGENTS.md, ADRs, primitive maps, PR contracts, deterministic ship checks, friction logs, and feature flags.",
+          keyTakeaways: isZh
+            ? [
+                "AGENTS.md 必須保持短小精悍（Progressive Disclosure）：只放常駐鐵律，細節放按需參考文件與 ADR，避免每次開工塞爆 Context。",
+                "先畫「可重用元件地圖（Map of Primitives）」與系統圖，Agent 才不會每次都重複造輪子或寫出縫合怪。",
+                "把意圖與驗證寫死在 PR Template + Deterministic Ship PR Loop（型別、測試、Lint、風險分級 Merge Policy），讓人類專注在產品決策。",
+                "建立 Friction Log（摩擦日誌）：只要 Agent 在哪裡卡關或犯錯，就反饋回工具/文件/規則，加上 Feature Flags 與可回滾備份形成完整閉環。",
+              ]
+            : [
+                "Keep AGENTS.md concise with progressive disclosure: always-loaded rules stay tiny while detailed ADRs and docs load on demand.",
+                "Maintain an explicit map of reusable primitives and system diagrams so agents reuse existing abstractions instead of duplicating code.",
+                "Use PR contracts + a deterministic Ship PR loop (tests, typechecks, risk-based merge gates) to keep intent and verification explicit.",
+                "Capture agent mistakes in a Friction Log to harden rules/tools, backed by feature flags and tested recovery in production.",
+              ],
+          mentalModel: isZh
+            ? "人類不再逐行手寫樣板，而是經營「規格 + 確定性檢查 + 摩擦日誌」的飛輪，讓系統每週越來越穩。"
+            : "Humans shift from typing boilerplate to operating a compounding flywheel: concise rules -> deterministic checks -> friction log -> safer deploys.",
+          mermaidDiagram:
+            "flowchart LR\n  Rules[Small AGENTS.md + ADRs] --> Agent[Coding Agent + Primitive Map]\n  Agent --> PR[PR Contract + Deterministic Checks]\n  PR --> Prod[Feature Flags + Tested Recovery]\n  Prod --> Friction[Friction Log] --> Rules",
+          quizzes: [
+            {
+              id: "q-aie-kent-1",
+              prompt: isZh
+                ? "Kent C. Dodds 為什麼特別強調「Keeping AGENTS.md small」並搭配 Friction Log？"
+                : "Why does Kent C. Dodds emphasize keeping AGENTS.md small alongside a Friction Log?",
+              options: isZh
+                ? [
+                    "因為 Git 無法提交超過 100 行的 Markdown",
+                    "保護 Context 訊噪比（避免無關規則稀釋注意力），並只把真實發生過的卡關透過 Friction Log 沉澱成規則或檢查",
+                    "因為 Agent 不需要知道架構決策",
+                  ]
+                : [
+                    "Because Git rejects Markdown files over 100 lines",
+                    "To protect context signal-to-noise (progressive disclosure) while turning real recurring failures from the Friction Log into durable checks",
+                    "Because agents should ignore architecture decisions",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "把所有規則硬塞進單一超大檔案反而讓 Agent 失焦；精簡常駐規則＋按需載入 ADR＋用 Friction Log 迭代才是長久之道。"
+                : "Bloated instruction files dilute attention; concise core rules + on-demand ADRs + friction-log feedback loops scale cleanly to 1.5M LOC.",
+              xp_reward: 60,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-cs-dojo",
+      name: "CS Dojo",
+      handle: "@CSDojo",
+      channelUrl: "https://www.youtube.com/@CSDojo/videos",
+      track: "ai_engineering",
+      tagline: isZh
+        ? "你貼的指定實戰片：研究實證的 7 種 Multi-Agent 編排模式（含何時不要亂開多 Agent）"
+        : "Your bookmarked video: 7 research-backed multi-agent orchestration patterns & when coordination tax hurts",
+      avgSignal: 96,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "csdojo-7-agent-patterns",
+          stageNumber: 1,
+          title: isZh
+            ? "7 Agent Orchestration Patterns Backed by Research（14 分鐘精華）"
+            : "7 Agent Orchestration Patterns Backed by Research (14m Distilled)",
+          videoUrl: "https://www.youtube.com/watch?v=IA6tr2Vq-3s&t=192s",
+          durationMins: 14,
+          digestMins: 3,
+          signalScore: 96,
+          tldr: isZh
+            ? "盲目開一群 Agent 反而更慢更爛（Coordination Tax / Middle-Manager Tax）；這 7 個有論文與實測支撐的模式告訴你何時該拆 Builder/Verifier、平行軌道與自動化 Best-of-N。"
+            : "Blindly spawning agent swarms fails from coordination & middle-manager tax. Master the 7 research-backed patterns: Builder/Verifier, Parallel Lanes, Best-of-N Evals, Model Council, Specialist Reviewers, Verbatim Handoffs, and Super-Team Loop.",
+          keyTakeaways: isZh
+            ? [
+                "Multi-Agent Coordination Tax（協作稅）：多加一個 Coordinator 層轉述需求，不只花更多 Token，還會造成資訊失真（Middle-Manager Tax）。",
+                "Pattern 1 & 2（最高 CP 值）：「Builder 與 Verifier 分離」（寫扣跟驗收絕不用同一個盲點）＋「切分無重疊寫入範圍的 Parallel Lanes」。",
+                "Pattern 3 & 4（追求極致品質）：「Best of N + 自動化 Eval 裁判」選最優解，以及「Council of Models」跨模型互審抓單一模型盲區。",
+                "Pattern 5 & 6（避開傳話失真）：用專科 Reviewer（安全 / 效能 / 測試）取代萬能審核員，且必須 **Pass Instructions Verbatim（原文直傳需求）**，絕不讓中階 Agent 亂改寫原始規格！",
+                "Pattern 7（Super Team Agent Loop）：把上述模式依任務風險動態組合，高風險才啟動多模型＋專科審查，低風險直接單線快速交付。",
+              ]
+            : [
+                "Multi-agent Coordination Tax: extra manager layers inflate token cost and introduce lossy paraphrasing (the middle-manager tax).",
+                "Patterns 1 & 2 (highest ROI): Separate Builder & Verifier (never grade your own homework) + Parallel Lanes with non-overlapping write scopes.",
+                "Patterns 3 & 4 (hard problems): Best-of-N judged by automated evals + Council of Models to catch single-model blind spots.",
+                "Patterns 5 & 6 (prevent drift): Specialist Reviewers (security/perf/tests) + Pass Instructions Verbatim instead of letting a coordinator paraphrase specs.",
+                "Pattern 7 (Super Team Loop): combine patterns selectively using a decision flowchart rather than defaulting to heavy swarms.",
+              ],
+          mentalModel: isZh
+            ? "多 Agent 不是人海戰術：關鍵在「獨立驗收（Verifier）」＋「原文直傳規格（Verbatim）」＋「不撞檔平行軌道」。"
+            : "Multi-agent quality comes from independent verification, verbatim spec passing, and non-overlapping parallel lanes — not extra manager bots.",
+          mermaidDiagram:
+            "flowchart TD\n  Spec[Verbatim User Spec] --> Lanes[Parallel Lanes: Non-Overlapping Scopes]\n  Lanes --> Build[Builder Agents]\n  Build --> Verify[Independent Verifier + Automated Evals]\n  Verify -->|High Risk| Council[Council of Models / Specialist Reviewers]\n  Verify -->|Pass| Ship[Merge & Ship]",
+          quizzes: [
+            {
+              id: "q-csdojo-1",
+              prompt: isZh
+                ? "在多 Agent 系統中，為什麼 Pattern 6 特別要求「Pass instructions verbatim（原文直傳指令）」？"
+                : "Why does Pattern 6 insist on 'Pass instructions verbatim' in multi-agent orchestration?",
+              options: isZh
+                ? [
+                    "因為模型看不懂英文摘要",
+                    "避免中階 Coordinator 轉述時遺漏關鍵限制條件（Middle-Manager Tax），導致下游實作偏離原需求",
+                    "為了讓每個 Agent 重複做同一件事",
+                  ]
+                : [
+                    "Because worker models cannot read summaries",
+                    "To eliminate the middle-manager tax where coordinator paraphrasing silently drops critical constraints from the original spec",
+                    "To force every agent to run sequentially",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "層層轉述像傳話遊戲，邊界條件與驗收標準最容易被摘要掉；把原始規格原封不動傳給執行與驗收 Agent 才能守住精準度。"
+                : "Telephone-game summarization drops edge cases and acceptance criteria; verbatim forwarding keeps builders and verifiers aligned to ground truth.",
+              xp_reward: 65,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-ibm-technology",
+      name: "IBM Technology",
+      handle: "@IBMTechnology",
+      channelUrl: "https://www.youtube.com/@IBMTechnology/videos",
+      track: "networking_it",
+      tagline: isZh
+        ? "你追蹤的 @IBMTechnology 真實字幕濃縮：AI Agent 安全沙盒（Open-Shell）與 4 大生產負載部署架構"
+        : "Distilled directly from @IBMTechnology transcripts: AI Agent Security Sandboxes (Open-Shell) & 4-Workload Production Architecture",
+      avgSignal: 96,
+      blockedCount: 1,
+      stages: [
+        {
+          id: "ibm-agent-sandboxes",
+          stageNumber: 1,
+          title: isZh
+            ? "Why AI Agents Need Sandboxes for Security & Access Control（實片字幕精華）"
+            : "Why AI Agents Need Sandboxes for Security & Access Control (Transcript Distilled)",
+          videoUrl: "https://www.youtube.com/watch?v=iR4Cy-RURbo",
+          durationMins: 6,
+          digestMins: 2,
+          signalScore: 96,
+          tldr: isZh
+            ? "當 Agent 能碰 Email、Jira、檔案與網路，一份藏了白字惡意指令的 PDF 就能觸發 Prompt Injection 外洩密鑰；IBM 拆解三層防禦：Default-Deny 沙盒、Supervisor 代理、與「佔位符密鑰替換」。"
+            : "Agents touching email, Jira, files, and the web turn hidden PDF text into credential exfiltration. Defense requires 3 layers: Default-Deny Sandbox, Supervisor Policy Proxy, and Placeholder Secret Swapping.",
+          keyTakeaways: isZh
+            ? [
+                "Default-Deny 策略沙盒：顯式白名單控管網路出口（Egress）、檔案權限與執行程序 — 沒允許的一律拒絕，惡意 curl 外傳直接被攔截。",
+                "Agent 永遠不該看到真實密鑰（Placeholder Secret Injection）：只給 Agent 假的佔位符，真正送往已綁定網域（如公司 Jira）的瞬間才由代理層換入真 Token。",
+                "跨網域防漏：就算 Prompt Injection 騙 Agent 把 Jira 佔位符貼到「白名單內的 GitHub」，代理層偵測到佔位符目標不符直接回 403 並記帳告警！",
+                "Supervisor + Gateway 架構：Supervisor 作為受限子進程的強制代理，甚至可細到「允許 `gh` CLI 連 GitHub，但封鎖裸 `curl` / Python 腳本」。",
+              ]
+            : [
+                "Default-Deny Sandbox: policy strictly gates network egress, filesystem, and process privileges — anything not explicitly allowed is blocked.",
+                "Never put real secrets inside the agent: inject placeholders and swap real credentials at request time ONLY for the bound endpoint (e.g. Jira).",
+                "Cross-endpoint exfiltration protection: if tricked into sending a Jira placeholder to an allowed GitHub repo, the proxy rejects with 403 and logs the mismatch.",
+                "Supervisor + Gateway enforcement: policies can bind both binary AND destination (e.g., allow `gh` CLI to GitHub while blocking raw `curl`).",
+              ],
+          mentalModel: isZh
+            ? "把 Agent 當成「聰明但可能被外部文件催眠的實習生」：給它門禁卡佔位符，真正的保險箱鑰匙只由門口的警衛（Supervisor Proxy）核對目的地後代刷。"
+            : "Treat an AI agent as a capable intern reading untrusted mail: never hand over raw keys — let a policy proxy verify the exact destination and inject credentials at the boundary.",
+          mermaidDiagram:
+            "flowchart LR\n  Agent[Sandboxed Agent: Holds Placeholder Only] --> Sup[Supervisor Policy Proxy: Default-Deny]\n  Sup -->|Bound Endpoint: Jira| Jira[Swap Real Token -> 200 OK]\n  Sup -->|Unbound Endpoint: GitHub / Attacker| Deny[403 Blocked + Audit Log]",
+          quizzes: [
+            {
+              id: "q-ibm-sandbox-1",
+              prompt: isZh
+                ? "在 Nvidia Open-Shell / IBM 介紹的沙盒架構中，就算攻擊者把 Prompt Injection 藏在 PDF 裡，騙 Agent 把 Jira Token 貼到白名單內的 GitHub Issue，為什麼密鑰還是不會外洩？"
+                : "In the Open-Shell sandbox model, why can't a prompt-injected PDF exfiltrate your Jira token by making the agent post it to an allowlisted GitHub repo?",
+              options: isZh
+                ? [
+                    "因為 Agent 無法讀取 PDF",
+                    "因為 Agent 裡只有佔位符而非真密鑰，且 Supervisor Proxy 發現該佔位符被送往未綁定的目標網域時會直接回 403 攔截",
+                    "因為 GitHub 會自動加密所有貼文",
+                  ]
+                : [
+                    "Because agents cannot parse PDFs",
+                    "Because the agent only holds a placeholder (never the real key), and the Supervisor Proxy rejects with 403 when a placeholder targets an unbound endpoint",
+                    "Because GitHub blocks all POST requests",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "真正的憑證只存在於外部 Provider 並在出口代理層對綁定域名替換；送錯地方既沒有真 Key 可漏，還會立刻觸發 403 異常記錄。"
+                : "Real credentials stay outside the sandbox and are only swapped for their bound destination; mismatched requests return 403 and trigger an audit alert.",
+              xp_reward: 65,
+            },
+          ],
+        },
+        {
+          id: "ibm-agent-arch",
+          stageNumber: 2,
+          title: isZh
+            ? "AI Agent Architecture: Where Does Your Agent Actually Run?（4 大負載架構精華）"
+            : "AI Agent Architecture: Where Does Your Agent Actually Run? (4 Workloads Distilled)",
+          videoUrl: "https://www.youtube.com/watch?v=_iTbNy5aOR0",
+          durationMins: 7,
+          digestMins: 2,
+          signalScore: 97,
+          tldr: isZh
+            ? "線上 AI Agent 不是單一服務，而是資源、擴展與安全特性完全不同的 4 種負載：Reasoning（GPU）、Agent Loop（便宜 CPU）、Action Plane（短命沙盒）、Persistent State（檢查點資料庫）。"
+            : "A production AI agent is 4 distinct workloads with radically different scaling and security profiles: Reasoning Plane (GPU), Agent Loop (cheap CPU/HPA), Action Plane (ephemeral sandboxes), and Persistent Checkpoint State.",
+          keyTakeaways: isZh
+            ? [
+                "1. Reasoning Plane（推論層）：GPU 與 KV Cache 記憶體密集（如 vLLM / API Provider），只負責前向推論產 Token。",
+                "2. Agent Loop（編排迴圈）：本質是極輕量 `while` 迴圈，99% 時間在等網路回應 — 跑在便宜 CPU + HPA 水平擴展，**絕對不要跟 GPU 綁在一起白燒 GPU 錢！**",
+                "3. Action Plane（工具執行層）：真正碰資料庫、Shell、HTTP 的高危區，必須用短命容器＋Default-Deny 網路＋最小權限 Service Account 隔離（絕不共用 Loop 憑證）。",
+                "4. Persistent State（持久化狀態）：本機是記憶體陣列，上線必須在每次 Tool Call 前寫入 Checkpoint，重啟或失敗才接得回來。",
+              ]
+            : [
+                "1. Reasoning Plane: GPU/VRAM-bound LLM inference (vLLM or API provider).",
+                "2. Agent Loop: lightweight I/O-bound `while` loop sleeping 99% of the time — deploy statelessly on cheap CPU nodes with HPA, NEVER co-scheduled on expensive GPUs.",
+                "3. Action Plane: security-critical tool execution in ephemeral sandboxes with egress allowlists and per-tool scoped service accounts.",
+                "4. Persistent State: externalize conversation + task checkpoints before tool calls so restarts recover cleanly.",
+              ],
+          mentalModel: isZh
+            ? "面試被問「怎麼部署 AI Agent」直接拆這 4 層：GPU 只做推論、CPU 跑迴圈、短命沙盒跑工具、DB 存 Checkpoint。"
+            : "Interview answer for deploying AI agents: GPUs for inference, cheap CPUs for the loop, ephemeral sandboxes for tools, durable DB for checkpoints.",
+          mermaidDiagram:
+            "flowchart LR\n  Loop[2. Agent Loop: Cheap CPU + HPA] <--> GPU[1. Reasoning Plane: GPU / vLLM]\n  Loop <--> Action[3. Action Plane: Ephemeral Sandboxed Tools]\n  Loop <--> State[(4. Persistent Checkpoint DB)]",
+          quizzes: [
+            {
+              id: "q-ibm-arch-1",
+              prompt: isZh
+                ? "為什麼 IBM 架構師強烈反對把「Agent Loop 程式碼」跟 LLM 模型一起部署在 GPU 節點上？"
+                : "Why does IBM's production architecture warn against co-scheduling the Agent Loop on GPU nodes?",
+              options: isZh
+                ? [
+                    "因為 GPU 不能執行 Python 或 TypeScript",
+                    "因為 Agent Loop 99% 時間都在等網路 I/O 回應，放 GPU 節點等於用天價 GPU 算力在跑閒置的 while 迴圈",
+                    "因為 GPU 節點不能連線到資料庫",
+                  ]
+                : [
+                    "Because GPU nodes cannot execute Python",
+                    "Because the Agent Loop spends ~99% of its time waiting on network I/O — co-scheduling wastes expensive GPU capacity on an idle while loop",
+                    "Because GPU nodes lack database drivers",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "推論層是 GPU 密集，迴圈層是輕量網路等待；拆開部署讓迴圈層用廉價 CPU 彈性伸縮，成本與穩定度天差地遠。"
+                : "Inference is GPU-bound while orchestration is I/O-bound; separating them lets cheap stateless CPU pods scale horizontally via HPA.",
+              xp_reward: 60,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-cloudxberry",
+      name: "Cloud X Berry",
+      handle: "@TheCloudXBerry",
+      channelUrl: "https://www.youtube.com/@TheCloudXBerry/videos",
+      track: "software_dev",
+      tagline: isZh
+        ? "你追蹤的 @TheCloudXBerry 硬核精華（已自動濾除工具盤點廢片）：Uber 等級系統設計、Go 後端生態與 4 小時 SQL 課"
+        : "Your @TheCloudXBerry high-signal picks (tool listicles filtered out): Ride-Hailing System Design, Go Ecosystem & 4h SQL",
+      avgSignal: 93,
+      blockedCount: 1,
+      stages: [
+        {
+          id: "cxb-system-design-ride",
+          stageNumber: 1,
+          title: isZh
+            ? "System Design: 從零設計叫車系統（冪等性、Redis/PG 分層與 Outbox，23 分鐘精華）"
+            : "System Design: Ride-Hailing Architecture from Scratch (23m Distilled)",
+          videoUrl: "https://www.youtube.com/watch?v=lN-q_CaIWXc",
+          durationMins: 23,
+          digestMins: 3,
+          signalScore: 94,
+          tldr: isZh
+            ? "不背名詞，用週五晚間叫車實例串起系統設計核心：API Gateway 重試與 Idempotency、行程狀態機、PostgreSQL 存帳務 vs Redis 存即時定位、行鎖解搶單競態、與 Transactional Outbox。"
+            : "Walks through a busy Friday ride-hailing flow: API Gateway + idempotent retries, trip state machine, PostgreSQL (durable) vs Redis (ephemeral driver locations), row locking for race conditions, and Transactional Outbox.",
+          keyTakeaways: isZh
+            ? [
+                "按資料生命週期選資料庫：訂單與帳務要強一致永久留存 → **PostgreSQL**；每 3 秒刷新一次的司機座標 → **Redis Geospatial**。",
+                "網路會掉封包、用戶會連點：付款與建單 API 一定要有 **Idempotency Key** 確保重試不會重複扣款。",
+                "兩位乘客同時搶同一位司機（Race Condition）：搜尋附近司機 ≠ 確認接單；用短交易＋DB Row Lock 鎖定狀態機，別只靠單純 Redis 鎖就以為萬無一失。",
+                "雙寫難題（Dual-Write）：更新 DB 成功但推 Message Broker 失敗會資料錯亂 — 用 **Transactional Outbox Pattern** 在同一個 ACID 交易寫入事件表。",
+              ]
+            : [
+                "Split storage by data lifetime: durable trips/payments in PostgreSQL; fast-changing driver GPS coordinates in Redis.",
+                "Mobile networks drop responses: protect booking and payment endpoints with Idempotency Keys so client retries are safe.",
+                "Solve driver double-booking race conditions by separating discovery from confirmation using short DB transactions + row locking (Redis locks alone aren't enough).",
+                "Eliminate DB-vs-broker dual-write bugs using the Transactional Outbox Pattern + idempotent consumers.",
+              ],
+          mentalModel: isZh
+            ? "系統設計不是堆砌元件清單，而是沿著「單一請求生命週期」逐一拆解：重試會不會重複扣款？兩個人同時搶怎麼辦？寫 DB 跟發事件會不會不一致？"
+            : "Good system design traces one real request end-to-end and answers: safe retries? concurrent races? atomic state + events?",
+          mermaidDiagram:
+            "flowchart LR\n  App[Rider App + Idempotency Key] --> GW[API Gateway] --> Ride[Ride Service + State Machine]\n  Ride --> PG[(PostgreSQL: Row Lock + Outbox)]\n  Ride --> Redis[(Redis: Live Driver Radius)]\n  PG --> Broker[Message Broker]",
+          quizzes: [
+            {
+              id: "q-cxb-sd-1",
+              prompt: isZh
+                ? "在叫車系統中，為什麼要將「訂單紀錄」與「司機每秒更新的 GPS 位置」拆開存放？"
+                : "In a ride-hailing architecture, why separate trip records from real-time driver GPS coordinates?",
+              options: isZh
+                ? [
+                    "因為 PostgreSQL 不能儲存經緯度數字",
+                    "依資料生命週期與存取型態分層：訂單需要 ACID 持久保存（PostgreSQL），司機座標高頻覆寫且過期即廢（Redis 記憶體）",
+                    "因為 Redis 的磁碟容量比 PostgreSQL 大",
+                  ]
+                : [
+                    "Because PostgreSQL cannot store floating-point coordinates",
+                    "Match storage to data lifetime: trips require ACID durability (PostgreSQL), while high-churn ephemeral GPS updates belong in in-memory Redis",
+                    "Because Redis stores more disk data than PostgreSQL",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "把每秒百萬次變動的短命座標硬寫進硬碟關聯資料庫會直接打爆 I/O；分層儲存是所有高併發系統設計的第一課。"
+                : "High-churn ephemeral GPS updates would overwhelm disk-backed ACID writes; separating durable state from ephemeral state keeps p99 latency low.",
               xp_reward: 55,
+            },
+          ],
+        },
+        {
+          id: "cxb-go-ecosystem",
+          stageNumber: 2,
+          title: isZh
+            ? "The Entire GO Ecosystem Explained（Go 後端全貌與並發實戰，22 分鐘精華）"
+            : "The Entire GO Ecosystem Explained (22m Backend & Concurrency Distilled)",
+          videoUrl: "https://www.youtube.com/watch?v=BixeBItsR6U",
+          durationMins: 22,
+          digestMins: 3,
+          signalScore: 92,
+          tldr: isZh
+            ? "一次串起 Go 現代後端技術棧（對應你的 Boot.dev / CodingGopher 學習線）：標準庫 `net/http` & `context`、Gin/Chi/gRPC、Goroutines/Channels/Mutex、與內建 `pprof` 效能剖析。"
+            : "Full map of the modern Go backend ecosystem: stdlib `net/http` + `context`, Gin/Chi/gRPC, goroutines/channels/mutexes, testing, and production profiling with `pprof`.",
+          keyTakeaways: isZh
+            ? [
+                "Go 的殺手鐧不是框架，而是超強標準庫（`net/http`、`context.Context` 逾時/取消傳遞、單一靜態執行檔部署）。",
+                "顯式錯誤處理（`if err != nil`）搭配 Interface 隱式實作，讓大型團隊程式碼極度好讀、不藏隱性例外。",
+                "並發模型：輕量 Goroutines + Channels（傳遞所有權/管線）＋ Mutex（保護共享記憶體狀態），跑高併發 API 與雲端基礎設施極省記憶體。",
+                "內建 `pprof` 剖析 CPU / Heap 記憶體與 Goroutine 洩漏，搭配結構化日誌與 OpenTelemetry 直接上生產。",
+              ]
+            : [
+                "Go's superpower is its standard library (`net/http`, `context` cancellation/timeouts, single static binary deploys).",
+                "Explicit `err != nil` handling + implicit interfaces keep large backend services predictable and easy to review.",
+                "Concurrency: cheap goroutines + channels for orchestration/pipelines and mutexes for shared-state guards.",
+                "Built-in `pprof` profiling for CPU, heap, and goroutine leaks makes production observability first-class.",
+              ],
+          mentalModel: isZh
+            ? "Go 最適合雲端基礎設施、高併發微服務、CLI 與代理伺服器；不適合硬寫複雜前端 UI 或重度 PyTorch 模型訓練。"
+            : "Choose Go for cloud infra, high-concurrency APIs, CLIs, and network proxies; keep Python for ML training and TypeScript for rich UIs.",
+          mermaidDiagram:
+            "flowchart LR\n  Req[HTTP / gRPC Request] --> Ctx[context.Context Timeout]\n  Ctx --> Go[Goroutines + Channels / Mutex]\n  Go --> DB[Postgres / Redis / Broker]\n  Go --> Obs[pprof + OpenTelemetry]",
+          quizzes: [
+            {
+              id: "q-cxb-go-1",
+              prompt: isZh
+                ? "在 Go 後端 API 開發中，`context.Context` 沿著函式鏈往下傳遞的最核心用途是什麼？"
+                : "In Go backend services, what is the primary purpose of propagating `context.Context` down the call stack?",
+              options: isZh
+                ? [
+                    "用來取代資料庫 SQL 語法",
+                    "統一傳遞請求取消訊號（Cancellation）與逾時截止時間（Deadlines），避免用戶斷線後後端 Goroutine 繼續空轉洩漏",
+                    "用來自動產生前端 React 元件",
+                  ]
+                : [
+                    "Replacing SQL queries",
+                    "Propagating request cancellation and deadlines across goroutines and DB/HTTP calls to prevent leaked work after clients disconnect",
+                    "Generating frontend React components",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "沒有 `context` 逾時與取消傳遞，下游慢查詢會把 Goroutine 與資料庫連線池全部卡死，引發雪崩。"
+                : "Without context deadlines and cancellation, slow downstream calls leak goroutines and exhaust connection pools under load.",
+              xp_reward: 55,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-coding-gopher",
+      name: "The Coding Gopher",
+      handle: "@TheCodingGopher",
+      channelUrl: "https://www.youtube.com/@TheCodingGopher/videos",
+      track: "software_dev",
+      tagline: isZh
+        ? "你追蹤的 @TheCodingGopher（已自動幫你濾掉 3 部標題黨短評，只留下真正有價值的架構觀念片）"
+        : "Your @TheCodingGopher feed (3 clickbait hot-takes auto-filtered out — keeping only genuine engineering takeaways)",
+      avgSignal: 84,
+      blockedCount: 3,
+      stages: [
+        {
+          id: "gopher-multilang",
+          stageNumber: 1,
+          title: isZh
+            ? "Why Some Projects Use Multiple Programming Languages（多語言架構取捨，9 分鐘精華）"
+            : "Why Some Projects Use Multiple Programming Languages (9m Distilled)",
+          videoUrl: "https://www.youtube.com/watch?v=PNvNU3zQwWQ",
+          durationMins: 9,
+          digestMins: 2,
+          signalScore: 84,
+          tldr: isZh
+            ? "為什麼真實產品（包含你的 LearnForge：Rust + TypeScript + Python）常採多語言混搭？關鍵是用邊界清晰的 IPC / API 換取各層最佳生態，而不是為了炫技。"
+            : "Why real systems mix languages (like LearnForge: Rust core + TypeScript UI + Python data/evals): pay the boundary cost only when each runtime unlocks a major ecosystem or performance win.",
+          keyTakeaways: isZh
+            ? [
+                "單一語言最省心（部署、招募、共用型別）；只有當瓶頸或生態差距夠大時（如系統熱路徑用 Rust/Go、UI 用 TypeScript、AI/ML 用 Python）才引入第二種語言。",
+                "跨語言邊界越薄越穩：透過明確契約（JSON-RPC / HTTP / Tauri IPC / Protobuf）解耦，絕不在內部緊耦合。",
+                "面試加分點：能清楚說出自己專案「為什麼這裡用 Rust、那裡用 TypeScript、為什麼不全部寫在同一邊」，展現架構判斷力。",
+              ]
+            : [
+                "Default to one language for simplicity; introduce a second only when performance or ecosystem leverage clearly outweighs operational overhead.",
+                "Keep cross-language boundaries thin and explicit (JSON-RPC, HTTP/gRPC, Tauri IPC) rather than tightly coupled FFI everywhere.",
+                "In interviews, articulating why each boundary exists (e.g., Rust for macOS telemetry/SQLite, TypeScript for React UI) signals senior judgment.",
+              ],
+          mentalModel: isZh
+            ? "選語言像選工具箱：一把瑞士刀能解決 80% 任務，只有熱路徑效能或生態無可取代時才加專用工具並用清晰介面隔離。"
+            : "Start with one primary language; add a second only behind a clean contract when runtime performance or ecosystem wins clearly pay for the boundary.",
+          mermaidDiagram:
+            "flowchart LR\n  UI[TypeScript / React UI] -->|Typed IPC / HTTP| Core[Rust / Go Systems Core]\n  Core -->|JSON / Queue| AI[Python ML / Evals]",
+          quizzes: [
+            {
+              id: "q-gopher-1",
+              prompt: isZh
+                ? "在決定專案要不要引入第二種程式語言時，最務實的工程判斷標準是什麼？"
+                : "What is the most pragmatic criterion for introducing a second programming language into a project?",
+              options: isZh
+                ? [
+                    "網路上哪個語言最近最紅就加進去",
+                    "當某個子系統有明確效能瓶頸或無可取代的生態系優勢，且能用清晰薄介面（HTTP/RPC/IPC）隔離維護成本時",
+                    "每個微服務都應該故意用不同語言寫",
+                  ]
+                : [
+                    "Whichever language is trending on YouTube this week",
+                    "When a clear performance or ecosystem advantage outweighs the operational cost AND sits behind a clean thin contract (HTTP/RPC/IPC)",
+                    "Using a different language for every microservice by default",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "多語言會增加建置、除錯與 CI 成本；只有在邊界清楚且收益大於成本時才是好架構。"
+                : "Every extra language adds build, CI, and hiring overhead; only pay that tax when the boundary is clean and the payoff is real.",
+              xp_reward: 50,
             },
           ],
         },
@@ -496,8 +964,8 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
     },
     {
       id: "yt-software-dev",
-      name: "IBM Technology & ByteByteGo",
-      handle: "@IBMTechnology · @ByteByteGo",
+      name: "ByteByteGo",
+      handle: "@ByteByteGo",
       channelUrl: "https://www.youtube.com/@ByteByteGo/videos",
       track: "software_dev",
       tagline: isZh

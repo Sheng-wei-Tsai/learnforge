@@ -30,6 +30,30 @@ skill_domain = "system_design"
 enabled = true
 
 [[sources]]
+id = "yt-the-cloudxberry"
+name = "TheCloudXBerry"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@TheCloudXBerry/videos"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "yt-cs-dojo"
+name = "CS Dojo"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@CSDojo/videos"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "yt-the-coding-gopher"
+name = "The Coding Gopher"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@TheCodingGopher/videos"
+skill_domain = "rust_systems"
+enabled = true
+
+[[sources]]
 id = "yt-bytebytego"
 name = "ByteByteGo"
 kind = "youtube_channel"
