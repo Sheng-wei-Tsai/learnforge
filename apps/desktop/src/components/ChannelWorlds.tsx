@@ -3,6 +3,7 @@ import {
   buildChannelWorlds,
   formatDuration,
   getSeedSlopLog,
+  TRACK_TAG_META,
   type ChannelQuiz,
   type ChannelTrack,
   type ChannelWorld,
@@ -110,12 +111,32 @@ export function ChannelWorlds({
     }
   };
 
-  const trackButtons: { key: ChannelTrack; label: string }[] = [
-    { key: "all", label: isZh ? "全部軌道" : "All Tracks" },
-    { key: "ai_engineering", label: "AI Engineering" },
-    { key: "software_dev", label: "Software Dev" },
-    { key: "networking_it", label: "Networking & IT" },
-    { key: "tech_jobs", label: "Tech Jobs" },
+  const trackCounts = useMemo(() => {
+    const counts: Record<ChannelTrack, number> = {
+      all: worlds.length,
+      ai_engineering: 0,
+      software_dev: 0,
+      networking_it: 0,
+      rust_systems: 0,
+      tech_jobs: 0,
+    };
+    for (const w of worlds) {
+      counts[w.track] += 1;
+    }
+    return counts;
+  }, [worlds]);
+
+  const trackButtons: { key: ChannelTrack; label: string; cssClass: string }[] = [
+    {
+      key: "all",
+      label: isZh ? `全部頻道 (${trackCounts.all})` : `All Channels (${trackCounts.all})`,
+      cssClass: "track-tag-all",
+    },
+    ...(Object.values(TRACK_TAG_META).map((meta) => ({
+      key: meta.key as ChannelTrack,
+      label: `${isZh ? meta.labelZh : meta.labelEn} (${trackCounts[meta.key]})`,
+      cssClass: meta.cssClass,
+    }))),
   ];
 
   return (
@@ -195,13 +216,13 @@ export function ChannelWorlds({
         )}
       </div>
 
-      {/* Track Filter Pills */}
+      {/* Track Filter Pills (5 Color-Coded Category Tags) */}
       <div className="tag-bar">
         {trackButtons.map((tb) => (
           <button
             key={tb.key}
             type="button"
-            className={`tag-pill ${track === tb.key ? "active" : ""}`}
+            className={`tag-pill ${tb.cssClass} ${track === tb.key ? "active" : ""}`}
             onClick={() => {
               setTrack(tb.key);
               setSelectedStageId(null);
@@ -219,6 +240,7 @@ export function ChannelWorlds({
           const pct = Math.round((clearedInWorld / Math.max(1, w.stages.length)) * 100);
           const isSelected = activeWorld?.id === w.id;
           const totalMins = w.stages.reduce((acc, s) => acc + s.durationMins, 0);
+          const trackMeta = TRACK_TAG_META[w.track];
 
           return (
             <button
@@ -231,11 +253,24 @@ export function ChannelWorlds({
               }}
             >
               <div className="card-head">
+                <span className={`track-badge ${trackMeta.cssClass}`}>
+                  {isZh ? trackMeta.labelZh : trackMeta.labelEn}
+                </span>
                 <span className="signal-badge">Signal {w.avgSignal}</span>
-                <span className="muted">{formatDuration(totalMins, lang)}</span>
               </div>
               <h3>{w.name}</h3>
-              <div className="muted channel-handle">{w.handle}</div>
+              <div className="muted channel-handle">
+                {w.handle} · {formatDuration(totalMins, lang)}
+              </div>
+              {w.tags && w.tags.length > 0 && (
+                <div className="inline-tags" style={{ marginBottom: 6 }}>
+                  {w.tags.slice(0, 3).map((tg) => (
+                    <span key={tg} className="mini-tag static-tag">
+                      #{tg}
+                    </span>
+                  ))}
+                </div>
+              )}
               <div className="bar">
                 <div className="fill fill-ready" style={{ width: `${pct}%` }} />
               </div>
@@ -257,6 +292,11 @@ export function ChannelWorlds({
         <article className="card stage-arena">
           <div className="card-head">
             <div className="badge-group">
+              <span className={`track-badge ${TRACK_TAG_META[activeWorld.track].cssClass}`}>
+                {isZh
+                  ? TRACK_TAG_META[activeWorld.track].labelZh
+                  : TRACK_TAG_META[activeWorld.track].labelEn}
+              </span>
               <span className="badge">{activeWorld.name}</span>
               <span className="signal-badge">Signal {activeStage.signalScore}/100</span>
               <span className="time-saved-pill">

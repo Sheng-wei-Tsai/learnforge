@@ -94,6 +94,134 @@ skill_domain = "dsa_algorithms"
 enabled = true
 
 [[sources]]
+id = "yt-3blue1brown"
+name = "3Blue1Brown"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@3blue1brown/videos"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "yt-umar-jamil"
+name = "Umar Jamil"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@umarjamilai/videos"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "yt-anthropic"
+name = "Anthropic"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@anthropic-ai/videos"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "yt-stanford-online"
+name = "Stanford Online"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@stanfordonline/videos"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "yt-yannic-kilcher"
+name = "Yannic Kilcher"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@YannicKilcher/videos"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "yt-martin-kleppmann"
+name = "Martin Kleppmann"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@martinkleppmann/videos"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "yt-jordan-has-no-life"
+name = "Jordan has no life"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@jordanhasnolife5163/videos"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "yt-matt-pocock"
+name = "Matt Pocock"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@mattpocockuk/videos"
+skill_domain = "frontend_craft"
+enabled = true
+
+[[sources]]
+id = "yt-dreams-of-code"
+name = "Dreams of Code"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@dreamsofcode/videos"
+skill_domain = "system_design"
+enabled = true
+
+[[sources]]
+id = "yt-practical-networking"
+name = "Practical Networking"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@PracticalNetworking/videos"
+skill_domain = "reverse_eng"
+enabled = true
+
+[[sources]]
+id = "yt-ben-eater"
+name = "Ben Eater"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@BenEater/videos"
+skill_domain = "reverse_eng"
+enabled = true
+
+[[sources]]
+id = "yt-liveoverflow"
+name = "LiveOverflow"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@LiveOverflow/videos"
+skill_domain = "reverse_eng"
+enabled = true
+
+[[sources]]
+id = "yt-jon-gjengset"
+name = "Jon Gjengset"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@jonhoo/videos"
+skill_domain = "rust_systems"
+enabled = true
+
+[[sources]]
+id = "yt-low-level"
+name = "Low Level"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@LowLevelTV/videos"
+skill_domain = "rust_systems"
+enabled = true
+
+[[sources]]
+id = "yt-hello-interview"
+name = "Hello Interview"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@hello_interview/videos"
+skill_domain = "dsa_algorithms"
+enabled = true
+
+[[sources]]
+id = "yt-continuous-delivery"
+name = "Continuous Delivery"
+kind = "youtube_channel"
+target = "https://www.youtube.com/@ContinuousDelivery/videos"
+skill_domain = "dsa_algorithms"
+enabled = true
+
+[[sources]]
 id = "gh-mattpocock-skills"
 name = "Matt Pocock Engineering Skills"
 kind = "github_repo"

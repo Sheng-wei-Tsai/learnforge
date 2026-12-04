@@ -1,7 +1,53 @@
 import type { Lang } from "./i18n";
 import type { ConceptSummary, SlopBlockedRecord, StoredQuiz } from "./types";
 
-export type ChannelTrack = "all" | "ai_engineering" | "software_dev" | "networking_it" | "tech_jobs";
+export type ChannelTrack =
+  | "all"
+  | "ai_engineering"
+  | "software_dev"
+  | "networking_it"
+  | "rust_systems"
+  | "tech_jobs";
+
+export interface TrackTagMeta {
+  key: Exclude<ChannelTrack, "all">;
+  labelZh: string;
+  labelEn: string;
+  cssClass: string;
+}
+
+export const TRACK_TAG_META: Record<Exclude<ChannelTrack, "all">, TrackTagMeta> = {
+  ai_engineering: {
+    key: "ai_engineering",
+    labelZh: "🤖 AI 工程",
+    labelEn: "🤖 AI Engineering",
+    cssClass: "track-tag-ai",
+  },
+  software_dev: {
+    key: "software_dev",
+    labelZh: "🏗️ 軟體架構",
+    labelEn: "🏗️ Software & System Design",
+    cssClass: "track-tag-sw",
+  },
+  networking_it: {
+    key: "networking_it",
+    labelZh: "🌐 網路與資安",
+    labelEn: "🌐 Networking & Security",
+    cssClass: "track-tag-net",
+  },
+  rust_systems: {
+    key: "rust_systems",
+    labelZh: "🦀 Rust 與底層",
+    labelEn: "🦀 Rust & Systems",
+    cssClass: "track-tag-rust",
+  },
+  tech_jobs: {
+    key: "tech_jobs",
+    labelZh: "💼 求職與面試",
+    labelEn: "💼 Tech Jobs & Interviews",
+    cssClass: "track-tag-jobs",
+  },
+};
 
 export interface ChannelQuiz {
   id: string;
@@ -34,6 +80,7 @@ export interface ChannelWorld {
   handle: string;
   channelUrl: string;
   track: Exclude<ChannelTrack, "all">;
+  tags?: string[];
   tagline: string;
   avgSignal: number;
   blockedCount: number;
@@ -138,6 +185,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@AndrejKarpathy",
       channelUrl: "https://www.youtube.com/@AndrejKarpathy/videos",
       track: "ai_engineering",
+      tags: ["LLMs", "GPT", "RLVR", "LLM OS"],
       tagline: isZh
         ? "從零拆解 LLM 底層原理（前 OpenAI / Tesla AI 總監）— 2～3.5 小時硬核長片濃縮成 3 分鐘闖關"
         : "First-principles LLM deep dives (ex-OpenAI / Tesla AI) — 1h–3.5h lectures distilled into 3-min playable stages",
@@ -336,6 +384,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@aiDotEngineer",
       channelUrl: "https://www.youtube.com/@aiDotEngineer/videos",
       track: "ai_engineering",
+      tags: ["Agent Harness", "AGENTS.md", "MCP"],
       tagline: isZh
         ? "你追蹤的 @aiDotEngineer 兩場 1 小時實戰工作坊：從零手刻 Coding Agent Harness 與 150 萬行 Codebase 閉環"
         : "Two 1h+ production workshops from @aiDotEngineer: Coding Agent Harnesses (IBM) & Closing the Agentic Loop (Kent C. Dodds)",
@@ -462,6 +511,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@CSDojo",
       channelUrl: "https://www.youtube.com/@CSDojo/videos",
       track: "ai_engineering",
+      tags: ["Multi-Agent", "Orchestration", "Evals"],
       tagline: isZh
         ? "你貼的指定實戰片：研究實證的 7 種 Multi-Agent 編排模式（含何時不要亂開多 Agent）"
         : "Your bookmarked video: 7 research-backed multi-agent orchestration patterns & when coordination tax hurts",
@@ -534,6 +584,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@IBMTechnology",
       channelUrl: "https://www.youtube.com/@IBMTechnology/videos",
       track: "networking_it",
+      tags: ["Sandboxes", "Open-Shell", "Agent Infra"],
       tagline: isZh
         ? "你追蹤的 @IBMTechnology 真實字幕濃縮：AI Agent 安全沙盒（Open-Shell）與 4 大生產負載部署架構"
         : "Distilled directly from @IBMTechnology transcripts: AI Agent Security Sandboxes (Open-Shell) & 4-Workload Production Architecture",
@@ -660,6 +711,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@TheCloudXBerry",
       channelUrl: "https://www.youtube.com/@TheCloudXBerry/videos",
       track: "software_dev",
+      tags: ["System Design", "Go", "PostgreSQL"],
       tagline: isZh
         ? "你追蹤的 @TheCloudXBerry 硬核精華（已自動濾除工具盤點廢片）：Uber 等級系統設計、Go 後端生態與 4 小時 SQL 課"
         : "Your @TheCloudXBerry high-signal picks (tool listicles filtered out): Ride-Hailing System Design, Go Ecosystem & 4h SQL",
@@ -786,6 +838,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@TheCodingGopher",
       channelUrl: "https://www.youtube.com/@TheCodingGopher/videos",
       track: "software_dev",
+      tags: ["Polyglot", "Go / Rust", "Architecture"],
       tagline: isZh
         ? "你追蹤的 @TheCodingGopher（已自動幫你濾掉 3 部標題黨短評，只留下真正有價值的架構觀念片）"
         : "Your @TheCodingGopher feed (3 clickbait hot-takes auto-filtered out — keeping only genuine engineering takeaways)",
@@ -854,6 +907,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@Computerphile · @hnasr",
       channelUrl: "https://www.youtube.com/@Computerphile/videos",
       track: "networking_it",
+      tags: ["TCP/QUIC", "TLS 1.3", "DNS & BGP"],
       tagline: isZh
         ? "網路底層、資安與 IT 基礎建設硬核解析：TCP/IP、TLS 1.3、QUIC、DNS、BGP 與 Load Balancing"
         : "Deep networking & IT internals: TCP/IP, TLS 1.3, HTTP/3 QUIC, DNS, BGP, and L4/L7 load balancing",
@@ -968,6 +1022,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@ByteByteGo",
       channelUrl: "https://www.youtube.com/@ByteByteGo/videos",
       track: "software_dev",
+      tags: ["B-Tree vs LSM", "Databases", "Storage"],
       tagline: isZh
         ? "後端架構與系統設計精華：Outbox Pattern、資料庫索引 B-Tree vs LSM-Tree、高可用分散式取捨"
         : "Backend architecture & System Design trade-offs: Outbox Pattern, B-Tree vs LSM-Tree, distributed reliability",
@@ -1036,6 +1091,7 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
       handle: "@pragmaticengineer",
       channelUrl: "https://www.youtube.com/@pragmaticengineer/videos",
       track: "tech_jobs",
+      tags: ["AI-Era Hiring", "ATS", "Career Data"],
       tagline: isZh
         ? "工程師求職與面試真相：AI 時代 ATS 篩選、系統設計答題框架、如何用實戰作品拿 Offer"
         : "Engineering hiring & career realities in the AI era: screening pipelines, System Design framing, converting offers",
@@ -1098,12 +1154,567 @@ export function getCuratedChannelWorlds(lang: Lang): ChannelWorld[] {
         },
       ],
     },
+    {
+      id: "yt-3b1b-umar",
+      name: "3Blue1Brown & Umar Jamil",
+      handle: "@3blue1brown · @umarjamilai",
+      channelUrl: "https://www.youtube.com/@3blue1brown/videos",
+      track: "ai_engineering",
+      tags: ["Transformers", "PyTorch", "KV Cache", "Math Intuition"],
+      tagline: isZh
+        ? "視覺化拆解 Attention / Backprop 數學直覺 + 從零 PyTorch 手刻論文（KV Cache、LoRA、GRPO），零炒作"
+        : "Visual math intuition for Transformers/Attention + from-scratch PyTorch paper implementations (KV Cache, LoRA, GRPO)",
+      avgSignal: 98,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "3b1b-attention-kvcache",
+          stageNumber: 1,
+          title: isZh
+            ? "Attention 視覺化原理 + PyTorch 手刻 KV Cache 與 LoRA（1h 40m 濃縮）"
+            : "Visualizing Attention + Implementing KV Cache & LoRA from Scratch (1h 40m Distilled)",
+          videoUrl: "https://www.youtube.com/@3blue1brown/videos",
+          durationMins: 100,
+          digestMins: 3,
+          signalScore: 98,
+          tldr: isZh
+            ? "徹底看懂 Transformer 推論為何吃記憶體頻寬：KV Cache 用空間換時間避免 O(n^2) 重算，而 LoRA 只微調低秩矩陣（A·B）讓消費級顯卡也能微調大模型。"
+            : "Understand why LLM inference is memory-bandwidth bound: KV Cache trades VRAM to skip O(n^2) recomputation, while LoRA updates tiny low-rank adapters instead of full weights.",
+          keyTakeaways: isZh
+            ? [
+                "Attention 的幾何直覺：Query 向量在語意空間裡提出問題，Key 向量回答「我符合什麼特徵」，Value 向量把語意位移加回 Embedding，讓「bank（河岸 vs 銀行）」依上下文改變向量方向。",
+                "KV Cache：自回歸生成每個新 Token 時，前面 Token 的 Key 與 Value 不會變；快取下來可把生成複雜度從重複算整句降到只算最新 Token，但長 Context 會迅速吃爆 VRAM。",
+                "LoRA（Low-Rank Adaptation）：凍結原本幾百億參數，只在權重矩陣旁加兩個超瘦矩陣 A×B（rank r=8~32），訓練參數量砍 99% 且推論時可合併回原權重、零額外延遲。",
+              ]
+            : [
+                "Geometric intuition of Attention: Q/K dot products align context so Values shift ambiguous token embeddings (e.g. 'bank') toward their contextual meaning.",
+                "KV Cache: during autoregressive decoding, past tokens' K and V projections never change; caching them avoids recomputing history at the cost of VRAM growth with context length.",
+                "LoRA freezes base weights and trains tiny low-rank A×B adapters, cutting trainable parameters by ~99% and merging cleanly at inference with zero latency penalty.",
+              ],
+          mentalModel: isZh
+            ? "Prefill（讀 Prompt）吃 GPU 算力（Compute-Bound）；Decode（一個一個吐字）受限於每次從記憶體搬權重與 KV Cache 的頻寬（Memory-Bandwidth Bound）。"
+            : "Prefill is compute-bound; token-by-token Decode is memory-bandwidth bound loading weights + KV Cache on every step.",
+          mermaidDiagram:
+            "flowchart LR\n  Prompt[Input Tokens] --> Prefill[Prefill: Compute-Bound] --> KV[(KV Cache in VRAM)]\n  KV --> Decode[Token-by-Token Decode: Memory-Bandwidth Bound]\n  LoRA[Merged Low-Rank Adapter A*B] --> Decode",
+          quizzes: [
+            {
+              id: "q-3b1b-1",
+              prompt: isZh
+                ? "在 LLM 線上推論服務中，開啟 KV Cache 的核心權衡（Trade-off）是什麼？"
+                : "What is the core engineering trade-off of KV Caching in LLM inference serving?",
+              options: isZh
+                ? [
+                    "犧牲模型準確率換取更快速度",
+                    "用 GPU 記憶體（VRAM）換取計算時間：避免每生成一個新 Token 都重算歷史 K/V，但長 Context 並發時 VRAM 會成為瓶頸",
+                    "把模型轉成 CPU 推論",
+                  ]
+                : [
+                    "Trading accuracy for shorter responses",
+                    "Trading GPU VRAM to avoid recomputing past K/V projections on every token, making memory capacity/bandwidth the bottleneck at long contexts",
+                    "Moving attention layers onto CPU",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "KV Cache 完全不損準確率，但每個並發請求的序列越長、佔用 VRAM 越大，這也是 vLLM 推出 PagedAttention 的根本原因。"
+                : "KV Cache is lossless mathematically, but grows linearly with sequence length and batch size — motivating PagedAttention in vLLM.",
+              xp_reward: 60,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-anthropic-stanford",
+      name: "Anthropic, Stanford CS336 & Yannic",
+      handle: "@anthropic-ai · @stanfordonline · @YannicKilcher",
+      channelUrl: "https://www.youtube.com/@anthropic-ai/videos",
+      track: "ai_engineering",
+      tags: ["Evals", "Claude Code", "Stanford CS336", "Paper Critique"],
+      tagline: isZh
+        ? "官方工程團隊 + 史丹佛 LLM 系統課 + 論文實證拆解，幫你用數據戳破誇大 AI 行銷"
+        : "Anthropic engineers + Stanford CS336 LLM systems + Yannic Kilcher paper critiques — zero marketing fluff",
+      avgSignal: 97,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "anthropic-evals-cs336",
+          stageNumber: 1,
+          title: isZh
+            ? "LLM Evals 工程實戰 & 怎麼讀懂 AI 論文不被 Benchmark 騙（1h 15m 精華）"
+            : "Production LLM Evals & Spotting Benchmark Hype in AI Papers (1h 15m Distilled)",
+          videoUrl: "https://www.youtube.com/@anthropic-ai/videos",
+          durationMins: 75,
+          digestMins: 3,
+          signalScore: 97,
+          tldr: isZh
+            ? "公開 Benchmark 很容易過擬合或資料外洩；真正能上線的 AI 工程團隊靠「自己業務的 Golden Eval Set + 確定性斷言 + 失敗分桶」驅動每次改動。"
+            : "Public leaderboards saturate and leak. Real AI engineering teams ship reliably using domain-specific golden eval sets, deterministic assertions first, and failure-mode error buckets.",
+          keyTakeaways: isZh
+            ? [
+                "先寫便宜、確定性的檢查（JSON Schema、SQL 語法、編譯測試、延遲上限），只有語意品質才用 LLM-as-a-Judge 搭配固定 Rubric。",
+                "別相信只靠單一公開分數吹噓「超越人類」的論文：先檢查測試集是否外洩（Contamination）、樣本數、與成本/延遲對價。",
+                "從真實線上錯誤建立回歸測試（Error Analysis → Golden Cases），每次改 Prompt 或換模型都必須過 CI 門檻才准上線。",
+              ]
+            : [
+                "Layer cheap deterministic assertions (schema, compiler, tests, latency) before invoking rubric-graded LLM-as-a-Judge checks.",
+                "Audit flashy paper benchmarks for data contamination, small sample sizes, and hidden inference-cost multipliers.",
+                "Turn real production failures into permanent regression evals gated in CI before any prompt or model swap ships.",
+              ],
+          mentalModel: isZh
+            ? "沒有 Eval 的 AI 系統開發就像「不寫測試盲改程式碼」— 換了新模型你根本不知道變好還是退步。"
+            : "Iterating on prompts or models without an eval suite is refactoring production code without unit tests.",
+          mermaidDiagram:
+            "flowchart LR\n  Fail[Real User Failure] --> Gold[Golden Eval Dataset]\n  Gold --> Det[1. Deterministic Checks: Schema/Tests]\n  Det --> Judge[2. Rubric LLM Judge]\n  Judge --> Gate{CI Pass?}",
+          quizzes: [
+            {
+              id: "q-evals-1",
+              prompt: isZh
+                ? "建立生產級 AI 系統的 Eval 管線時，為什麼建議「確定性檢查優先於 LLM-as-a-Judge」？"
+                : "When building a production AI eval pipeline, why run deterministic checks before LLM-as-a-Judge?",
+              options: isZh
+                ? [
+                    "因為 LLM 不能讀 JSON",
+                    "確定性檢查零成本、零隨機性且毫秒級回報，能先攔截格式、語法與邊界錯誤，只把主觀語意留給成本較高的裁判模型",
+                    "因為確定性檢查能自動重訓模型",
+                  ]
+                : [
+                    "Because LLMs cannot read JSON",
+                    "Deterministic checks are free, fast, and non-flaky for structure/correctness, reserving expensive LLM judges strictly for nuanced semantic rubrics",
+                    "Because deterministic checks automatically fine-tune weights",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "把能用程式驗證的條件（型別、測試、引用原文存在性）用確定性程式碼鎖死，Eval 才穩定、跑得起 CI。"
+                : "Code-based assertions catch objective failures reliably in milliseconds, keeping CI fast and judge costs low.",
+              xp_reward: 60,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-kleppmann-jordan",
+      name: "Martin Kleppmann & Jordan has no life",
+      handle: "@martinkleppmann · @jordanhasnolife5163",
+      channelUrl: "https://www.youtube.com/@martinkleppmann/videos",
+      track: "software_dev",
+      tags: ["DDIA", "Distributed Systems", "Consensus", "Replication"],
+      tagline: isZh
+        ? "神書 DDIA 作者本人 + 系統設計最硬核拆解：複製延遲、分片熱點、Raft 共識與分散式一致性的殘酷現實"
+        : "DDIA author Martin Kleppmann + deep-cut System Design: replication lag, sharding hotspots, Raft consensus & isolation levels",
+      avgSignal: 98,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "ddia-replication-consensus",
+          stageNumber: 1,
+          title: isZh
+            ? "DDIA 核心精華：Replication Lag、Quorum 與分散式共識取捨（1h 20m 濃縮）"
+            : "DDIA Core: Replication Lag, Quorums & Distributed Consensus (1h 20m Distilled)",
+          videoUrl: "https://www.youtube.com/@martinkleppmann/videos",
+          durationMins: 80,
+          digestMins: 3,
+          signalScore: 98,
+          tldr: isZh
+            ? "一旦資料跨機器複製，就會遇上讀不到自己剛寫的資料、腦裂（Split-Brain）與網路分區；學會 Read-Your-Writes、Quorum (W+R>N) 與 Fencing Token 防護。"
+            : "Once data replicates across nodes, stale reads, split-brain, and partitions become inevitable. Master Read-Your-Writes consistency, W+R>N quorums, and Fencing Tokens.",
+          keyTakeaways: isZh
+            ? [
+                "Read-After-Write 異常：剛改完個人資料卻從落後的 Read Replica 讀到舊值 — 解法是「改完本人讀 Primary」或記錄最新寫入時間戳。",
+                "網路延遲與 GC Pause 會讓分散式鎖過期卻不自知：單靠 Redis 鎖寫資料庫會發生腦裂覆寫，必須搭配單調遞增的 **Fencing Token** 由儲存層驗證。",
+                "CAP 定理不是「三選二」口號，而是「網路分區（P）必然發生時，你要選擇回錯保一致（CP），還是允許讀到舊資料保可用（AP）」。",
+              ]
+            : [
+                "Read-after-write anomaly: route a user's own recent writes to the leader or track write timestamps so stale read replicas don't confuse them.",
+                "Distributed locks expire silently during GC pauses; protect storage writes with monotonically increasing Fencing Tokens checked by the DB.",
+                "CAP in practice: network partitions (P) always happen, so each endpoint must choose between rejecting requests for consistency (CP) or serving stale data (AP).",
+              ],
+          mentalModel: isZh
+            ? "分散式系統裡沒有「同步的全球時鐘」，也永遠會掉封包 — 每個關鍵寫入都要問「如果這個請求卡住 10 秒才到達會怎樣？」。"
+            : "Distributed nodes have no synchronized global clock; always ask what happens if a stale request wakes up 10 seconds late.",
+          mermaidDiagram:
+            "flowchart LR\n  C1[Client 1: Token 33 - Paused] -.->|Rejected: 33 < 34| DB[(Storage Checks Fencing Token)]\n  C2[Client 2: Token 34 - Active] -->|Accepted| DB",
+          quizzes: [
+            {
+              id: "q-ddia-1",
+              prompt: isZh
+                ? "Martin Kleppmann 指出，為什麼只靠「Redis 分散式鎖（含 TTL）」不足以保護關鍵資料庫寫入？"
+                : "Why does Martin Kleppmann warn that a TTL-based Redis distributed lock alone cannot guarantee safe database writes?",
+              options: isZh
+                ? [
+                    "因為 Redis 不支援字串型別",
+                    "因為持有鎖的進程可能因 GC Pause 或網路卡頓超過 TTL，醒來時鎖已被別人拿走卻照樣送出舊寫入 — 需要儲存層驗證 Fencing Token",
+                    "因為資料庫無法接受併發連線",
+                  ]
+                : [
+                    "Because Redis lacks string keys",
+                    "Because a paused process can wake up after its lock TTL expires and overwrite newer state unless storage enforces a monotonic Fencing Token",
+                    "Because databases disallow concurrent connections",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "沒有 Fencing Token 檢查，過期但自以為還握著鎖的進程仍會把舊資料寫進 DB；單調遞增 Token 讓儲存層直接拒絕過期寫入。"
+                : "Without storage-verified fencing tokens, a zombie client waking from a pause will clobber writes from the new lock holder.",
+              xp_reward: 65,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-pocock-dreams",
+      name: "Matt Pocock & Dreams of Code",
+      handle: "@mattpocockuk · @dreamsofcode",
+      channelUrl: "https://www.youtube.com/@mattpocockuk/videos",
+      track: "software_dev",
+      tags: ["TypeScript", "Go", "Docker", "Clean Architecture"],
+      tagline: isZh
+        ? "進階 TypeScript 型別安全（零 `any` 雷區）+ 務實 Go / Docker / CLI 實戰工程"
+        : "Pragmatic TypeScript type safety (discriminated unions, strict boundaries) + real-world Go, Docker & CLI craft",
+      avgSignal: 93,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "pocock-ts-boundaries",
+          stageNumber: 1,
+          title: isZh
+            ? "TypeScript 邊界驗證 + Discriminated Unions 消滅非法狀態（45 分鐘精華）"
+            : "TypeScript Boundary Validation & Making Illegal States Unrepresentable (45m Distilled)",
+          videoUrl: "https://www.youtube.com/@mattpocockuk/videos",
+          durationMins: 45,
+          digestMins: 3,
+          signalScore: 93,
+          tldr: isZh
+            ? "TypeScript 型別在 Runtime 會消失！真正穩的系統只在外部邊界（API/Form/Env）用 Zod 驗證成 Discriminated Union，內部程式碼就能靠編譯器窮舉檢查零 Runtime Crash。"
+            : "TypeScript types vanish at runtime: parse untrusted inputs at boundaries (API/env/forms) into Discriminated Unions so internal code gets exhaustive compile-time safety.",
+          keyTakeaways: isZh
+            ? [
+                "不要用 `{ loading: boolean; data?: T; error?: string }`（會產生 `loading: true` 又同時有 `error` 的非法狀態），改用 Discriminated Union：`{ status: 'loading' } | { status: 'ok'; data: T } | { status: 'err'; error: string }`。",
+                "`as MyType` 是對編譯器說謊；外部 JSON 一律先過 Schema Validation（如 Zod），把未知 `unknown` 縮窄成可信任型別。",
+                "加上 `satisfies` 與 `never` 窮舉檢查，以後新增一種狀態時編譯器立刻幫你標出所有漏處理的檔案。",
+              ]
+            : [
+                "Replace boolean soup (`loading`, `data?`, `error?`) with Discriminated Unions so impossible combinations cannot compile.",
+                "Never silence API payloads with `as Type`; validate `unknown` boundary inputs with Zod/schema parsers once at the edge.",
+                "Use `satisfies` and exhaustive `never` checks so adding a new union variant immediately surfaces every unhandled switch branch.",
+              ],
+          mentalModel: isZh
+            ? "邊界嚴格解析（Parse, Don't Validate），核心全靠型別系統自動防呆 — AI 寫錯分支也會在 `tsc` 直接報紅。"
+            : "Parse once at the edges into airtight union types so even AI-generated edits fail fast at `tsc` if a state is missed.",
+          mermaidDiagram:
+            "flowchart LR\n  Ext[Untrusted API JSON: unknown] --> Parse[Edge Schema Parse]\n  Parse --> Union[Discriminated Union State]\n  Union --> Exhaust[Exhaustive Switch + tsc Zero Errors]",
+          quizzes: [
+            {
+              id: "q-ts-1",
+              prompt: isZh
+                ? "為什麼 Discriminated Union 比多個可選布林欄位（`isLoading`, `error?`, `data?`）更安全？"
+                : "Why is a Discriminated Union safer than optional boolean flags (`isLoading`, `error?`, `data?`)?",
+              options: isZh
+                ? [
+                    "因為它能縮減 CSS 檔案大小",
+                    "它讓「同時 loading 又 error」等非法狀態在型別層根本無法表達，並讓編譯器強制檢查每個分支",
+                    "因為它不需要安裝 TypeScript",
+                  ]
+                : [
+                    "It shrinks CSS bundle size",
+                    "It makes impossible combinations unrepresentable at compile time and enables exhaustive narrowing in every branch",
+                    "It runs validation automatically without runtime code",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "型別系統直接幫你消滅一整類 UI 狀態機 Bug，面試講這個超加分！"
+                : "Narrowing on a single `status` tag eliminates entire classes of UI state bugs before code ever runs.",
+              xp_reward: 55,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-net-security-labs",
+      name: "Practical Networking, Ben Eater & LiveOverflow",
+      handle: "@PracticalNetworking · @BenEater · @LiveOverflow",
+      channelUrl: "https://www.youtube.com/@PracticalNetworking/videos",
+      track: "networking_it",
+      tags: ["Subnetting", "NAT & Firewalls", "Hardware/Packets", "Security"],
+      tagline: isZh
+        ? "網路工程與資安硬底子三巨頭：Subnetting/NAT/VLAN + 示波器看真實封包 + 逆向漏洞第一性原理"
+        : "Networking & security fundamentals trio: Subnetting/NAT/VLANs + physical wire packets + reverse-engineering security",
+      avgSignal: 96,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "net-nat-subnet-sec",
+          stageNumber: 1,
+          title: isZh
+            ? "Subnetting, NAT, Stateful Firewalls & 漏洞防禦第一性原理（1h 05m 精華）"
+            : "Subnetting, NAT, Stateful Firewalls & Security First Principles (1h 05m Distilled)",
+          videoUrl: "https://www.youtube.com/@PracticalNetworking/videos",
+          durationMins: 65,
+          digestMins: 3,
+          signalScore: 96,
+          tldr: isZh
+            ? "徹底打通雲端 VPC 與公司內網必考題：CIDR 子網切分、Private/Public Subnet 怎麼靠 NAT Gateway 出網、Stateful Firewall 狀態表與最小權限隔離。"
+            : "Master real VPC & enterprise IT networking: CIDR subnetting, Private vs Public subnets with NAT Gateways, stateful firewall tables, and defense-in-depth isolation.",
+          keyTakeaways: isZh
+            ? [
+                "CIDR（如 `/24` = 256 IP、`/26` = 64 IP）：網路遮罩切出 Network ID 與 Host ID，決定兩個封包是直接走 L2 ARP 區域網，還是必須交給 Default Gateway（L3 Router）。",
+                "PAT / NAT Gateway 讓內網多台私網機器（`10.0.x.x`）共用一個公網 IP 出網，靠轉換 `(Private IP:Port <-> Public IP:TempPort)` 追蹤回程封包，外部卻無法主動直連內網 DB。",
+                "Stateful Firewall（如 AWS Security Groups）記住主動發起的連線狀態，自動放行回程封包；Stateless NACL 則雙向都要明確開規則。",
+              ]
+            : [
+                "CIDR masks split Network vs Host bits, deciding whether traffic stays local via L2 ARP or hops to the L3 Default Gateway.",
+                "PAT/NAT maps many private hosts (`10.0.x.x`) behind one public IP using port translation tables so private DBs can pull updates without exposing inbound ports.",
+                "Stateful firewalls (Security Groups) automatically permit return traffic for initiated flows, whereas stateless ACLs evaluate inbound and outbound independently.",
+              ],
+          mentalModel: isZh
+            ? "同網段找 MAC（L2 Switch/ARP），跨網段找 Router（L3 IP）；資料庫永遠放 Private Subnet，只能透過應用層與 NAT 單向出網。"
+            : "Same subnet -> L2 ARP/Switch; different subnet -> L3 Router. Keep databases in Private Subnets with zero direct public ingress.",
+          mermaidDiagram:
+            "flowchart LR\n  Pub[Public Subnet: ALB / NAT GW] -->|Allow Port 5432 Only| Priv[Private Subnet: App + Postgres DB]\n  Priv -->|Outbound Updates via NAT| Pub --> Net[Internet]",
+          quizzes: [
+            {
+              id: "q-pnet-1",
+              prompt: isZh
+                ? "在雲端 VPC（如 AWS/GCP）架構裡，為什麼資料庫應該放在 Private Subnet 而不是 Public Subnet？"
+                : "In a cloud VPC architecture, why should production databases live in a Private Subnet rather than a Public Subnet?",
+              options: isZh
+                ? [
+                    "因為 Private Subnet 網速比較慢比較省電",
+                    "沒有公網 IP 與直接 Internet Gateway 路由，從網路層直接阻斷外部掃描與暴力破解，只允許同 VPC 內的應用層透過 Security Group 存取",
+                    "因為 PostgreSQL 不支援公網連線",
+                  ]
+                : [
+                    "Private Subnets use less electricity",
+                    "Eliminating public IPs and direct IGW routes blocks internet scans/attacks at the network layer, allowing access strictly from internal app Security Groups",
+                    "PostgreSQL cannot bind to public interfaces",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "網路分層隔離（Defense in Depth）讓資料庫即使密碼設錯也不暴露在公網，是澳洲雲端與後端面試必考的基本功。"
+                : "Defense-in-depth subnet isolation keeps databases unreachable from the public internet even before authentication is checked.",
+              xp_reward: 60,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-jon-gjengset",
+      name: "Jon Gjengset (Crust of Rust)",
+      handle: "@jonhoo",
+      channelUrl: "https://www.youtube.com/@jonhoo/videos",
+      track: "rust_systems",
+      tags: ["Rust", "Lifetimes", "Async / Tokio", "Concurrency"],
+      tagline: isZh
+        ? "頂級 Rust 工程師 2～4 小時深度實戰系列 — 濃縮成 3 分鐘搞懂 Ownership、Lifetimes 與 Tokio Async 底層"
+        : "2h–4h Crust of Rust deep dives distilled into 3 mins: Ownership, Lifetimes, Smart Pointers & Tokio Async internals",
+      avgSignal: 99,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "jonhoo-lifetimes-async",
+          stageNumber: 1,
+          title: isZh
+            ? "Crust of Rust: Lifetimes 與 Tokio Async Future 狀態機（2h 15m 精華）"
+            : "Crust of Rust: Lifetimes & Tokio Async State Machines (2h 15m Distilled)",
+          videoUrl: "https://www.youtube.com/@jonhoo/videos",
+          durationMins: 135,
+          digestMins: 3,
+          signalScore: 99,
+          tldr: isZh
+            ? "Rust 沒有 GC 卻保證記憶體安全與無 Data Race 的核心秘密：編譯期 Aliasing XOR Mutability（共享不可變 OR 獨佔可變），以及 `async/await` 零成本編譯成 Poll 狀態機。"
+            : "How Rust guarantees memory and thread safety without a GC: compile-time Aliasing XOR Mutability (`&T` shared OR `&mut T` exclusive) plus zero-cost `async/await` state machines.",
+          keyTakeaways: isZh
+            ? [
+                "Lifetime (`'a`) 不是「延長變數壽命」，而是向編譯器描述「輸出借用的有效範圍不能超過輸入借用」，防止 Dangling Pointer。",
+                "Aliasing XOR Mutability：同一時間要嘛多個唯讀借用（`&T`），要嘛單一可寫借用（`&mut T`），直接把多執行緒 Data Race 變成編譯錯誤！",
+                "Rust `Future` 是惰性的（Lazy）：不 `.await` 或交給 Tokio Runtime `poll()` 什麼都不會跑；在 async 函式裡絕不能跑長時阻塞計算或同步鎖，否則會卡死整個 Worker Thread（要丟 `spawn_blocking`）。",
+              ]
+            : [
+                "Lifetimes (`'a`) never extend a value's life; they constrain how long borrowed references remain valid to eliminate dangling pointers at compile time.",
+                "Aliasing XOR Mutability (`&T` vs `&mut T`) turns data races into compile-time errors without needing a garbage collector.",
+                "Rust Futures are lazy state machines driven by `poll()`; never block inside a Tokio async task — offload heavy CPU/sync I/O via `spawn_blocking`.",
+              ],
+          mentalModel: isZh
+            ? "Rust Borrow Checker 像在編譯期就幫你做完最嚴格的讀寫鎖審查（RWLock at Compile Time），上線後零 Runtime 開銷。"
+            : "The Rust Borrow Checker is a compile-time RWLock: pay the strictness upfront to get zero-GC speed and zero data races in production.",
+          mermaidDiagram:
+            "flowchart LR\n  Code[Rust Source + 'a Lifetimes] --> BC[Borrow Checker: Shared &T XOR Exclusive &mut T]\n  BC --> Async[Zero-Cost Future State Machine]\n  Async --> Tokio[Tokio Runtime: Non-Blocking Poll + spawn_blocking]",
+          quizzes: [
+            {
+              id: "q-rust-1",
+              prompt: isZh
+                ? "在 Tokio `async fn` 裡直接呼叫耗時的同步檔案壓縮或 `std::thread::sleep` 會造成什麼問題？"
+                : "What happens if you run a heavy blocking CPU loop or `std::thread::sleep` directly inside a Tokio `async fn`?",
+              options: isZh
+                ? [
+                    "Rust 編譯器會自動幫它開新執行緒",
+                    "它會霸佔 Tokio 的非同步 Worker Thread，讓排在同一個執行緒上的其他幾千個請求全部卡死延遲飆升 — 應改用 `tokio::task::spawn_blocking`",
+                    "會自動轉成 JavaScript Promise",
+                  ]
+                : [
+                    "Rust automatically spawns a dedicated OS thread",
+                    "It starves the Tokio worker thread and stalls thousands of concurrent tasks sharing that thread — offload via `tokio::task::spawn_blocking`",
+                    "It reduces memory usage",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "Tokio 靠少量執行緒協作式輪詢大量 Future；任何未讓出控制權的阻塞呼叫都會卡住整批任務。"
+                : "Tokio multiplexes many tasks onto a small thread pool; blocking calls prevent polling other ready tasks until they finish.",
+              xp_reward: 65,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-low-level",
+      name: "Low Level",
+      handle: "@LowLevelTV",
+      channelUrl: "https://www.youtube.com/@LowLevelTV/videos",
+      track: "rust_systems",
+      tags: ["Memory Safety", "C / Rust", "CVE Breakdown", "OS Internals"],
+      tagline: isZh
+        ? "Low Level Academy 創辦人親講：Stack/Heap 記憶體佈局、Buffer Overflow 與真實重大資安 CVE 拆解"
+        : "Low Level Academy founder breaking down Stack/Heap memory layouts, Use-After-Free bugs & real-world CVEs",
+      avgSignal: 95,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "lowlevel-memory-cve",
+          stageNumber: 1,
+          title: isZh
+            ? "Memory Safety & Real CVE Breakdown: 為什麼 70% 高危漏洞都是記憶體錯誤（32 分鐘精華）"
+            : "Memory Safety & Real CVE Breakdown: Why 70% of Severe CVEs Are Memory Bugs (32m Distilled)",
+          videoUrl: "https://www.youtube.com/@LowLevelTV/videos",
+          durationMins: 32,
+          digestMins: 3,
+          signalScore: 95,
+          tldr: isZh
+            ? "從 Stack Frame、Heap 分配器到真實高危 CVE，看懂 Buffer Overflow 與 Use-After-Free 如何把普通輸入變成遠端程式碼執行（RCE），以及為什麼業界全面推進記憶體安全語言與沙盒。"
+            : "Trace how Stack frames and Heap allocators turn unchecked bounds or Use-After-Free bugs into Remote Code Execution (RCE), driving industry adoption of memory-safe languages and sandboxing.",
+          keyTakeaways: isZh
+            ? [
+                "Stack 存函式局部變數與返回位址（極快、自動釋放）；Heap 存動態大小物件（需手動 `free` 或由 Ownership/GC 管理）。",
+                "Buffer Overflow 寫穿邊界覆寫相鄰記憶體（甚至 Return Address）；Use-After-Free 讓舊指標操作已重新分配給別人的記憶體，造成權限提升或 RCE。",
+                "實戰防禦三層：記憶體安全語言（Rust）＋ 邊界檢查與 Fuzzing ＋ 最小權限沙盒（就算底層函式庫爆 CVE 也關在籠子裡）。",
+              ]
+            : [
+                "Stack stores fast, LIFO function frames and return addresses; Heap holds dynamic allocations managed via manual free, RAII/Ownership, or GC.",
+                "Buffer Overflows overwrite adjacent memory/control data; Use-After-Free lets dangling pointers corrupt freshly reallocated objects into RCE.",
+                "Defense in depth: memory-safe languages (Rust) + fuzzing/bounds checks + process sandboxing to contain native library CVEs.",
+              ],
+          mentalModel: isZh
+            ? "寫上層 Web/AI 也要懂 Stack/Heap 與沙盒，因為你的 Python/Node 套件底層（影像、PDF、解析器）全是 C/C++ 原生碼。"
+            : "Even high-level web/AI apps rely on native C/C++ parsers (PDF, image, ffmpeg) underneath — understanding memory safety explains why sandboxing matters.",
+          mermaidDiagram:
+            "flowchart LR\n  Input[Untrusted File / Packet] --> Parser[Native C/C++ Parser]\n  Parser -->|Unchecked Bounds| Bug[Buffer Overflow / UAF]\n  Bug --> Fix[Mitigate: Rust Bounds + Fuzzing + Sandbox]",
+          quizzes: [
+            {
+              id: "q-ll-1",
+              prompt: isZh
+                ? "什麼是 Use-After-Free (UAF) 漏洞，為什麼在資安上極度危險？"
+                : "What is a Use-After-Free (UAF) vulnerability and why is it critical in security?",
+              options: isZh
+                ? [
+                    "忘記關閉免費試用帳號",
+                    "一塊 Heap 記憶體已釋放並可能重新分配給其他物件，但程式仍保留舊指標繼續讀寫，攻擊者可藉此竄改物件結構或劫持控制流",
+                    "CPU 溫度過高自動降頻",
+                  ]
+                : [
+                    "Forgetting to cancel a free tier account",
+                    "Memory on the heap is freed and potentially reallocated, yet a dangling pointer still reads/writes it, letting attackers corrupt objects or hijack execution",
+                    "CPU thermal throttling under load",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "這正是 Rust 靠 Ownership 在編譯期直接根除的核心漏洞類型之一。"
+                : "Dangling pointers accessing reallocated heap chunks are a top browser/kernel exploit vector — eliminated at compile time by Rust ownership.",
+              xp_reward: 60,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "yt-hello-interview",
+      name: "Hello Interview & Continuous Delivery",
+      handle: "@hello_interview · @ContinuousDelivery",
+      channelUrl: "https://www.youtube.com/@hello_interview/videos",
+      track: "tech_jobs",
+      tags: ["System Design Interview", "Rubric", "TDD & CI/CD", "AU Offers"],
+      tagline: isZh
+        ? "澳洲與遠端大廠面試必刷：System Design 高分評分表 + Dave Farley 軟體工程紀律（CI/CD 與 TDD）"
+        : "High-signal interview execution: System Design grading rubrics + Dave Farley's CI/CD & TDD engineering craft",
+      avgSignal: 96,
+      blockedCount: 0,
+      stages: [
+        {
+          id: "hello-interview-sd-rubric",
+          stageNumber: 1,
+          title: isZh
+            ? "System Design 面試高分模板：從需求界定到瓶頸深度拆解（55 分鐘精華）"
+            : "System Design Interview Playbook: Requirements to Deep-Dive Bottlenecks (55m Distilled)",
+          videoUrl: "https://www.youtube.com/@hello_interview/videos",
+          durationMins: 55,
+          digestMins: 3,
+          signalScore: 96,
+          tldr: isZh
+            ? "面試官給「Strong Hire」看的不是你畫出多少個 AWS 圖示，而是 45 分鐘內能不能按節奏推進：需求界定 → 核心實體與 API → 基礎能跑架構 → 針對 2–3 個真實瓶頸做深度取捨。"
+            : "Strong Hire in System Design isn't drawing 20 AWS boxes; it's pacing 45 minutes cleanly: clarify requirements -> core entities/API -> working high-level design -> deep dive on 2–3 real bottlenecks.",
+          keyTakeaways: isZh
+            ? [
+                "前 5 分鐘鎖死範圍：只列 3–4 個核心功能需求 ＋ 關鍵非功能需求（CAP 取捨、延遲 p99、讀寫比），不要一開始就亂畫 Kafka。",
+                "先畫出最簡能跑的 High-Level Design（Client → API → Service → DB），確認主流程跑得通再擴展。",
+                "真正拉開分差的是最後 20 分鐘 Deep Dive：主動點出「熱點 Key 怎麼解？重試冪等怎麼做？高併發鎖怎麼避免死鎖？」，並講出方案 A vs B 的真實取捨。",
+                "加上 Dave Farley 的 CI/CD 視角：主動提到「怎麼測、怎麼監控指標、怎麼安全灰度上線與回滾」，直接展現 Mid/Senior 工程成熟度。",
+              ]
+            : [
+                "Spend the first 5 mins bounding scope: 3–4 core functional requirements + key non-functionals (consistency vs latency, read/write ratio).",
+                "Ship a simple working end-to-end High-Level Design first before introducing queues, caches, or sharding.",
+                "Win the Strong Hire in the final 20-min Deep Dive: proactively attack 2–3 real bottlenecks (hot keys, race conditions, idempotency) with clear Option A vs B trade-offs.",
+                "Bonus seniority signal (Continuous Delivery): mention observability metrics, automated tests, and safe rollback strategy.",
+              ],
+          mentalModel: isZh
+            ? "面試官想找的是「能一起解決線上問題的同事」，不是背架構圖的機器 — 每個多加的元件（Redis/Kafka）都要先講出「沒有它哪裡會爆」。"
+            : "Never add Redis or Kafka without first proving where the simpler architecture breaks under load.",
+          mermaidDiagram:
+            "flowchart LR\n  Req[1. Bound Requirements 5m] --> API[2. Entities & API 5m] --> HLD[3. Simple Working HLD 15m] --> Deep[4. Deep-Dive 2-3 Bottlenecks + Trade-offs 20m]",
+          quizzes: [
+            {
+              id: "q-hi-1",
+              prompt: isZh
+                ? "在 45 分鐘 System Design 面試中，什麼時候才應該引入 Redis 快取或 Kafka 訊息佇列？"
+                : "During a 45-minute System Design interview, when should you introduce Redis caching or a Kafka queue?",
+              options: isZh
+                ? [
+                    "一開始白板空白就先全部畫上去顯得專業",
+                    "等最簡端對端架構畫完後，針對具體量化瓶頸（例如讀寫比 100:1 或尖峰寫入削峰）說明「沒有它哪裡會爆」再引入",
+                    "永遠不要提快取或佇列",
+                  ]
+                : [
+                    "Draw them immediately on a blank board to look senior",
+                    "Only after the baseline end-to-end flow works, tying each component to a concrete bottleneck (e.g. 100:1 read load or spiky async fan-out)",
+                    "Never mention caches or queues",
+                  ],
+              correct_index: 1,
+              explanation: isZh
+                ? "無端引入分散式元件反而會被面試官追問「那快取失效跟訊息重複怎麼辦？」；先簡後繁、用瓶頸驅動演進才是最高分答法。"
+                : "Prematurely adding distributed components invites unnecessary failure-mode traps; bottleneck-driven evolution demonstrates real engineering judgment.",
+              xp_reward: 65,
+            },
+          ],
+        },
+      ],
+    },
   ];
 }
 
 function inferTrack(domain: string): Exclude<ChannelTrack, "all"> {
   if (domain === "ai_workflow") return "ai_engineering";
-  if (domain === "reverse_eng" || domain === "rust_systems") return "networking_it";
+  if (domain === "rust_systems") return "rust_systems";
+  if (domain === "reverse_eng") return "networking_it";
   if (domain === "dsa_algorithms") return "tech_jobs";
   return "software_dev";
 }

@@ -895,3 +895,72 @@ code {
   overflow-x: auto;
   white-space: nowrap;
 }
+
+/* Color-Coded 5-Track Category Tags */
+.track-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.track-tag-ai {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+
+.track-tag-sw {
+  background: rgba(167, 139, 250, 0.16);
+  border-color: rgba(167, 139, 250, 0.42);
+  color: #c4b5fd;
+}
+
+.track-tag-net {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+
+.track-tag-rust {
+  background: rgba(251, 146, 60, 0.16);
+  border-color: rgba(251, 146, 60, 0.42);
+  color: #fdba74;
+}
+
+.track-tag-jobs {
+  background: rgba(244, 114, 182, 0.16);
+  border-color: rgba(244, 114, 182, 0.42);
+  color: #f9a8d4;
+}
+
+.tag-pill.track-tag-ai.active {
+  background: rgba(56, 189, 248, 0.3);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}
+
+.tag-pill.track-tag-sw.active {
+  background: rgba(167, 139, 250, 0.3);
+  border-color: #a78bfa;
+  color: #f5f3ff;
+}
+
+.tag-pill.track-tag-net.active {
+  background: rgba(52, 211, 153, 0.3);
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+
+.tag-pill.track-tag-rust.active {
+  background: rgba(251, 146, 60, 0.3);
+  border-color: #fb923c;
+  color: #fff7ed;
+}
+
+.tag-pill.track-tag-jobs.active {
+  background: rgba(244, 114, 182, 0.3);
+  border-color: #f472b6;
+  color: #fdf2f8;
+}
