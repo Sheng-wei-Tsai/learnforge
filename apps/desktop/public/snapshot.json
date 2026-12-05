@@ -114,21 +114,21 @@
       "total_lessons": 20
     }
   ],
-  "generated_at": "2026-12-05T00:59:35.763515+00:00",
-  "guard_private": "DEFERRED — Waiting for Mac idle (memory pressure is Warning; RAM 75.1% > 75.0% limit)",
-  "guard_public": "THROTTLED -> Fallback to Gemini (memory pressure is Warning; RAM 75.1% > 75.0% limit)",
+  "generated_at": "2026-12-05T01:30:11.526017+00:00",
+  "guard_private": "DEFERRED — Waiting for Mac idle (memory pressure is Warning; RAM 76.4% > 75.0% limit)",
+  "guard_public": "THROTTLED -> Fallback to Gemini (memory pressure is Warning; RAM 76.4% > 75.0% limit)",
   "health": {
     "battery_percent": 100.0,
-    "captured_at": "2026-12-05T00:59:35.610142Z",
-    "cpu_usage_percent": 22.78404426574707,
+    "captured_at": "2026-12-05T01:30:11.364861Z",
+    "cpu_usage_percent": 30.535715103149414,
     "memory_pressure": "warning",
     "ollama_cpu_percent": 0.0,
     "ollama_rss_mb": 0.0,
     "ollama_running": false,
     "on_ac_power": true,
     "ram_total_gb": 36.0,
-    "ram_usage_percent": 75.13249715169272,
-    "ram_used_gb": 27.047698974609375,
+    "ram_usage_percent": 76.39668782552084,
+    "ram_used_gb": 27.5028076171875,
     "swap_used_gb": 0.0,
     "thermal_level": "nominal"
   },
@@ -159,10 +159,10 @@
           "weight": 15
         },
         {
-          "detail": "Branch 'main' clean",
+          "detail": "Branch 'main' has 1 uncommitted path(s)",
           "key": "git",
           "label": "Clean Git Working Tree",
-          "passed": true,
+          "passed": false,
           "weight": 15
         },
         {
@@ -194,14 +194,16 @@
           "weight": 20
         }
       ],
-      "completeness_pct": 100,
+      "completeness_pct": 85,
       "concrete_next_step": "已達求職展示標準！不要再過度堆功能，直接放進履歷並準備 2 分鐘架構口述。",
       "core_pain_solved": "Native macOS Rust AI learning cockpit with Two-Stage Anti-Slop filter, YouTube Channel Worlds, FSRS reviews, JSON-RPC MCP Server, and M3 Resource Guard.",
       "days_since_last_commit": 0,
       "demo_url": "/demos/learnforge-demo.mp4",
       "git_branch": "main",
       "id": "learnforge",
-      "improvements": [],
+      "improvements": [
+        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。"
+      ],
       "live_url": "https://learnforge-alpha.vercel.app",
       "name": "LearnForge",
       "ready_to_deploy": true,
@@ -217,7 +219,7 @@
         "React",
         "TypeScript"
       ],
-      "uncommitted_files": 0
+      "uncommitted_files": 1
     },
     {
       "case_study_url": "https://github.com/Sheng-wei-Tsai/gradland/blob/main/docs/ENGINEERING_CASE_STUDY.md",
@@ -364,10 +366,10 @@
       "uncommitted_files": 1
     },
     {
-      "case_study_url": null,
+      "case_study_url": "https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/master/docs/ENGINEERING_CASE_STUDY.md",
       "checks": [
         {
-          "detail": "README.md (4208 bytes)",
+          "detail": "README.md (6334 bytes)",
           "key": "readme",
           "label": "Clear README & Setup",
           "passed": true,
@@ -388,10 +390,10 @@
           "weight": 20
         },
         {
-          "detail": "Add minimal build + test workflow so GitHub shows green checks",
+          "detail": ".github/workflows CI detected",
           "key": "ci",
           "label": "GitHub Actions CI",
-          "passed": false,
+          "passed": true,
           "weight": 15
         },
         {
@@ -402,35 +404,35 @@
           "weight": 15
         },
         {
-          "detail": "No live URL or deploy config yet",
+          "detail": "Live URL configured and ready to share",
           "key": "deploy",
           "label": "Live Demo Published",
-          "passed": false,
+          "passed": true,
           "weight": 20
         }
       ],
-      "completeness_pct": 30,
+      "completeness_pct": 65,
       "concrete_next_step": "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
-      "core_pain_solved": "Gamified Neovim learning plugin inside the editor.",
-      "days_since_last_commit": 244,
-      "demo_url": null,
+      "core_pain_solved": "12-chapter gamified Neovim RPG plugin in Lua with sub-1ms keystroke tracking, 8 anti-pattern detectors, combo XP, async local AI coaching, GitHub CI, and 151 Plenary tests.",
+      "days_since_last_commit": 0,
+      "demo_url": "https://raw.githubusercontent.com/Sheng-wei-Tsai/neoquest.nvim/master/docs/demo/neoquest-demo.mp4",
       "git_branch": "master",
       "id": "neoquest-nvim",
       "improvements": [
-        "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。",
-        "加上極簡 GitHub Actions CI（build + test），面試官看 repo 最吃這套。",
-        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+        "針對『核心單一使用者流程』補上 3–5 個關鍵測試（不必追求 100% 覆蓋率）。"
       ],
-      "live_url": null,
+      "live_url": "https://github.com/Sheng-wei-Tsai/neoquest.nvim",
       "name": "NeoQuest.nvim",
       "ready_to_deploy": false,
       "repo_url": "https://github.com/Sheng-wei-Tsai/neoquest.nvim",
       "role_focus": "Developer Tools / Craft",
-      "ship_verdict": "IN PROGRESS — KEEP SCOPE TIGHT",
-      "showcase": false,
+      "ship_verdict": "ALMOST READY (1-2 FIXES)",
+      "showcase": true,
       "target_stack": [
         "Lua",
-        "Neovim"
+        "Neovim",
+        "Plenary TDD",
+        "GitHub Actions"
       ],
       "uncommitted_files": 0
     },

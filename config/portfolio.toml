@@ -45,11 +45,14 @@ target_stack = ["TypeScript", "Next.js 16", "Claude 4.6", "AI Evals", "Supabase"
 id = "neoquest-nvim"
 name = "NeoQuest.nvim"
 role_focus = "Developer Tools / Craft"
-core_pain_solved = "Gamified Neovim learning plugin inside the editor."
+core_pain_solved = "12-chapter gamified Neovim RPG plugin in Lua with sub-1ms keystroke tracking, 8 anti-pattern detectors, combo XP, async local AI coaching, GitHub CI, and 151 Plenary tests."
 local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/neoquest.nvim"
 repo_url = "https://github.com/Sheng-wei-Tsai/neoquest.nvim"
-showcase = false
-target_stack = ["Lua", "Neovim"]
+live_url = "https://github.com/Sheng-wei-Tsai/neoquest.nvim"
+demo_url = "https://raw.githubusercontent.com/Sheng-wei-Tsai/neoquest.nvim/master/docs/demo/neoquest-demo.mp4"
+case_study_url = "https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/master/docs/ENGINEERING_CASE_STUDY.md"
+showcase = true
+target_stack = ["Lua", "Neovim", "Plenary TDD", "GitHub Actions"]
 
 [[projects]]
 id = "get-the-it-job"
