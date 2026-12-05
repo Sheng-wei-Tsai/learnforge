@@ -104,6 +104,7 @@ export function App() {
   } | null>(null);
   const [tab, setTab] = useState<TabKey>("projects");
   const [data, setData] = useState<DashboardPayload>(BASE_FALLBACK);
+  const [snapshotReady, setSnapshotReady] = useState(isTauriRuntime);
   const [toast, setToast] = useState<string | null>(null);
   const [answered, setAnswered] = useState<Record<string, number>>({});
   const [combo, setCombo] = useState(0);
@@ -146,16 +147,30 @@ export function App() {
       const resp = await fetch("/snapshot.json");
       if (resp.ok) {
         const snap = (await resp.json()) as Partial<DashboardPayload>;
+        const learningEmpty =
+          (snap.concepts?.length ?? 0) === 0 && (snap.status?.total_concepts ?? 0) === 0;
         setData((prev) => ({
           ...prev,
           ...snap,
+          // Keep curated demo learning state when the live export is empty,
+          // so the Vercel recruiter showcase never looks like a blank install.
+          status: learningEmpty ? prev.status : (snap.status ?? prev.status),
+          skill_tree: learningEmpty ? prev.skill_tree : (snap.skill_tree ?? prev.skill_tree),
+          concepts: learningEmpty ? prev.concepts : (snap.concepts ?? prev.concepts),
+          quizzes: learningEmpty ? prev.quizzes : (snap.quizzes ?? prev.quizzes),
+          reviews: learningEmpty ? prev.reviews : (snap.reviews ?? prev.reviews),
+          hints: learningEmpty ? prev.hints : (snap.hints ?? prev.hints),
+          telemetry: learningEmpty ? prev.telemetry : (snap.telemetry ?? prev.telemetry),
           projects: snap.projects ?? prev.projects,
           courses: snap.courses ?? prev.courses,
           job_hunt: snap.job_hunt ?? prev.job_hunt,
+          slop_log: snap.slop_log ?? prev.slop_log,
         }));
       }
     } catch {
       // Keep base fallback silently.
+    } finally {
+      setSnapshotReady(true);
     }
   }, []);
 
@@ -267,19 +282,27 @@ export function App() {
   };
 
   return (
-    <div className="shell">
+    <div className={`shell ${snapshotReady ? "is-ready" : "is-loading"}`}>
       <header className="topbar">
         <div className="brand">
-          <div className="logo">LF</div>
+          <div className="logo" aria-hidden>
+            <span>LF</span>
+          </div>
           <div>
             <h1>LearnForge</h1>
             <p className="subtitle">{t.subtitle}</p>
           </div>
         </div>
         <div className="hud-pills">
-          <span className="pill streak">🔥 {data.status.current_streak}d</span>
-          <span className="pill xp">⚡ {data.status.total_xp} XP</span>
-          <span className="pill health">RAM {data.health.ram_usage_percent.toFixed(0)}%</span>
+          <span className="pill streak">
+            <span className="pill-label">streak</span> {data.status.current_streak}d
+          </span>
+          <span className="pill xp">
+            <span className="pill-label">xp</span> {data.status.total_xp}
+          </span>
+          <span className="pill health">
+            <span className="pill-label">ram</span> {data.health.ram_usage_percent.toFixed(0)}%
+          </span>
           <button
             type="button"
             className="lang-toggle"
@@ -318,15 +341,15 @@ export function App() {
         </div>
       </header>
 
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Primary">
         <button className={tab === "projects" ? "active" : ""} onClick={() => setTab("projects")}>
-          {t.tabProjects} ({data.projects.length})
+          {t.tabProjects} <em>{snapshotReady ? data.projects.length : "…"}</em>
         </button>
         <button className={tab === "channels" ? "active" : ""} onClick={() => setTab("channels")}>
           {t.tabChannels}
         </button>
         <button className={tab === "quest" ? "active" : ""} onClick={() => setTab("quest")}>
-          {t.tabQuest} ({data.status.today_stages_completed}/3)
+          {t.tabQuest} <em>{data.status.today_stages_completed}/3</em>
         </button>
         <button className={tab === "wiki" ? "active" : ""} onClick={() => setTab("wiki")}>
           {t.tabWiki}
@@ -489,7 +512,11 @@ export function App() {
               </div>
             )}
 
-            {data.projects.length === 0 ? (
+            {!snapshotReady ? (
+              <div className="card empty">
+                {lang === "zh" ? "載入作品展示中…" : "Loading showcase…"}
+              </div>
+            ) : data.projects.length === 0 ? (
               <div className="card empty">{t.noProjectsSnapshot}</div>
             ) : (
               (showcaseMode

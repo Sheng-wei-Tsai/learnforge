@@ -1,5 +1,102 @@
 {
-  "concepts": [],
+  "concepts": [
+    {
+      "id": "demo-1",
+      "slug": "transactional-outbox-pattern",
+      "title": "Transactional Outbox Pattern",
+      "skill_domain": "system_design",
+      "category": "system_design",
+      "difficulty": "intermediate",
+      "signal_score": 93,
+      "tldr": "Write domain state and outbound events in the same ACID database transaction to eliminate dual-write race conditions between Postgres and message brokers.",
+      "mental_model": "Persist events into a local outbox table inside the same transaction, then let a background relay publish asynchronously with idempotent consumers.",
+      "mermaid_diagram": "flowchart LR\n  App[\"Payment Service\"] --> DB[(\"Postgres: Orders + Outbox\")]\n  Relay[\"Outbox Relay\"] --> Broker[\"Kafka / Webhook Queue\"]\n  Broker --> Consumer[\"Idempotent Worker\"]",
+      "real_world_cases": [
+        {
+          "company_or_system": "Stripe / Payment & Order Webhooks",
+          "problem": "Order state commits in Postgres, then the service crashes before calling the webhook or Kafka broker, silently losing downstream events.",
+          "how_concept_solves_it": "Both the order row and outbox_events row commit atomically in Postgres; a relay worker polls or streams via CDC until delivery succeeds.",
+          "interview_pitch": "Whenever a service must update Postgres and emit an event reliably, I use the Transactional Outbox pattern with idempotent consumers to eliminate the dual-write race."
+        }
+      ],
+      "wiki_path": "topics/transactional-outbox-pattern.md",
+      "source_name": "IBM Technology",
+      "source_url": "https://www.youtube.com/@IBMTechnology",
+      "clip_path": null,
+      "tags": [
+        "system-design",
+        "distributed",
+        "outbox",
+        "postgres",
+        "webhooks"
+      ],
+      "learned_at": "2026-12-03"
+    },
+    {
+      "id": "demo-2",
+      "slug": "radix-trie-prefix-tree",
+      "title": "Radix Trie (Compressed Prefix Tree)",
+      "skill_domain": "dsa_algorithms",
+      "category": "dsa_algorithms",
+      "difficulty": "intermediate",
+      "signal_score": 95,
+      "tldr": "Compresses single-child chains of characters into shared edges so prefix lookup runs in O(L) time independent of total dataset size.",
+      "mental_model": "HashMaps cannot efficiently match URL prefixes or dynamic route params, while naive Tries waste memory; Radix Tries merge linear paths for speed + compactness.",
+      "mermaid_diagram": "flowchart TD\n  Root[\"/\"] --> Api[\"api/v1/\"]\n  Api --> Users[\"users/:id\"]\n  Api --> Jobs[\"jobs/search\"]\n  Root --> Health[\"health\"]",
+      "real_world_cases": [
+        {
+          "company_or_system": "Cloudflare Edge / Go & Rust HTTP Routers (axum / chi)",
+          "problem": "API gateways with thousands of parameterized routes degrade linearly when matching regex arrays per request.",
+          "how_concept_solves_it": "Routes compile into a Radix Trie; each incoming request traverses O(URL length) edges with near-zero heap allocation.",
+          "interview_pitch": "A Radix Trie isn't just a LeetCode exercise — it's the core data structure behind high-throughput HTTP routers, IP longest-prefix matching, and search autocomplete."
+        }
+      ],
+      "wiki_path": "topics/radix-trie-prefix-tree.md",
+      "source_name": "NeetCode / Systems Internals",
+      "source_url": "https://www.youtube.com/@NeetCodeIO",
+      "clip_path": null,
+      "tags": [
+        "dsa",
+        "trie",
+        "routing",
+        "autocomplete",
+        "algorithms"
+      ],
+      "learned_at": "2026-12-03"
+    },
+    {
+      "id": "demo-3",
+      "slug": "piv-loop-deterministic-evals",
+      "title": "PIV Loop + Deterministic AI Eval Gates",
+      "skill_domain": "ai_workflow",
+      "category": "ai_workflow",
+      "difficulty": "deep_dive",
+      "signal_score": 91,
+      "tldr": "Structure AI engineering around Plan → Implement → Validate, separating deterministic schema checks from golden-dataset semantic evaluations in CI.",
+      "mental_model": "Never vibe-check prompt edits; gate every model or prompt change against a reproducible golden test suite just like backend regression tests.",
+      "mermaid_diagram": "flowchart LR\n  Plan[\"Spec / PRD\"] --> Impl[\"Agent Synthesis\"]\n  Impl --> Gate1[\"Deterministic Schema Check\"]\n  Gate1 --> Gate2[\"Golden Eval Precision\"]",
+      "real_world_cases": [
+        {
+          "company_or_system": "Production AI Engineering Teams (Cursor / Pydantic / Devfolio)",
+          "problem": "A seemingly small prompt tweak silently breaks 15% of edge-case JSON outputs until production users report failures.",
+          "how_concept_solves_it": "CI executes deterministic contract assertions and golden eval fixtures on every PR before merging.",
+          "interview_pitch": "I treat prompts like production code: structural schema assertions run deterministically on every PR, separated from semantic evals against golden test cases."
+        }
+      ],
+      "wiki_path": "topics/piv-loop-deterministic-evals.md",
+      "source_name": "AI Engineer / Matt Pocock",
+      "source_url": "https://www.youtube.com/@aiDotEngineer",
+      "clip_path": null,
+      "tags": [
+        "ai-workflow",
+        "evals",
+        "mcp",
+        "testing",
+        "agents"
+      ],
+      "learned_at": "2026-12-03"
+    }
+  ],
   "courses": [
     {
       "completed_lessons": 0,
@@ -114,7 +211,7 @@
       "total_lessons": 20
     }
   ],
-  "generated_at": "2026-12-05T01:30:11.526017+00:00",
+  "generated_at": "2026-12-05T01:39:23.519321+00:00",
   "guard_private": "DEFERRED — Waiting for Mac idle (memory pressure is Warning; RAM 76.4% > 75.0% limit)",
   "guard_public": "THROTTLED -> Fallback to Gemini (memory pressure is Warning; RAM 76.4% > 75.0% limit)",
   "health": {
@@ -132,7 +229,20 @@
     "swap_used_gb": 0.0,
     "thermal_level": "nominal"
   },
-  "hints": [],
+  "hints": [
+    {
+      "id": "h-1",
+      "project_name": "gradland",
+      "file_context": "gradland/src/webhook_queue.ts",
+      "concept_slug": "transactional-outbox-pattern",
+      "concept_title": "Transactional Outbox Pattern",
+      "concept_tldr": "Write domain row and outbox event in one ACID transaction to prevent dual-write loss.",
+      "wiki_path": "topics/transactional-outbox-pattern.md",
+      "similarity_score": 0.89,
+      "user_feedback": null,
+      "shown_at": "2026-12-03T10:00:00Z"
+    }
+  ],
   "job_hunt": {
     "active_applications": 0,
     "applied_this_week": 0,
@@ -583,74 +693,132 @@
       "uncommitted_files": 22
     }
   ],
-  "quizzes": [],
-  "reviews": [],
-  "skill_tree": [
+  "quizzes": [
     {
-      "concepts_count": 0,
-      "domain": "ai_workflow",
-      "label": "AI Engineering & Workflows",
-      "level": 1,
-      "progress_pct": 0,
-      "xp": 0
+      "id": "q-1",
+      "concept_slug": "transactional-outbox-pattern",
+      "concept_title": "Transactional Outbox Pattern",
+      "skill_domain": "system_design",
+      "question_type": "scenario",
+      "prompt": "What goes wrong if a backend commits a payment to PostgreSQL and then directly calls an external webhook?",
+      "options": [
+        "The DB commits, then the process crashes or times out before the webhook fires — silently losing the event",
+        "PostgreSQL cannot store JSON payloads asynchronously",
+        "Webhooks require GraphQL subscriptions"
+      ],
+      "correct_index": 0,
+      "explanation": "Dual writes across a database and an external system cannot be atomic. Writing to an outbox table in the same ACID transaction prevents lost events.",
+      "xp_reward": 50
     },
     {
-      "concepts_count": 0,
-      "domain": "system_design",
-      "label": "System Design & Distributed",
-      "level": 1,
-      "progress_pct": 0,
-      "xp": 0
-    },
-    {
-      "concepts_count": 0,
-      "domain": "dsa_algorithms",
-      "label": "DSA & Algorithms (Real Cases)",
-      "level": 1,
-      "progress_pct": 0,
-      "xp": 0
-    },
-    {
-      "concepts_count": 0,
-      "domain": "reverse_eng",
-      "label": "Reverse Engineering & Internals",
-      "level": 1,
-      "progress_pct": 0,
-      "xp": 0
-    },
-    {
-      "concepts_count": 0,
-      "domain": "rust_systems",
-      "label": "Rust & Native Systems",
-      "level": 1,
-      "progress_pct": 0,
-      "xp": 0
-    },
-    {
-      "concepts_count": 0,
-      "domain": "frontend_craft",
-      "label": "Frontend / UI Craft",
-      "level": 1,
-      "progress_pct": 0,
-      "xp": 0
+      "id": "q-2",
+      "concept_slug": "radix-trie-prefix-tree",
+      "concept_title": "Radix Trie (Compressed Prefix Tree)",
+      "skill_domain": "dsa_algorithms",
+      "question_type": "scenario",
+      "prompt": "Why do high-throughput HTTP routers (like Axum / Cloudflare) use a Radix Trie instead of a plain HashMap?",
+      "options": [
+        "Radix Tries match URL prefixes and dynamic params (/users/:id) in O(path length), whereas HashMaps only match exact strings",
+        "HashMaps cannot store string keys in Rust",
+        "Radix Tries always use O(1) memory regardless of routes"
+      ],
+      "correct_index": 0,
+      "explanation": "HashMaps cannot match hierarchical path prefixes or extract route parameters; Radix Tries merge shared edges for O(L) lookup with minimal allocations.",
+      "xp_reward": 50
     }
   ],
-  "slop_log": [],
+  "reviews": [
+    {
+      "concept_slug": "radix-trie-prefix-tree",
+      "title": "Radix Trie (Compressed Prefix Tree)",
+      "skill_domain": "dsa_algorithms",
+      "tldr": "Compresses shared character prefixes so HTTP routing and autocomplete run in O(L) time.",
+      "mermaid_diagram": "flowchart TD\n  Root[\"/\"] --> Api[\"api/v1/\"] --> Users[\"users/:id\"]",
+      "due_at": "2026-12-06",
+      "reps": 1,
+      "wiki_path": "topics/radix-trie-prefix-tree.md"
+    }
+  ],
+  "skill_tree": [
+    {
+      "domain": "ai_workflow",
+      "label": "AI Engineering & Workflows",
+      "xp": 160,
+      "level": 1,
+      "progress_pct": 80,
+      "concepts_count": 1
+    },
+    {
+      "domain": "system_design",
+      "label": "System Design & Distributed",
+      "xp": 130,
+      "level": 1,
+      "progress_pct": 65,
+      "concepts_count": 1
+    },
+    {
+      "domain": "dsa_algorithms",
+      "label": "DSA & Algorithms (Real Cases)",
+      "xp": 120,
+      "level": 1,
+      "progress_pct": 60,
+      "concepts_count": 1
+    },
+    {
+      "domain": "reverse_eng",
+      "label": "Reverse Engineering & Internals",
+      "xp": 40,
+      "level": 1,
+      "progress_pct": 20,
+      "concepts_count": 0
+    },
+    {
+      "domain": "rust_systems",
+      "label": "Rust & Native Systems",
+      "xp": 90,
+      "level": 1,
+      "progress_pct": 45,
+      "concepts_count": 0
+    },
+    {
+      "domain": "frontend_craft",
+      "label": "Frontend / UI Craft",
+      "xp": 60,
+      "level": 1,
+      "progress_pct": 30,
+      "concepts_count": 0
+    }
+  ],
+  "slop_log": [
+    {
+      "id": "slop-1",
+      "source_name": "YouTube",
+      "title": "RIP CODERS! AI Just Replaced Everyone Overnight (Secret Prompt)",
+      "url_or_path": "https://www.youtube.com/watch?v=example",
+      "signal_score": 18,
+      "reasons": [
+        "hype keywords",
+        "ALL-CAPS title",
+        "thin description"
+      ],
+      "blocked_at": "2026-12-03T09:12:00Z"
+    }
+  ],
   "status": {
-    "current_streak": 0,
-    "due_now": 0,
-    "due_within_7_days": 0,
-    "today_stages_completed": 0,
-    "total_concepts": 0,
-    "total_quizzes": 0,
-    "total_xp": 0
+    "total_concepts": 3,
+    "total_quizzes": 2,
+    "due_now": 1,
+    "due_within_7_days": 2,
+    "total_xp": 410,
+    "current_streak": 6,
+    "today_stages_completed": 1
   },
   "telemetry": {
-    "avg_local_latency_ms": 0.0,
-    "cloud_runs": 0,
-    "local_runs": 0,
+    "total_runs": 12,
+    "local_runs": 3,
+    "cloud_runs": 9,
     "overloaded_events": 0,
-    "peak_ollama_rss_mb": 0.0,
-    "total_runs": 0
+    "peak_ollama_rss_mb": 1450,
+    "avg_local_latency_ms": 820
   }
 }
