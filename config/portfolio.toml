@@ -32,11 +32,14 @@ target_stack = ["TypeScript", "Next.js 16", "PostgreSQL", "Supabase", "Vitest"]
 id = "devfolio-advisor"
 name = "Devfolio Advisor"
 role_focus = "AI Product Engineer / Full-Stack"
-core_pain_solved = "Deterministic AI review workbench & structured evaluation pipeline for developer portfolios."
+core_pain_solved = "3-persona Claude Sonnet 4.6 GitHub reviewer with a zero-auth Public Review Workbench (/demo), deterministic 6-check output-contract evaluator catching fabricated citations, Next.js 16 + hardened API routes."
 local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/devfolio-advisor"
 repo_url = "https://github.com/Sheng-wei-Tsai/devfolio-advisor"
+live_url = "https://devfolio-advisor.vercel.app/demo"
+demo_url = "https://devfolio-advisor.vercel.app/demos/devfolio-advisor-demo.mp4"
+case_study_url = "https://github.com/Sheng-wei-Tsai/devfolio-advisor/blob/master/docs/ENGINEERING_CASE_STUDY.md"
 showcase = true
-target_stack = ["TypeScript", "Next.js", "AI Evals", "CI"]
+target_stack = ["TypeScript", "Next.js 16", "Claude 4.6", "AI Evals", "Supabase"]
 
 [[projects]]
 id = "neoquest-nvim"

@@ -114,21 +114,21 @@
       "total_lessons": 20
     }
   ],
-  "generated_at": "2026-12-05T00:05:37.910725+00:00",
-  "guard_private": "DEFERRED — Waiting for Mac idle (memory pressure is Warning)",
-  "guard_public": "THROTTLED -> Fallback to Gemini (memory pressure is Warning)",
+  "generated_at": "2026-12-05T00:59:35.763515+00:00",
+  "guard_private": "DEFERRED — Waiting for Mac idle (memory pressure is Warning; RAM 75.1% > 75.0% limit)",
+  "guard_public": "THROTTLED -> Fallback to Gemini (memory pressure is Warning; RAM 75.1% > 75.0% limit)",
   "health": {
     "battery_percent": 100.0,
-    "captured_at": "2026-12-05T00:05:37.769033Z",
-    "cpu_usage_percent": 24.45488929748535,
+    "captured_at": "2026-12-05T00:59:35.610142Z",
+    "cpu_usage_percent": 22.78404426574707,
     "memory_pressure": "warning",
     "ollama_cpu_percent": 0.0,
     "ollama_rss_mb": 0.0,
     "ollama_running": false,
     "on_ac_power": true,
     "ram_total_gb": 36.0,
-    "ram_usage_percent": 73.35099114312065,
-    "ram_used_gb": 26.406356811523438,
+    "ram_usage_percent": 75.13249715169272,
+    "ram_used_gb": 27.047698974609375,
     "swap_used_gb": 0.0,
     "thermal_level": "nominal"
   },
@@ -159,10 +159,10 @@
           "weight": 15
         },
         {
-          "detail": "Branch 'main' has 1 uncommitted path(s)",
+          "detail": "Branch 'main' clean",
           "key": "git",
           "label": "Clean Git Working Tree",
-          "passed": false,
+          "passed": true,
           "weight": 15
         },
         {
@@ -194,16 +194,14 @@
           "weight": 20
         }
       ],
-      "completeness_pct": 85,
+      "completeness_pct": 100,
       "concrete_next_step": "已達求職展示標準！不要再過度堆功能，直接放進履歷並準備 2 分鐘架構口述。",
       "core_pain_solved": "Native macOS Rust AI learning cockpit with Two-Stage Anti-Slop filter, YouTube Channel Worlds, FSRS reviews, JSON-RPC MCP Server, and M3 Resource Guard.",
       "days_since_last_commit": 0,
       "demo_url": "/demos/learnforge-demo.mp4",
       "git_branch": "main",
       "id": "learnforge",
-      "improvements": [
-        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。"
-      ],
+      "improvements": [],
       "live_url": "https://learnforge-alpha.vercel.app",
       "name": "LearnForge",
       "ready_to_deploy": true,
@@ -219,7 +217,7 @@
         "React",
         "TypeScript"
       ],
-      "uncommitted_files": 1
+      "uncommitted_files": 0
     },
     {
       "case_study_url": "https://github.com/Sheng-wei-Tsai/gradland/blob/main/docs/ENGINEERING_CASE_STUDY.md",
@@ -294,20 +292,20 @@
       "uncommitted_files": 1
     },
     {
-      "case_study_url": null,
+      "case_study_url": "https://github.com/Sheng-wei-Tsai/devfolio-advisor/blob/master/docs/ENGINEERING_CASE_STUDY.md",
       "checks": [
         {
-          "detail": "README.md (3828 bytes)",
+          "detail": "README.md (4581 bytes)",
           "key": "readme",
           "label": "Clear README & Setup",
           "passed": true,
           "weight": 15
         },
         {
-          "detail": "Branch 'ai/codex/review-evaluation-demo' clean",
+          "detail": "Branch 'master' has 1 uncommitted path(s)",
           "key": "git",
           "label": "Clean Git Working Tree",
-          "passed": true,
+          "passed": false,
           "weight": 15
         },
         {
@@ -332,37 +330,38 @@
           "weight": 15
         },
         {
-          "detail": "Deploy config detected — ready to publish a live URL",
+          "detail": "Live URL configured and ready to share",
           "key": "deploy",
           "label": "Live Demo Published",
-          "passed": false,
+          "passed": true,
           "weight": 20
         }
       ],
-      "completeness_pct": 90,
-      "concrete_next_step": "測試與設定都齊了！不要再加功能，現在就部署上線並把 live_url 填進 portfolio.toml。",
-      "core_pain_solved": "Deterministic AI review workbench & structured evaluation pipeline for developer portfolios.",
-      "days_since_last_commit": 20,
-      "demo_url": null,
-      "git_branch": "ai/codex/review-evaluation-demo",
+      "completeness_pct": 85,
+      "concrete_next_step": "已達求職展示標準！不要再過度堆功能，直接放進履歷並準備 2 分鐘架構口述。",
+      "core_pain_solved": "3-persona Claude Sonnet 4.6 GitHub reviewer with a zero-auth Public Review Workbench (/demo), deterministic 6-check output-contract evaluator catching fabricated citations, Next.js 16 + hardened API routes.",
+      "days_since_last_commit": 0,
+      "demo_url": "https://devfolio-advisor.vercel.app/demos/devfolio-advisor-demo.mp4",
+      "git_branch": "master",
       "id": "devfolio-advisor",
       "improvements": [
-        "核心功能已夠完整時不要再加新功能，直接推上 Vercel / 公開網址並填入 live_url。"
+        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。"
       ],
-      "live_url": null,
+      "live_url": "https://devfolio-advisor.vercel.app/demo",
       "name": "Devfolio Advisor",
       "ready_to_deploy": true,
       "repo_url": "https://github.com/Sheng-wei-Tsai/devfolio-advisor",
       "role_focus": "AI Product Engineer / Full-Stack",
-      "ship_verdict": "READY TO DEPLOY NOW",
+      "ship_verdict": "SHIPPED & SHOWCASE-READY",
       "showcase": true,
       "target_stack": [
         "TypeScript",
-        "Next.js",
+        "Next.js 16",
+        "Claude 4.6",
         "AI Evals",
-        "CI"
+        "Supabase"
       ],
-      "uncommitted_files": 0
+      "uncommitted_files": 1
     },
     {
       "case_study_url": null,
