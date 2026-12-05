@@ -114,21 +114,21 @@
       "total_lessons": 20
     }
   ],
-  "generated_at": "2026-12-04T23:30:42.751671+00:00",
-  "guard_private": "OK — Safe to run local Ollama",
-  "guard_public": "OK — Safe to run local Ollama",
+  "generated_at": "2026-12-05T00:05:37.910725+00:00",
+  "guard_private": "DEFERRED — Waiting for Mac idle (memory pressure is Warning)",
+  "guard_public": "THROTTLED -> Fallback to Gemini (memory pressure is Warning)",
   "health": {
     "battery_percent": 100.0,
-    "captured_at": "2026-12-04T23:30:42.620590Z",
-    "cpu_usage_percent": 8.971861839294434,
-    "memory_pressure": "normal",
+    "captured_at": "2026-12-05T00:05:37.769033Z",
+    "cpu_usage_percent": 24.45488929748535,
+    "memory_pressure": "warning",
     "ollama_cpu_percent": 0.0,
     "ollama_rss_mb": 0.0,
     "ollama_running": false,
     "on_ac_power": true,
     "ram_total_gb": 36.0,
-    "ram_usage_percent": 72.87025451660156,
-    "ram_used_gb": 26.233291625976562,
+    "ram_usage_percent": 73.35099114312065,
+    "ram_used_gb": 26.406356811523438,
     "swap_used_gb": 0.0,
     "thermal_level": "nominal"
   },
@@ -152,14 +152,14 @@
       "case_study_url": "https://github.com/Sheng-wei-Tsai/learnforge/blob/main/docs/ENGINEERING_CASE_STUDY.md",
       "checks": [
         {
-          "detail": "README.md (4587 bytes)",
+          "detail": "README.md (5707 bytes)",
           "key": "readme",
           "label": "Clear README & Setup",
           "passed": true,
           "weight": 15
         },
         {
-          "detail": "Branch 'main' has 5 uncommitted path(s)",
+          "detail": "Branch 'main' has 1 uncommitted path(s)",
           "key": "git",
           "label": "Clean Git Working Tree",
           "passed": false,
@@ -202,7 +202,7 @@
       "git_branch": "main",
       "id": "learnforge",
       "improvements": [
-        "整理並提交目前的 5 個未提交變更，避免本機進度卡住無法部署。"
+        "整理並提交目前的 1 個未提交變更，避免本機進度卡住無法部署。"
       ],
       "live_url": "https://learnforge-alpha.vercel.app",
       "name": "LearnForge",
@@ -219,13 +219,13 @@
         "React",
         "TypeScript"
       ],
-      "uncommitted_files": 5
+      "uncommitted_files": 1
     },
     {
-      "case_study_url": null,
+      "case_study_url": "https://github.com/Sheng-wei-Tsai/gradland/blob/main/docs/ENGINEERING_CASE_STUDY.md",
       "checks": [
         {
-          "detail": "README.md (12280 bytes)",
+          "detail": "README.md (13142 bytes)",
           "key": "readme",
           "label": "Clear README & Setup",
           "passed": true,
@@ -239,7 +239,7 @@
           "weight": 15
         },
         {
-          "detail": "77 test file(s)/module(s) detected",
+          "detail": "78 test file(s)/module(s) detected",
           "key": "tests",
           "label": "Automated Tests",
           "passed": true,
@@ -269,9 +269,9 @@
       ],
       "completeness_pct": 85,
       "concrete_next_step": "已達求職展示標準！不要再過度堆功能，直接放進履歷並準備 2 分鐘架構口述。",
-      "core_pain_solved": "Australian graduate career platform with Supabase/PostgreSQL auth, live job discovery, AI resume matching, and 1,037 automated tests.",
-      "days_since_last_commit": 19,
-      "demo_url": null,
+      "core_pain_solved": "Australian graduate career platform with Supabase/PostgreSQL RLS, Claude + GPT-4.1 + Gemini 2.5 AI tools, CSIT A$76,515 visa compliance, and 1,059 automated tests.",
+      "days_since_last_commit": 0,
+      "demo_url": "https://gradland.au/demos/gradland-demo.mp4",
       "git_branch": "main",
       "id": "gradland",
       "improvements": [
@@ -286,7 +286,7 @@
       "showcase": true,
       "target_stack": [
         "TypeScript",
-        "Next.js",
+        "Next.js 16",
         "PostgreSQL",
         "Supabase",
         "Vitest"

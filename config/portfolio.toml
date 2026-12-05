@@ -19,12 +19,14 @@ target_stack = ["Rust", "Tauri v2", "SQLite FTS5", "MCP", "React", "TypeScript"]
 id = "gradland"
 name = "Gradland"
 role_focus = "Full-Stack / Product Engineer"
-core_pain_solved = "Australian graduate career platform with Supabase/PostgreSQL auth, live job discovery, AI resume matching, and 1,037 automated tests."
+core_pain_solved = "Australian graduate career platform with Supabase/PostgreSQL RLS, Claude + GPT-4.1 + Gemini 2.5 AI tools, CSIT A$76,515 visa compliance, and 1,059 automated tests."
 local_path = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/gradland"
 repo_url = "https://github.com/Sheng-wei-Tsai/gradland"
 live_url = "https://gradland.au"
+demo_url = "https://gradland.au/demos/gradland-demo.mp4"
+case_study_url = "https://github.com/Sheng-wei-Tsai/gradland/blob/main/docs/ENGINEERING_CASE_STUDY.md"
 showcase = true
-target_stack = ["TypeScript", "Next.js", "PostgreSQL", "Supabase", "Vitest"]
+target_stack = ["TypeScript", "Next.js 16", "PostgreSQL", "Supabase", "Vitest"]
 
 [[projects]]
 id = "devfolio-advisor"
