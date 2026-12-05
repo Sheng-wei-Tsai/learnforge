@@ -424,7 +424,7 @@ Return ONLY valid JSON matching this exact schema:
   "slop_flags": [],
   "tldr": "2-3 sentence summary in Traditional Chinese",
   "mental_model": "1-paragraph core mental model and trade-offs",
-  "mermaid_diagram": "valid Mermaid flowchart TD or sequenceDiagram (quote labels with special characters, no HTML tags, no code fences)",
+  "mermaid_diagram": "editorial Mermaid flowchart TD/LR or sequenceDiagram following diagram-design rules: 4-8 nodes max, short <=5 word labels (quote labels with special chars), no HTML tags, no code fences, highlight ONE focal node with: style NODE_ID fill:#115e59,color:#f0fdfa,stroke:#2dd4bf,stroke-width:1px",
   "key_takeaways": ["takeaway 1", "takeaway 2", "takeaway 3"],
   "real_world_cases": [
     {{
