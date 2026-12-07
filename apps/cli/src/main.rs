@@ -56,6 +56,17 @@ enum Commands {
     /// List configured YouTube, GitHub, and local course sources
     Sources,
 
+    /// Interview prep from the Obsidian job-search vault: skills on applications in
+    /// HR 電話 / 技術面試 / 最終面試, matched to learned concept cards
+    Career {
+        /// Write the result to "Interview Focus 面試重點.md" in the job-search vault
+        #[arg(long)]
+        write: bool,
+        /// Max concept cards per skill
+        #[arg(long, default_value_t = 3)]
+        per_skill: usize,
+    },
+
     /// Add a YouTube channel (e.g. https://www.youtube.com/@AndrejKarpathy/videos) to config/sources.toml
     AddChannel {
         /// Channel handle URL or Atom feed URL
@@ -252,6 +263,7 @@ async fn main() -> Result<()> {
             }
         }
         Commands::Status => cmd_status(&cfg)?,
+        Commands::Career { write, per_skill } => cmd_career(&cfg, write, per_skill)?,
         Commands::Review { slug, rating } => cmd_review(&cfg, &slug, &rating)?,
         Commands::Watch {
             debounce,
@@ -590,6 +602,42 @@ fn cmd_search(cfg: &AppConfig, query: &str, tag: Option<&str>, limit: usize) -> 
     for h in hits {
         println!("- [{}] {} ({})", h.skill_domain, h.title, h.wiki_path);
         println!("  {}", h.tldr);
+    }
+    Ok(())
+}
+
+fn cmd_career(cfg: &AppConfig, write: bool, per_skill: usize) -> Result<()> {
+    let dir = &cfg.paths.job_search_dir;
+    let Some(apps) = learnforge_portfolio::load_vault_applications(dir) else {
+        anyhow::bail!(
+            "No '{}' folder in {} — set [paths] job_search_dir to your Obsidian job-search vault",
+            learnforge_portfolio::job_hunt::VAULT_APPLICATIONS_DIR,
+            dir.display()
+        );
+    };
+    let store = Store::open(&cfg.db_path())?;
+    let mut focus = Vec::new();
+    for skill in learnforge_portfolio::interview_skills(&apps) {
+        let cards = store
+            .search_concepts(&skill.skill, per_skill)?
+            .into_iter()
+            .map(|h| learnforge_portfolio::FocusCard {
+                title: h.title,
+                wiki_path: h.wiki_path,
+                tldr: h.tldr,
+            })
+            .collect::<Vec<_>>();
+        focus.push((skill, cards));
+    }
+    let today = chrono::Local::now().date_naive();
+    let link_cards = dir.starts_with(&cfg.paths.brain_dir);
+    let note = learnforge_portfolio::render_interview_focus(today, &focus, link_cards);
+    if write {
+        let path = dir.join(learnforge_portfolio::INTERVIEW_FOCUS_NOTE);
+        std::fs::write(&path, &note)?;
+        println!("Wrote {}", path.display());
+    } else {
+        print!("{note}");
     }
     Ok(())
 }

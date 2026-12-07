@@ -3,6 +3,10 @@ brain_dir = "/Users/tsaishengwei/workspace/brain"
 courses_dir = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/courses"
 projects_dir = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects"
 data_dir = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/learnforge/data"
+# Job-search data. Point this at the Obsidian job-search vault (a private clone of
+# au-job-search, ideally at brain/career so wikilinks to concept cards resolve).
+# Without an "Applications 申請/" folder it falls back to funnel.csv.
+# job_search_dir = "/Users/tsaishengwei/workspace/brain/career"
 
 [ai]
 # Primary cloud model via Google AI Studio (reads GEMINI_API_KEY env or macOS Keychain)
