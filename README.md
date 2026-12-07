@@ -39,6 +39,15 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
+## Job-search vault integration (Obsidian)
+
+LearnForge can read a private Obsidian job-search vault: one note per application, with frontmatter such as `status: 技術面試`, `next: 2026-12-10` and `skills: [React, PostgreSQL]`.
+
+- **Dashboard funnel:** when `[paths] job_search_dir` contains an `Applications 申請/` folder, the job-hunt summary counts applications from those notes. Unsent applications and suspected scams are skipped. Without that folder it falls back to `funnel.csv`. Only aggregate counts leave the vault.
+- **Interview focus:** `cargo run -p learnforge-cli -- career --write` gathers the skills of applications at HR 電話 / 技術面試 / 最終面試, soonest interview first. It matches each skill to learned concept cards and writes `Interview Focus 面試重點.md` into the job-search vault. If that vault sits inside `brain/` (for example `brain/career`), the cards are `[[wikilinks]]`.
+
+The job-search vault itself stays private. Keep it in its own private repository, never in this one.
+
 ## Quick Start
 
 ### 1. Store Google AI Studio Key in macOS Keychain
