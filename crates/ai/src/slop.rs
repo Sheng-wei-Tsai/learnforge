@@ -37,19 +37,42 @@ const HYPE_PATTERNS: &[(&str, i32)] = &[
     ("insane ai", 22),
     ("free money", 35),
     ("ai wrapper", 16),
+    // 2026 AI agent hype & empty buzzword slop
+    ("software factory", 18),
+    ("100 agents while you sleep", 35),
+    ("build a $1m saas in", 35),
+    ("one prompt app", 28),
+    ("god mode prompt", 30),
+    ("vibe code your way to", 26),
+    ("replace your entire engineering team", 32),
+    ("no code needed anymore", 25),
+    ("secret framework", 24),
+    ("10x developer prompt", 24),
+    ("agi is here", 22),
+    ("game changer", 16),
 ];
 
 const TRUSTED_FIRST_PRINCIPLES_CHANNELS: &[&str] = &[
     "andrej karpathy",
+    "anthropic",
+    "claude.dev",
+    "matt pocock",
+    "lauren tan",
     "3blue1brown",
     "computerphile",
     "mit opencourseware",
+    "stanford online",
     "ibm technology",
     "hussein nasser",
     "martin kleppmann",
+    "jon gjengset",
+    "umar jamil",
+    "ben eater",
+    "liveoverflow",
     "bytebytego",
     "ai engineer",
     "pragmatic engineer",
+    "weekly frontier workflow evolution",
 ];
 
 const HIGH_SIGNAL_TERMS: &[&str] = &[
@@ -112,6 +135,25 @@ const HIGH_SIGNAL_TERMS: &[&str] = &[
     "docker",
     "system design",
     "interview",
+    // Concrete frontier agent & software engineering substance (anti-slop)
+    "unhobbling",
+    "harness",
+    "verification-first",
+    "progressive disclosure",
+    "prompt-audit",
+    "context pruning",
+    "context window",
+    "spec-driven",
+    "worktree",
+    "regression test",
+    "playwright",
+    "e2e",
+    "sandbox",
+    "prompt injection",
+    "tool schema",
+    "postgis",
+    "state machine",
+    "idempotency",
 ];
 
 /// Fast, zero-cost deterministic anti-slop filter run BEFORE invoking any LLM.
@@ -282,5 +324,30 @@ mod tests {
         let bad = assess_slop_prefilter(&slop, &cfg);
         assert!(bad.is_slop);
         assert!(bad.signal_score < cfg.min_signal_score);
+    }
+
+    #[test]
+    fn blocks_2026_agent_buzzword_slop_and_boosts_unhobbling_evidence() {
+        let cfg = QualityConfig {
+            min_signal_score: 72,
+            block_hype_clickbait: true,
+        };
+
+        let hype = make_item(
+            "Software Factory! Run 100 Agents While You Sleep — One Prompt App Game Changer!",
+            "Use this god mode prompt to replace your entire engineering team with zero coding.",
+        );
+        let hype_res = assess_slop_prefilter(&hype, &cfg);
+        assert!(hype_res.is_slop);
+        assert!(hype_res.signal_score < cfg.min_signal_score);
+
+        let mut frontier = make_item(
+            "Unhobbling Agent Harnesses: Why Removing Per-Tool Reviewers Cuts Token Cost 89%",
+            "Anthropic benchmark evaluation showing context pruning, progressive disclosure, sandbox boundaries, and verification-first regression tests outperform bloated harnesses.",
+        );
+        frontier.source_name = "Anthropic (claude.dev)".into();
+        let frontier_res = assess_slop_prefilter(&frontier, &cfg);
+        assert!(!frontier_res.is_slop);
+        assert!(frontier_res.signal_score >= 90);
     }
 }

@@ -55,3 +55,28 @@ cargo run -p learnforge-cli -- status
 - Private project code/diffs must NEVER be sent to external cloud APIs; route private context strictly through local Ollama under `crates/guard`.
 - Always pass `keep_alive: "0"` on batch Ollama calls so memory returns to macOS immediately.
 - Run `cargo test` before declaring any change complete.
+
+## Multi-agent orchestration (central main → subagents)
+
+Henry / Claude is the **central main**: owns `docs/TICKETS.md`, writes one `docs/ai/DISPATCH-*.md` per ticket, and assigns exactly one owner. Orca worktrees (e.g. `seasnake`, `orca/anti-slop-motivation`) share this board — keep file scopes non-overlapping.
+
+| Role | Agent | Starts via | Best for |
+|---|---|---|---|
+| Plan / integrate / accept | Claude (main) | updates `docs/TICKETS.md` | specs, tickets, acceptance |
+| Build | Codex / Antigravity / Cursor | `ready-for-agent` + dispatch brief | Rust / desktop UI slices |
+| Review | different model from author | PR / branch review | bugs + browser QA evidence |
+
+Rules:
+- **One ticket, one owner, one branch, one PR.** Branches: `orca/<slug>` (desk) or `t3/<slug>` (shift).
+- Never edit outside the ticket scope. Author never reviews their own PR.
+- At most 3 agent PRs open. Unattended runs never merge, push to `main`, deploy, or spend money.
+- Do not change private `job_search_dir` paths unless Henry explicitly asks.
+- Playbook: `~/workspace/github.com/Sheng-wei-Tsai/projects/au-job-search/automation/scratch-to-shipped-playbook.md`
+- Board: `docs/TICKETS.md` · Template: `docs/ai/DISPATCH.template.md`
+
+### Verify before done
+```bash
+cargo test --workspace
+# if apps/desktop touched — Node 22:
+pnpm --dir apps/desktop build
+```
