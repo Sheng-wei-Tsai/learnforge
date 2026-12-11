@@ -1,6 +1,6 @@
-# LearnForge — Central Ticket Board (main → subagents)
+# LearnForge — Central Ticket Board (Neon on `main` → Grok Build child worktrees)
 
-> **Main (Claude / Henry)** owns this file. Subagents only pick tickets marked `ready-for-agent` with their owner label.  
+> **Antigravity (Neon) on `main`** owns this file: breaks work into scoped tickets, dispatches to **Grok Build (`cursor`)** in a child worktree (`--parent-worktree`), then verifies, merges to `main`, and removes the child worktree immediately.  
 > Playbook: `~/workspace/github.com/Sheng-wei-Tsai/projects/au-job-search/automation/scratch-to-shipped-playbook.md`  
 > Dispatch template: `docs/ai/DISPATCH.template.md`  
 > Branch: `orca/<slug>` (desk) · `t3/<slug>` (shift)
@@ -8,8 +8,8 @@
 ## How main opens work
 1. Add / update a ticket below (goal, scope, verify, owner).
 2. Copy `docs/ai/DISPATCH.template.md` → `docs/ai/DISPATCH-<n>-<slug>.md` and fill it.
-3. Label mentally (or on GitHub): `agent:<owner>` + `ready-for-agent`.
-4. Spawn one subagent / Orca worker on one branch. Never two owners on one ticket.
+3. Dispatch one child worktree under `main` to Grok Build (`--agent cursor`). Never two owners on one ticket.
+4. When Grok Build finishes, Neon runs verification (`cargo fmt/clippy/test`, `pnpm build`, live QA), merges to `main`, and removes the child worktree.
 
 ---
 
@@ -26,14 +26,14 @@
 
 ### Ticket #2 — (next) Wire streak/freeze/builder XP into storage + CLI status
 - **Status**: `backlog`
-- **Owner**: TBD (`agent:codex` suggested)
+- **Owner**: Grok Build (`cursor` child worktree) → **Reviewer / Merge**: Antigravity (Neon on `main`)
 - **Scope**: `crates/storage`, `apps/cli` status/digest surfaces for flame + freezes + slop-shield daily count
-- **Done when**: unit tests + `cargo test --workspace` + CLI `status` shows flame/freezes/slop blocked today
+- **Done when**: unit tests + `cargo fmt/clippy/test --workspace` + CLI `status` shows flame/freezes/slop blocked today
 
 ---
 
 ## Active worktrees / Orca workers (same repo)
 | Workspace | Branch | Notes |
 |---|---|---|
-| `orca/workspaces/learnforge/main` | `main` | Central coordinator (Ticket #1 merged) |
+| `projects/learnforge` (primary root) | `main` | Central coordinator — Antigravity (Neon), matches `health-tracking` layout |
 | (branch only, worktree removed) | `Sheng-wei-Tsai/seasnake` | Brand logo, PWA icons & macOS tray icon (`aa2db8d`, ready for review/merge) |
