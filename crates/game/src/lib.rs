@@ -113,24 +113,13 @@ pub enum FlameAction {
 }
 
 /// Daily Learning Flame streak + freeze inventory (Duolingo-style).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct LearningStreak {
     pub current_streak: i64,
     pub freezes_available: u8,
     /// Last calendar day the flame was lit (`YYYY-MM-DD`).
     pub last_active_date: Option<String>,
     pub flame_lit_today: bool,
-}
-
-impl Default for LearningStreak {
-    fn default() -> Self {
-        Self {
-            current_streak: 0,
-            freezes_available: 0,
-            last_active_date: None,
-            flame_lit_today: false,
-        }
-    }
 }
 
 fn parse_day(s: &str) -> Option<NaiveDate> {

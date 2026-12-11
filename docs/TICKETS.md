@@ -35,5 +35,5 @@
 ## Active worktrees / Orca workers (same repo)
 | Workspace | Branch | Notes |
 |---|---|---|
-| desk / Cursor | `orca/anti-slop-motivation` | Ticket #1 |
-| `orca/workspaces/learnforge/seasnake` | `Sheng-wei-Tsai/seasnake` | logo / parallel worker — keep scopes non-overlapping |
+| `orca/workspaces/learnforge/main` | `main` | Central coordinator (Ticket #1 merged) |
+| (branch only, worktree removed) | `Sheng-wei-Tsai/seasnake` | Brand logo, PWA icons & macOS tray icon (`aa2db8d`, ready for review/merge) |
