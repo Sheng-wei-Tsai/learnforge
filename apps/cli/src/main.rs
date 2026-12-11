@@ -5,7 +5,7 @@ use learnforge_ai::{HybridRouter, assess_slop_prefilter, resolve_gemini_api_key}
 use learnforge_core::{
     AppConfig, GuardDecision, SkillDomain, SourceConfig, SourceKind, SourcesFile, slugify,
 };
-use learnforge_game::ReviewRating;
+use learnforge_game::{MAX_STREAK_FREEZES, ReviewRating};
 use learnforge_guard::{capture_snapshot, evaluate_local_guard};
 use learnforge_ingest::{Ingestor, import_takeout_subscriptions};
 use learnforge_mcp::run_stdio_server;
@@ -126,6 +126,15 @@ enum Commands {
 
     /// Show total concepts, streak, skill tree, and upcoming 3/7-day reviews
     Status,
+
+    /// Check off a learned concept as applied in one of your repos (+40 Builder XP, lights today's flame)
+    Apply {
+        /// Concept slug (see `learnforge search`)
+        slug: String,
+        /// Repo / project the concept was applied in (e.g. gradland)
+        #[arg(long)]
+        project: Option<String>,
+    },
 
     /// Grade a concept review with FSRS (again | hard | good | easy)
     Review {
@@ -265,6 +274,7 @@ async fn main() -> Result<()> {
         Commands::Status => cmd_status(&cfg)?,
         Commands::Career { write, per_skill } => cmd_career(&cfg, write, per_skill)?,
         Commands::Review { slug, rating } => cmd_review(&cfg, &slug, &rating)?,
+        Commands::Apply { slug, project } => cmd_apply(&cfg, &slug, project.as_deref())?,
         Commands::Watch {
             debounce,
             no_notify,
@@ -572,6 +582,13 @@ async fn cmd_digest(
         }
     }
 
+    if !dry_run {
+        println!(
+            "Slop Shield: {} hype/slop item(s) blocked today",
+            store.slop_blocked_today()?
+        );
+    }
+
     if !dry_run && !daily_entries.is_empty() {
         let today = Utc::now().format("%Y-%m-%d").to_string();
         let reviews: Vec<DueReviewEntry> = store
@@ -651,7 +668,32 @@ fn cmd_status(cfg: &AppConfig) -> Result<()> {
     println!("=== LearnForge Progress ===");
     println!("Learned Concepts : {}", summary.total_concepts);
     println!("Boss Quizzes     : {}", summary.total_quizzes);
-    println!("Streak           : {} day(s)", summary.current_streak);
+    println!(
+        "Daily Flame      : {} {} day(s){}",
+        if summary.flame_lit_today {
+            "🔥"
+        } else {
+            "○"
+        },
+        summary.current_streak,
+        if summary.flame_lit_today {
+            " · lit today"
+        } else {
+            " · not lit yet (1 review / quiz / repo apply)"
+        }
+    );
+    println!(
+        "Streak Freezes   : {}/{}",
+        summary.streak_freezes, MAX_STREAK_FREEZES
+    );
+    println!(
+        "Builder XP       : {} XP ({} repo apply/applies)",
+        summary.builder_xp, summary.repo_applies
+    );
+    println!(
+        "Slop Shield      : {} blocked today",
+        summary.slop_blocked_today
+    );
     println!("Today Stages     : {}/3", summary.today_stages_completed);
     println!("Total XP         : {} XP", summary.total_xp);
     println!(
@@ -700,6 +742,45 @@ fn cmd_review(cfg: &AppConfig, slug: &str, rating_str: &str) -> Result<()> {
         next.due_at.format("%Y-%m-%d"),
         next.reps,
         next.state
+    );
+    let summary = store.status_summary()?;
+    println!(
+        "Daily Flame      : 🔥 {} day(s) · freezes {}/{}",
+        summary.current_streak, summary.streak_freezes, MAX_STREAK_FREEZES
+    );
+    Ok(())
+}
+
+fn cmd_apply(cfg: &AppConfig, slug: &str, project: Option<&str>) -> Result<()> {
+    let store = Store::open(&cfg.db_path())?;
+    let out = store.apply_concept_to_repo(slug, project)?;
+    let target = out.project_name.as_deref().unwrap_or("a repo");
+    if out.already_applied {
+        println!(
+            "'{slug}' was already applied — no XP awarded (Builder XP total: {} XP).",
+            out.builder_xp_total
+        );
+    } else {
+        println!(
+            "Applied '{slug}' in {target} -> +{} Builder XP (total: {} XP)",
+            out.xp_awarded, out.builder_xp_total
+        );
+    }
+    println!(
+        "Daily Flame      : {} {} day(s) · freezes {}/{}{}",
+        if out.flame.streak.flame_lit_today {
+            "🔥"
+        } else {
+            "○"
+        },
+        out.flame.streak.current_streak,
+        out.flame.streak.freezes_available,
+        MAX_STREAK_FREEZES,
+        if out.flame.freeze_granted {
+            " (+1 freeze banked)"
+        } else {
+            ""
+        }
     );
     Ok(())
 }
