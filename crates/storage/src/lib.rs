@@ -1,10 +1,11 @@
 use anyhow::{Context, Result, anyhow};
-use chrono::{DateTime, Duration, Utc};
+use chrono::{DateTime, Duration, FixedOffset, Local, NaiveDate, Utc};
 use learnforge_core::{RawItem, RealWorldCase, SynthesizedConcept, TelemetryRecord};
 use learnforge_game::{
-    FsrsState, ReviewRating, SkillLevel, schedule_next_review, skill_level_from_xp,
+    BUILDER_APPLY_XP, FlameAction, FsrsState, LearningStreak, MAX_STREAK_FREEZES, ReviewRating,
+    SkillLevel, light_daily_flame, resolve_streak_gap, schedule_next_review, skill_level_from_xp,
 };
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use uuid::Uuid;
@@ -121,8 +122,45 @@ pub struct StatusSummary {
     pub due_now: i64,
     pub due_within_7_days: i64,
     pub total_xp: i64,
+    /// Daily Learning Flame streak, resolved for today (missed days already
+    /// charged against freezes; 0 if the gap could not be covered).
     pub current_streak: i64,
     pub today_stages_completed: i64,
+    /// Banked streak freezes after resolving today's gap (0..=2).
+    pub streak_freezes: u8,
+    /// True when a concrete action already lit today's flame.
+    pub flame_lit_today: bool,
+    /// Lifetime Builder XP from "Applied to Repo" check-offs (+40 each).
+    pub builder_xp: i64,
+    /// Number of concepts checked off as applied to a repo.
+    pub repo_applies: i64,
+    /// Slop Shield blocks recorded during today's local calendar day.
+    pub slop_blocked_today: i64,
+}
+
+/// Result of a flame-lighting attempt.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct FlameOutcome {
+    /// Streak state after the attempt (resolved for `today`).
+    pub streak: LearningStreak,
+    /// False when today's flame was already lit (idempotent no-op).
+    pub newly_lit: bool,
+    /// Freezes spent covering missed days during this attempt.
+    pub freezes_consumed: u8,
+    /// True when this attempt hit a 7-day milestone and banked a freeze.
+    pub freeze_granted: bool,
+}
+
+/// Result of an "Applied to Repo" check-off.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RepoApplyOutcome {
+    pub concept_slug: String,
+    pub project_name: Option<String>,
+    /// `BUILDER_APPLY_XP` (40) on first check-off, 0 when already applied.
+    pub xp_awarded: i64,
+    pub already_applied: bool,
+    pub builder_xp_total: i64,
+    pub flame: FlameOutcome,
 }
 
 impl Store {
@@ -245,6 +283,34 @@ impl Store {
                 shown_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS learning_streak (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                current_streak INTEGER NOT NULL DEFAULT 0 CHECK (current_streak >= 0),
+                freezes_available INTEGER NOT NULL DEFAULT 0
+                    CHECK (freezes_available BETWEEN 0 AND 2),
+                last_active_date TEXT,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS flame_log (
+                date TEXT PRIMARY KEY,
+                action TEXT NOT NULL
+                    CHECK (action IN ('fsrs_recall', 'frontier_quiz', 'applied_to_repo')),
+                streak_after INTEGER NOT NULL,
+                freezes_after INTEGER NOT NULL,
+                lit_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS repo_applies (
+                id TEXT PRIMARY KEY,
+                concept_id TEXT NOT NULL UNIQUE REFERENCES concepts(id) ON DELETE CASCADE,
+                project_name TEXT,
+                xp_awarded INTEGER NOT NULL,
+                applied_at TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_slop_log_blocked_at ON slop_log(blocked_at);
+
             CREATE TABLE IF NOT EXISTS telemetry_runs (
                 id TEXT PRIMARY KEY,
                 recorded_at TEXT NOT NULL,
@@ -286,6 +352,30 @@ impl Store {
         let _ = self
             .conn
             .execute("ALTER TABLE items ADD COLUMN duration_secs INTEGER", []);
+        self.seed_learning_streak()?;
+        Ok(())
+    }
+
+    /// Creates the singleton `learning_streak` row exactly once. Existing DBs are
+    /// seeded from the latest legacy `daily_quests` streak (no freezes granted);
+    /// fresh DBs start at 0. Later runs are no-ops (`INSERT OR IGNORE`).
+    fn seed_learning_streak(&self) -> Result<()> {
+        let now = Utc::now().to_rfc3339();
+        self.conn.execute(
+            "INSERT OR IGNORE INTO learning_streak
+                 (id, current_streak, freezes_available, last_active_date, updated_at)
+             SELECT 1, MAX(streak_count, 0), 0, date, ?1
+             FROM daily_quests
+             ORDER BY date DESC
+             LIMIT 1",
+            params![now],
+        )?;
+        self.conn.execute(
+            "INSERT OR IGNORE INTO learning_streak
+                 (id, current_streak, freezes_available, last_active_date, updated_at)
+             VALUES (1, 0, 0, NULL, ?1)",
+            params![now],
+        )?;
         Ok(())
     }
 
@@ -716,6 +806,7 @@ impl Store {
             ReviewRating::Easy => 50,
         };
         self.award_xp(xp, Some(&skill_domain), false)?;
+        self.light_flame(FlameAction::FsrsRecall)?;
         Ok(next)
     }
 
@@ -1004,10 +1095,23 @@ impl Store {
         })
     }
 
+    /// Status for the machine's local calendar day (Brisbane for Henry).
     pub fn status_summary(&self) -> Result<StatusSummary> {
+        let (today, offset) = local_today_and_offset();
+        self.status_summary_on(today, offset)
+    }
+
+    /// Status with an explicit local day + UTC offset (deterministic for tests).
+    /// Legacy fields (`today_stages_completed`, `total_xp`, due counts) keep their
+    /// existing UTC-based queries unchanged.
+    pub fn status_summary_on(
+        &self,
+        today: NaiveDate,
+        offset: FixedOffset,
+    ) -> Result<StatusSummary> {
         let now = Utc::now().to_rfc3339();
         let seven_days = (Utc::now() + Duration::days(7)).to_rfc3339();
-        let today = Utc::now().format("%Y-%m-%d").to_string();
+        let utc_today = Utc::now().format("%Y-%m-%d").to_string();
 
         let total_concepts: i64 =
             self.conn
@@ -1030,24 +1134,23 @@ impl Store {
             [],
             |r| r.get(0),
         )?;
-        let (current_streak, today_stages_completed): (i64, i64) = self
+        let today_stages_completed: i64 = self
             .conn
             .query_row(
-                "SELECT streak_count, completed_stages FROM daily_quests WHERE date = ?1",
-                params![today],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                "SELECT completed_stages FROM daily_quests WHERE date = ?1",
+                params![utc_today],
+                |r| r.get(0),
             )
-            .unwrap_or_else(|_| {
-                let latest_streak = self
-                    .conn
-                    .query_row(
-                        "SELECT streak_count FROM daily_quests ORDER BY date DESC LIMIT 1",
-                        [],
-                        |r| r.get(0),
-                    )
-                    .unwrap_or(0);
-                (latest_streak, 0)
-            });
+            .optional()?
+            .unwrap_or(0);
+
+        let flame = self.learning_streak_on(today)?;
+        let (builder_xp, repo_applies): (i64, i64) = self.conn.query_row(
+            "SELECT COALESCE(SUM(xp_awarded), 0), COUNT(1) FROM repo_applies",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        let slop_blocked_today = self.slop_blocked_on(today, offset)?;
 
         Ok(StatusSummary {
             total_concepts,
@@ -1055,9 +1158,249 @@ impl Store {
             due_now,
             due_within_7_days,
             total_xp,
-            current_streak,
+            current_streak: flame.current_streak,
             today_stages_completed,
+            streak_freezes: flame.freezes_available,
+            flame_lit_today: flame.flame_lit_today,
+            builder_xp,
+            repo_applies,
+            slop_blocked_today,
         })
+    }
+
+    // ----- Daily Learning Flame -------------------------------------------------
+
+    /// Raw persisted streak row (`flame_lit_today` is always false here; use
+    /// [`Store::learning_streak_on`] for a view resolved against a given day).
+    pub fn load_learning_streak(&self) -> Result<LearningStreak> {
+        let (current_streak, freezes, last_active_date): (i64, i64, Option<String>) = self
+            .conn
+            .query_row(
+                "SELECT current_streak, freezes_available, last_active_date
+                 FROM learning_streak WHERE id = 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?
+            .unwrap_or((0, 0, None));
+        Ok(LearningStreak {
+            current_streak: current_streak.max(0),
+            freezes_available: u8::try_from(freezes.clamp(0, MAX_STREAK_FREEZES as i64))
+                .unwrap_or(0),
+            last_active_date,
+            flame_lit_today: false,
+        })
+    }
+
+    /// Read-only view of the streak as of `today`: charges missed days against
+    /// freezes (or resets to 0) exactly like the next light would, without writing.
+    pub fn learning_streak_on(&self, today: NaiveDate) -> Result<LearningStreak> {
+        let stored = self.load_learning_streak()?;
+        if is_future_day(&stored, today) {
+            return Ok(LearningStreak {
+                flame_lit_today: true,
+                ..stored
+            });
+        }
+        Ok(resolve_streak_gap(&stored, today))
+    }
+
+    /// Lights today's flame (local calendar day). Idempotent per day.
+    pub fn light_flame(&self, action: FlameAction) -> Result<FlameOutcome> {
+        let (today, _) = local_today_and_offset();
+        self.light_flame_on(action, today, Utc::now())
+    }
+
+    /// Lights the flame for an explicit local `today`; `now` is the audit timestamp.
+    pub fn light_flame_on(
+        &self,
+        action: FlameAction,
+        today: NaiveDate,
+        now: DateTime<Utc>,
+    ) -> Result<FlameOutcome> {
+        let tx = self.conn.unchecked_transaction()?;
+        let outcome = self.light_flame_in_tx(action, today, now)?;
+        tx.commit()?;
+        Ok(outcome)
+    }
+
+    /// Core flame write. Caller MUST already hold a transaction on `self.conn`.
+    fn light_flame_in_tx(
+        &self,
+        action: FlameAction,
+        today: NaiveDate,
+        now: DateTime<Utc>,
+    ) -> Result<FlameOutcome> {
+        let stored = self.load_learning_streak()?;
+        if is_future_day(&stored, today) {
+            // Clock moved backwards: never rewrite history.
+            return Ok(FlameOutcome {
+                streak: LearningStreak {
+                    flame_lit_today: true,
+                    ..stored
+                },
+                newly_lit: false,
+                freezes_consumed: 0,
+                freeze_granted: false,
+            });
+        }
+
+        let resolved = resolve_streak_gap(&stored, today);
+        let freezes_consumed = if resolved.last_active_date.is_some() {
+            stored
+                .freezes_available
+                .saturating_sub(resolved.freezes_available)
+        } else {
+            0
+        };
+        if resolved.flame_lit_today {
+            return Ok(FlameOutcome {
+                streak: resolved,
+                newly_lit: false,
+                freezes_consumed: 0,
+                freeze_granted: false,
+            });
+        }
+
+        let next = light_daily_flame(&stored, today, action);
+        let freeze_granted = next.freezes_available > resolved.freezes_available;
+        let now_s = now.to_rfc3339();
+        self.conn.execute(
+            "UPDATE learning_streak
+             SET current_streak = ?1, freezes_available = ?2, last_active_date = ?3, updated_at = ?4
+             WHERE id = 1",
+            params![
+                next.current_streak,
+                next.freezes_available as i64,
+                next.last_active_date,
+                now_s,
+            ],
+        )?;
+        self.conn.execute(
+            "INSERT OR IGNORE INTO flame_log (date, action, streak_after, freezes_after, lit_at)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![
+                today.format("%Y-%m-%d").to_string(),
+                flame_action_key(action),
+                next.current_streak,
+                next.freezes_available as i64,
+                now_s,
+            ],
+        )?;
+
+        Ok(FlameOutcome {
+            streak: next,
+            newly_lit: true,
+            freezes_consumed,
+            freeze_granted,
+        })
+    }
+
+    // ----- Builder XP -------------------------------------------------------------
+
+    /// "Applied in code" check-off for today's local day.
+    pub fn apply_concept_to_repo(
+        &self,
+        concept_slug: &str,
+        project_name: Option<&str>,
+    ) -> Result<RepoApplyOutcome> {
+        let (today, _) = local_today_and_offset();
+        self.apply_concept_to_repo_on(concept_slug, project_name, today, Utc::now())
+    }
+
+    /// First check-off per concept awards +40 Builder XP (also counted in
+    /// `total_xp` and the concept's domain XP) and lights the flame with
+    /// `FlameAction::AppliedToRepo`. Repeats award nothing and light nothing.
+    pub fn apply_concept_to_repo_on(
+        &self,
+        concept_slug: &str,
+        project_name: Option<&str>,
+        today: NaiveDate,
+        now: DateTime<Utc>,
+    ) -> Result<RepoApplyOutcome> {
+        let (concept_id, skill_domain): (String, String) = self
+            .conn
+            .query_row(
+                "SELECT id, skill_domain FROM concepts WHERE slug = ?1",
+                params![concept_slug],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .map_err(|_| anyhow!("concept '{concept_slug}' not found"))?;
+
+        let tx = self.conn.unchecked_transaction()?;
+        let inserted = self.conn.execute(
+            "INSERT OR IGNORE INTO repo_applies (id, concept_id, project_name, xp_awarded, applied_at)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![
+                Uuid::new_v4().to_string(),
+                concept_id,
+                project_name,
+                BUILDER_APPLY_XP,
+                now.to_rfc3339(),
+            ],
+        )?;
+        let already_applied = inserted == 0;
+
+        let (xp_awarded, flame) = if already_applied {
+            let streak = self.learning_streak_on(today)?;
+            (
+                0,
+                FlameOutcome {
+                    streak,
+                    newly_lit: false,
+                    freezes_consumed: 0,
+                    freeze_granted: false,
+                },
+            )
+        } else {
+            self.award_xp(BUILDER_APPLY_XP, Some(&skill_domain), false)?;
+            let flame = self.light_flame_in_tx(FlameAction::AppliedToRepo, today, now)?;
+            (BUILDER_APPLY_XP, flame)
+        };
+        let builder_xp_total = self.builder_xp_total()?;
+        tx.commit()?;
+
+        Ok(RepoApplyOutcome {
+            concept_slug: concept_slug.to_string(),
+            project_name: project_name.map(str::to_string),
+            xp_awarded,
+            already_applied,
+            builder_xp_total,
+            flame,
+        })
+    }
+
+    pub fn builder_xp_total(&self) -> Result<i64> {
+        Ok(self.conn.query_row(
+            "SELECT COALESCE(SUM(xp_awarded), 0) FROM repo_applies",
+            [],
+            |r| r.get(0),
+        )?)
+    }
+
+    // ----- Slop Shield daily count -------------------------------------------------
+
+    /// Counts `slop_log` rows with `start <= blocked_at < end`.
+    /// Bounds are formatted with `to_rfc3339()` (same `+00:00` form the rows use)
+    /// so lexical TEXT comparison is chronological and can use the index.
+    pub fn slop_blocked_between(&self, start: DateTime<Utc>, end: DateTime<Utc>) -> Result<i64> {
+        Ok(self.conn.query_row(
+            "SELECT COUNT(1) FROM slop_log WHERE blocked_at >= ?1 AND blocked_at < ?2",
+            params![start.to_rfc3339(), end.to_rfc3339()],
+            |r| r.get(0),
+        )?)
+    }
+
+    /// Slop Shield blocks during the machine's local calendar day.
+    pub fn slop_blocked_today(&self) -> Result<i64> {
+        let (today, offset) = local_today_and_offset();
+        self.slop_blocked_on(today, offset)
+    }
+
+    /// Slop Shield blocks during local calendar `day` at `offset`.
+    pub fn slop_blocked_on(&self, day: NaiveDate, offset: FixedOffset) -> Result<i64> {
+        let (start, end) = local_day_bounds_utc(day, offset)?;
+        self.slop_blocked_between(start, end)
     }
 
     pub fn record_slop_block(
@@ -1067,6 +1410,26 @@ impl Store {
         url_or_path: &str,
         signal_score: u8,
         reasons: &[String],
+    ) -> Result<()> {
+        self.record_slop_block_at(
+            source_name,
+            title,
+            url_or_path,
+            signal_score,
+            reasons,
+            Utc::now(),
+        )
+    }
+
+    /// Same as [`Store::record_slop_block`] with an explicit timestamp (tests).
+    pub fn record_slop_block_at(
+        &self,
+        source_name: &str,
+        title: &str,
+        url_or_path: &str,
+        signal_score: u8,
+        reasons: &[String],
+        blocked_at: DateTime<Utc>,
     ) -> Result<()> {
         let id = Uuid::new_v4().to_string();
         let reasons_json = serde_json::to_string(reasons)?;
@@ -1080,7 +1443,7 @@ impl Store {
                 url_or_path,
                 signal_score as i64,
                 reasons_json,
-                Utc::now().to_rfc3339(),
+                blocked_at.to_rfc3339(),
             ],
         )?;
         Ok(())
@@ -1111,6 +1474,40 @@ impl Store {
             out.push(r?);
         }
         Ok(out)
+    }
+}
+
+fn local_today_and_offset() -> (NaiveDate, FixedOffset) {
+    let now = Local::now();
+    (now.date_naive(), *now.offset())
+}
+
+/// `[day 00:00, next day 00:00)` in `offset`, converted to UTC.
+fn local_day_bounds_utc(
+    day: NaiveDate,
+    offset: FixedOffset,
+) -> Result<(DateTime<Utc>, DateTime<Utc>)> {
+    let start = day
+        .and_hms_opt(0, 0, 0)
+        .and_then(|naive| naive.and_local_timezone(offset).single())
+        .ok_or_else(|| anyhow!("invalid local day {day}"))?
+        .with_timezone(&Utc);
+    Ok((start, start + Duration::days(1)))
+}
+
+fn is_future_day(streak: &LearningStreak, today: NaiveDate) -> bool {
+    streak
+        .last_active_date
+        .as_deref()
+        .and_then(|s| NaiveDate::parse_from_str(s, "%Y-%m-%d").ok())
+        .is_some_and(|last| last > today)
+}
+
+fn flame_action_key(action: FlameAction) -> &'static str {
+    match action {
+        FlameAction::FsrsRecall => "fsrs_recall",
+        FlameAction::FrontierQuiz => "frontier_quiz",
+        FlameAction::AppliedToRepo => "applied_to_repo",
     }
 }
 
@@ -1198,5 +1595,361 @@ mod tests {
         assert!(!store.can_emit_project_hint("outbox-pattern", 3).unwrap());
         store.rate_project_hint(&hint_id, "helpful").unwrap();
         assert!(store.status_summary().unwrap().total_xp >= 70);
+    }
+
+    // ----- Ticket #2: flame / freeze / builder XP / slop shield -----------------
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, d).unwrap()
+    }
+
+    fn brisbane() -> FixedOffset {
+        FixedOffset::east_opt(10 * 3600).unwrap()
+    }
+
+    fn utc(s: &str) -> DateTime<Utc> {
+        DateTime::parse_from_rfc3339(s).unwrap().with_timezone(&Utc)
+    }
+
+    fn seed_concept(store: &mut Store, slug: &str) {
+        let item = RawItem {
+            id: format!("item-{slug}"),
+            source_id: "yt-test".into(),
+            source_name: "Test Channel".into(),
+            kind: SourceKind::YoutubeChannel,
+            skill_domain: SkillDomain::SystemDesign,
+            title: format!("Title {slug}"),
+            url_or_path: format!("https://example.com/{slug}"),
+            content: "content".into(),
+            content_hash: format!("hash-{slug}"),
+            duration_secs: None,
+            is_private: false,
+            fetched_at: Utc::now(),
+        };
+        let concept = SynthesizedConcept {
+            slug: slug.into(),
+            title: format!("Concept {slug}"),
+            skill_domain: SkillDomain::SystemDesign,
+            category: "system_design".into(),
+            difficulty: "intermediate".into(),
+            signal_score: 90,
+            slop_flags: vec![],
+            tldr: "tldr".into(),
+            mental_model: "model".into(),
+            mermaid_diagram: "flowchart LR\n  A --> B".into(),
+            key_takeaways: vec![],
+            real_world_cases: vec![],
+            project_hooks: vec![],
+            highlight_start_secs: None,
+            highlight_reason: None,
+            tags: vec!["test".into()],
+            related_topics: vec![],
+            quizzes: vec![],
+        };
+        store
+            .save_concept(&item, &concept, &format!("topics/{slug}.md"), None)
+            .unwrap();
+    }
+
+    #[test]
+    fn migrate_is_idempotent_and_creates_one_streak_row() {
+        let store = Store::open_in_memory().unwrap();
+        store.migrate().unwrap();
+        store.migrate().unwrap();
+        let rows: i64 = store
+            .conn
+            .query_row("SELECT COUNT(1) FROM learning_streak", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(rows, 1);
+        assert_eq!(
+            store.load_learning_streak().unwrap(),
+            LearningStreak::default()
+        );
+        for table in ["learning_streak", "flame_log", "repo_applies"] {
+            let n: i64 = store
+                .conn
+                .query_row(
+                    "SELECT COUNT(1) FROM sqlite_master WHERE type = 'table' AND name = ?1",
+                    params![table],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert_eq!(n, 1, "missing table {table}");
+        }
+    }
+
+    #[test]
+    fn existing_db_seeds_streak_from_latest_daily_quest_once() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE daily_quests (
+                date TEXT PRIMARY KEY,
+                xp_earned INTEGER NOT NULL DEFAULT 0,
+                streak_count INTEGER NOT NULL DEFAULT 0,
+                completed_stages INTEGER NOT NULL DEFAULT 0
+             );
+             INSERT INTO daily_quests VALUES ('2026-12-09', 40, 5, 1);
+             INSERT INTO daily_quests VALUES ('2026-12-10', 80, 6, 2);",
+        )
+        .unwrap();
+        let store = Store { conn };
+        store.migrate().unwrap();
+        let seeded = store.load_learning_streak().unwrap();
+        assert_eq!(seeded.current_streak, 6);
+        assert_eq!(seeded.freezes_available, 0);
+        assert_eq!(seeded.last_active_date.as_deref(), Some("2026-12-10"));
+
+        // A later legacy row must not re-seed.
+        store
+            .conn
+            .execute(
+                "INSERT INTO daily_quests VALUES ('2026-12-11', 10, 99, 0)",
+                [],
+            )
+            .unwrap();
+        store.migrate().unwrap();
+        assert_eq!(store.load_learning_streak().unwrap().current_streak, 6);
+    }
+
+    #[test]
+    fn flame_persists_extends_and_is_idempotent_per_day() {
+        let store = Store::open_in_memory().unwrap();
+        let now = utc("2026-12-11T00:00:00+00:00");
+
+        let first = store
+            .light_flame_on(FlameAction::FsrsRecall, day(2026, 12, 1), now)
+            .unwrap();
+        assert!(first.newly_lit);
+        assert_eq!(first.streak.current_streak, 1);
+
+        let repeat = store
+            .light_flame_on(FlameAction::FrontierQuiz, day(2026, 12, 1), now)
+            .unwrap();
+        assert!(!repeat.newly_lit);
+        assert_eq!(repeat.streak.current_streak, 1);
+
+        let next = store
+            .light_flame_on(FlameAction::AppliedToRepo, day(2026, 12, 2), now)
+            .unwrap();
+        assert_eq!(next.streak.current_streak, 2);
+
+        let stored = store.load_learning_streak().unwrap();
+        assert_eq!(stored.current_streak, 2);
+        assert_eq!(stored.last_active_date.as_deref(), Some("2026-12-02"));
+
+        let actions: Vec<String> = store
+            .conn
+            .prepare("SELECT action FROM flame_log ORDER BY date")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        // First action of the day wins; the repeat on Dec 1 is not logged.
+        assert_eq!(actions, vec!["fsrs_recall", "applied_to_repo"]);
+    }
+
+    #[test]
+    fn freezes_bank_every_7_days_and_cap_at_two() {
+        let store = Store::open_in_memory().unwrap();
+        let now = Utc::now();
+        let start = day(2026, 11, 1);
+        let mut granted_on = Vec::new();
+        for offset in 0..21 {
+            let out = store
+                .light_flame_on(FlameAction::FsrsRecall, start + Duration::days(offset), now)
+                .unwrap();
+            if out.freeze_granted {
+                granted_on.push(out.streak.current_streak);
+            }
+        }
+        assert_eq!(granted_on, vec![7, 14]);
+        let stored = store.load_learning_streak().unwrap();
+        assert_eq!(stored.current_streak, 21);
+        assert_eq!(stored.freezes_available, MAX_STREAK_FREEZES);
+    }
+
+    #[test]
+    fn freeze_covers_a_missed_day_and_is_persisted() {
+        let store = Store::open_in_memory().unwrap();
+        let now = Utc::now();
+        let start = day(2026, 11, 1);
+        for offset in 0..7 {
+            store
+                .light_flame_on(FlameAction::FsrsRecall, start + Duration::days(offset), now)
+                .unwrap();
+        }
+        assert_eq!(store.load_learning_streak().unwrap().freezes_available, 1);
+
+        // Nov 8 missed; light on Nov 9.
+        let out = store
+            .light_flame_on(FlameAction::FrontierQuiz, day(2026, 11, 9), now)
+            .unwrap();
+        assert!(out.newly_lit);
+        assert_eq!(out.freezes_consumed, 1);
+        assert_eq!(out.streak.current_streak, 8);
+        assert_eq!(out.streak.freezes_available, 0);
+        assert_eq!(store.load_learning_streak().unwrap().freezes_available, 0);
+    }
+
+    #[test]
+    fn status_preview_resets_uncovered_gap_without_writing() {
+        let store = Store::open_in_memory().unwrap();
+        let now = Utc::now();
+        store
+            .light_flame_on(FlameAction::FsrsRecall, day(2026, 12, 1), now)
+            .unwrap();
+        store
+            .light_flame_on(FlameAction::FsrsRecall, day(2026, 12, 2), now)
+            .unwrap();
+
+        // Dec 3 and 4 missed, 0 freezes.
+        let preview = store.learning_streak_on(day(2026, 12, 5)).unwrap();
+        assert_eq!(preview.current_streak, 0);
+        assert!(!preview.flame_lit_today);
+        let summary = store
+            .status_summary_on(day(2026, 12, 5), brisbane())
+            .unwrap();
+        assert_eq!(summary.current_streak, 0);
+        assert!(!summary.flame_lit_today);
+        // Read path did not mutate the row.
+        assert_eq!(store.load_learning_streak().unwrap().current_streak, 2);
+
+        // Yesterday active -> streak still shown, flame not yet lit.
+        let summary = store
+            .status_summary_on(day(2026, 12, 3), brisbane())
+            .unwrap();
+        assert_eq!(summary.current_streak, 2);
+        assert!(!summary.flame_lit_today);
+        let summary = store
+            .status_summary_on(day(2026, 12, 2), brisbane())
+            .unwrap();
+        assert!(summary.flame_lit_today);
+    }
+
+    #[test]
+    fn clock_moving_backwards_never_rewrites_the_streak() {
+        let store = Store::open_in_memory().unwrap();
+        let now = Utc::now();
+        store
+            .light_flame_on(FlameAction::FsrsRecall, day(2026, 12, 10), now)
+            .unwrap();
+        let out = store
+            .light_flame_on(FlameAction::FsrsRecall, day(2026, 12, 9), now)
+            .unwrap();
+        assert!(!out.newly_lit);
+        let stored = store.load_learning_streak().unwrap();
+        assert_eq!(stored.current_streak, 1);
+        assert_eq!(stored.last_active_date.as_deref(), Some("2026-12-10"));
+    }
+
+    #[test]
+    fn repo_apply_awards_40_builder_xp_once_and_lights_flame() {
+        let mut store = Store::open_in_memory().unwrap();
+        seed_concept(&mut store, "outbox-pattern");
+        let today = day(2026, 12, 11);
+        let now = Utc::now();
+
+        let first = store
+            .apply_concept_to_repo_on("outbox-pattern", Some("gradland"), today, now)
+            .unwrap();
+        assert_eq!(first.xp_awarded, BUILDER_APPLY_XP);
+        assert!(!first.already_applied);
+        assert_eq!(first.builder_xp_total, 40);
+        assert!(first.flame.newly_lit);
+        assert_eq!(first.flame.streak.current_streak, 1);
+
+        let again = store
+            .apply_concept_to_repo_on("outbox-pattern", Some("gradland"), today, now)
+            .unwrap();
+        assert!(again.already_applied);
+        assert_eq!(again.xp_awarded, 0);
+        assert_eq!(again.builder_xp_total, 40);
+        assert!(!again.flame.newly_lit);
+
+        let summary = store.status_summary_on(today, brisbane()).unwrap();
+        assert_eq!(summary.builder_xp, 40);
+        assert_eq!(summary.repo_applies, 1);
+        assert_eq!(summary.total_xp, 40);
+        assert!(summary.flame_lit_today);
+        let system_design = store
+            .skill_tree()
+            .unwrap()
+            .into_iter()
+            .find(|s| s.domain == "system_design")
+            .unwrap();
+        assert_eq!(system_design.xp, 40);
+
+        let logged: String = store
+            .conn
+            .query_row(
+                "SELECT action FROM flame_log WHERE date = '2026-12-11'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(logged, "applied_to_repo");
+
+        assert!(
+            store
+                .apply_concept_to_repo_on("no-such-concept", None, today, now)
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn slop_blocked_today_counts_only_the_local_calendar_day() {
+        let store = Store::open_in_memory().unwrap();
+        let reasons = vec!["clickbait".to_string()];
+        for ts in [
+            "2026-12-10T13:59:59.999+00:00", // Dec 10, 23:59 Brisbane -> excluded
+            "2026-12-10T14:00:00+00:00",     // Dec 11, 00:00 Brisbane -> included
+            "2026-12-11T03:30:00.123456+00:00",
+            "2026-12-11T13:59:59.5+00:00", // Dec 11, 23:59 Brisbane -> included
+            "2026-12-11T14:00:00+00:00",   // Dec 12, 00:00 Brisbane -> excluded
+        ] {
+            store
+                .record_slop_block_at(
+                    "src",
+                    "You WON'T believe",
+                    "https://x",
+                    20,
+                    &reasons,
+                    utc(ts),
+                )
+                .unwrap();
+        }
+        assert_eq!(
+            store
+                .slop_blocked_on(day(2026, 12, 11), brisbane())
+                .unwrap(),
+            3
+        );
+        assert_eq!(
+            store
+                .status_summary_on(day(2026, 12, 11), brisbane())
+                .unwrap()
+                .slop_blocked_today,
+            3
+        );
+        assert_eq!(
+            store
+                .slop_blocked_on(day(2026, 12, 12), brisbane())
+                .unwrap(),
+            1
+        );
+        assert_eq!(store.recent_slop_blocks(20).unwrap().len(), 5);
+    }
+
+    #[test]
+    fn submitting_a_review_lights_todays_flame() {
+        let mut store = Store::open_in_memory().unwrap();
+        seed_concept(&mut store, "idempotency-keys");
+        store
+            .submit_review("idempotency-keys", ReviewRating::Good)
+            .unwrap();
+        let summary = store.status_summary().unwrap();
+        assert!(summary.flame_lit_today);
+        assert_eq!(summary.current_streak, 1);
     }
 }
