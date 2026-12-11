@@ -5,6 +5,10 @@ export interface StatusSummary {
   due_within_7_days: number;
   total_xp: number;
   current_streak: number;
+  /** Banked streak freezes (max 2); +1 per 7-day flame milestone. */
+  streak_freezes?: number;
+  /** Whether today's Daily Learning Flame is already lit. */
+  flame_lit_today?: boolean;
   today_stages_completed: number;
 }
 

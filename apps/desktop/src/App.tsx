@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { ChannelWorlds } from "./components/ChannelWorlds";
 import { MermaidDiagram } from "./components/MermaidDiagram";
+import { getSeedSlopLog } from "./channelWorlds";
 import {
   detectInitialLang,
   getDemoContent,
@@ -11,9 +12,74 @@ import {
   UI_COPY,
   type Lang,
 } from "./i18n";
-import type { DashboardPayload } from "./types";
+import type { ConceptSummary, DashboardPayload } from "./types";
 
 type TabKey = "projects" | "channels" | "quest" | "wiki" | "health";
+
+/** Evidence tags mirrored from crates/ai/src/slop.rs HIGH_SIGNAL_TERMS. */
+const EVIDENCE_TAGS = [
+  "benchmark",
+  "unhobbling",
+  "progressive disclosure",
+  "latency",
+  "harness",
+  "verification-first",
+  "context pruning",
+  "worktree",
+  "mcp",
+  "throughput",
+  "raft",
+  "idempotency",
+] as const;
+
+const ACTIVE_REPO_HOOKS = [
+  "health-tracking",
+  "au-safety-net",
+  "au-microsaas-studio",
+  "agent-dotfiles",
+] as const;
+
+const BUILDER_APPLY_XP = 40;
+
+function evidenceTagsFor(concept: ConceptSummary): string[] {
+  const hay = `${concept.tags.join(" ")} ${concept.tldr} ${concept.mental_model}`.toLowerCase();
+  return EVIDENCE_TAGS.filter((t) => hay.includes(t)).slice(0, 4);
+}
+
+function repoHookFor(concept: ConceptSummary): string {
+  const domain = concept.skill_domain;
+  if (domain === "ai_workflow") {
+    return `Wire this into agent-dotfiles harness / progressive disclosure for ${ACTIVE_REPO_HOOKS[3]} digests.`;
+  }
+  if (domain === "system_design" || domain.includes("health")) {
+    return `Apply the trade-off in health-tracking ingestion / au-safety-net data path.`;
+  }
+  if (domain === "frontend_craft") {
+    return `Ship a 1-line UX guard in au-microsaas-studio using this pattern.`;
+  }
+  const idx = concept.title.length % ACTIVE_REPO_HOOKS.length;
+  return `Apply in ${ACTIVE_REPO_HOOKS[idx]}: one concrete PR that uses this concept.`;
+}
+
+function SignalBadge({ score, tags }: { score: number; tags?: string[] }) {
+  const verified = score >= 80;
+  return (
+    <span className="signal-badge-wrap">
+      <span className="signal-badge">
+        Signal {score}/100{verified ? " · Verified Engineering" : ""}
+      </span>
+      {tags && tags.length > 0 && (
+        <span className="evidence-tags">
+          {tags.map((t) => (
+            <span key={t} className="evidence-tag">
+              {t}
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
 
 const BASE_FALLBACK: DashboardPayload = {
   status: {
@@ -23,6 +89,8 @@ const BASE_FALLBACK: DashboardPayload = {
     due_within_7_days: 2,
     total_xp: 410,
     current_streak: 6,
+    streak_freezes: 1,
+    flame_lit_today: false,
     today_stages_completed: 1,
   },
   skill_tree: [
@@ -112,9 +180,13 @@ export function App() {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [showAnswerMap, setShowAnswerMap] = useState<Record<string, boolean>>({});
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
+  const [showSlopDrawer, setShowSlopDrawer] = useState(false);
+  const [appliedRepos, setAppliedRepos] = useState<Record<string, boolean>>({});
+  const [sprintRecallOpen, setSprintRecallOpen] = useState(false);
 
   const t = UI_COPY[lang];
   const demo = useMemo(() => getDemoContent(lang), [lang]);
+  const isZh = lang === "zh";
 
   const toggleLang = () => {
     const next: Lang = lang === "zh" ? "en" : "zh";
@@ -182,6 +254,61 @@ export function App() {
   const activeQuizzes = data.quizzes.length > 0 ? data.quizzes : demo.quizzes;
   const activeReviews = data.reviews.length > 0 ? data.reviews : demo.reviews;
   const activeHints = data.hints.length > 0 ? data.hints : demo.hints;
+  const activeSlopLog =
+    data.slop_log && data.slop_log.length > 0 ? data.slop_log : getSeedSlopLog(lang);
+  const slopBlockedToday = activeSlopLog.length;
+
+  const sprintConcept = useMemo(() => {
+    const sorted = [...activeConcepts].sort((a, b) => b.signal_score - a.signal_score);
+    return sorted[0] ?? null;
+  }, [activeConcepts]);
+
+  const sprintQuiz = useMemo(() => {
+    if (!sprintConcept) return activeQuizzes[0] ?? null;
+    return (
+      activeQuizzes.find((q) => q.concept_slug === sprintConcept.slug) ??
+      activeQuizzes[0] ??
+      null
+    );
+  }, [activeQuizzes, sprintConcept]);
+
+  const lightFlameLocal = useCallback(() => {
+    setData((prev) => {
+      if (prev.status.flame_lit_today) return prev;
+      const nextStreak = (prev.status.current_streak || 0) + 1;
+      let freezes = prev.status.streak_freezes ?? 0;
+      if (nextStreak > 0 && nextStreak % 7 === 0) {
+        freezes = Math.min(2, freezes + 1);
+      }
+      return {
+        ...prev,
+        status: {
+          ...prev.status,
+          current_streak: nextStreak,
+          flame_lit_today: true,
+          streak_freezes: freezes,
+        },
+      };
+    });
+  }, []);
+
+  const handleApplyToRepo = (conceptId: string) => {
+    if (appliedRepos[conceptId]) return;
+    setAppliedRepos((prev) => ({ ...prev, [conceptId]: true }));
+    setData((prev) => ({
+      ...prev,
+      status: {
+        ...prev.status,
+        total_xp: prev.status.total_xp + BUILDER_APPLY_XP,
+      },
+    }));
+    lightFlameLocal();
+    flash(
+      isZh
+        ? `🛠️ 已標記套用到 Repo · +${BUILDER_APPLY_XP} Builder XP`
+        : `🛠️ Applied to repo · +${BUILDER_APPLY_XP} Builder XP`,
+    );
+  };
 
   const allTags = useMemo(() => {
     const set = new Set<string>();
@@ -220,6 +347,7 @@ export function App() {
       const nextCombo = combo + 1;
       setCombo(nextCombo);
       const earned = baseXp + Math.min(nextCombo, 5) * 10;
+      lightFlameLocal();
       if (isTauriRuntime()) {
         await invoke("complete_quiz", { skillDomain, xp: earned, incrementStage: true });
         await refresh();
@@ -294,9 +422,30 @@ export function App() {
           </div>
         </div>
         <div className="hud-pills">
-          <span className="pill streak">
-            <span className="pill-label">streak</span> {data.status.current_streak}d
+          <span
+            className={`pill streak flame-pill ${data.status.flame_lit_today ? "lit" : ""}`}
+            title={
+              isZh
+                ? "每日學習火焰：完成 1 次 FSRS / Quiz / Apply to Repo 即可點燃"
+                : "Daily Learning Flame — light with 1 FSRS / Quiz / Apply to Repo"
+            }
+          >
+            <span className="pill-label">🔥 flame</span> {data.status.current_streak}d
+            {(data.status.streak_freezes ?? 0) > 0 && (
+              <span className="freeze-chip">❄×{data.status.streak_freezes}</span>
+            )}
           </span>
+          <button
+            type="button"
+            className="pill slop-shield-pill"
+            onClick={() => setShowSlopDrawer(true)}
+            title={isZh ? "開啟今日 Anti-Slop 攔截抽屜" : "Open today's Slop Shield quarantine drawer"}
+          >
+            <span className="pill-label">🛡️ shield</span>
+            {isZh
+              ? `攔截 ${slopBlockedToday} 則標題黨`
+              : `Blocked ${slopBlockedToday} hype items today`}
+          </button>
           <span className="pill xp">
             <span className="pill-label">xp</span> {data.status.total_xp}
           </span>
@@ -361,13 +510,156 @@ export function App() {
 
       {toast && <div className="toast">{toast}</div>}
 
+      {showSlopDrawer && (
+        <div
+          className="slop-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Slop Shield quarantine"
+          onClick={() => setShowSlopDrawer(false)}
+        >
+          <aside className="slop-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="card-head">
+              <div>
+                <h3>
+                  {isZh
+                    ? `🛡️ Slop Shield：今日攔截 ${slopBlockedToday} 則`
+                    : `🛡️ Slop Shield: Blocked ${slopBlockedToday} hype items today`}
+                </h3>
+                <p className="muted">
+                  {isZh
+                    ? "以下為 crates/ai/src/slop.rs 精確拒絕理由（quarantine drawer）"
+                    : "Exact rejection reasons from crates/ai/src/slop.rs"}
+                </p>
+              </div>
+              <button type="button" className="btn-ghost" onClick={() => setShowSlopDrawer(false)}>
+                ✕
+              </button>
+            </div>
+            <div className="slop-log-box">
+              {activeSlopLog.map((item) => (
+                <div key={item.id} className="slop-row">
+                  <div className="card-head">
+                    <span className="slop-score-pill">Signal {item.signal_score}/100</span>
+                    <span className="muted">{item.source_name}</span>
+                  </div>
+                  <strong className="slop-title">{item.title}</strong>
+                  <ul className="slop-reason-list">
+                    {item.reasons.map((reason) => (
+                      <li key={reason}>
+                        <code>{reason}</code>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </div>
+      )}
+
       <main className="content">
+        {(tab === "quest" || tab === "channels" || tab === "wiki") && sprintConcept && (
+          <article className="card sprint-card">
+            <div className="card-head">
+              <div className="badge-group">
+                <span className="verdict-badge verdict-ready">
+                  {isZh ? "⚡ 5 分鐘班休 Sprint" : "⚡ 5-Min Shift-Break Sprint"}
+                </span>
+                <SignalBadge
+                  score={sprintConcept.signal_score}
+                  tags={evidenceTagsFor(sprintConcept)}
+                />
+              </div>
+              <span className="muted">
+                {data.status.flame_lit_today
+                  ? isZh
+                    ? "🔥 今日火焰已點燃"
+                    : "🔥 Flame lit today"
+                  : isZh
+                    ? "完成下方任一動作即可點燃火焰"
+                    : "Any action below lights today's flame"}
+              </span>
+            </div>
+            <h3>{sprintConcept.title}</h3>
+            <p className="tldr">{sprintConcept.tldr}</p>
+            {sprintQuiz && (
+              <div className="sprint-recall">
+                <strong>{isZh ? "1 題主動回想" : "1 recall question"}</strong>
+                {!sprintRecallOpen ? (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => setSprintRecallOpen(true)}
+                  >
+                    {isZh ? "顯示題目（~2 分鐘）" : "Reveal question (~2 min)"}
+                  </button>
+                ) : (
+                  <>
+                    <p className="prompt">{sprintQuiz.prompt}</p>
+                    <div className="options">
+                      {sprintQuiz.options.map((opt, idx) => {
+                        const chosen = answered[sprintQuiz.id];
+                        const stateClass =
+                          chosen === undefined
+                            ? ""
+                            : idx === sprintQuiz.correct_index
+                              ? "correct"
+                              : idx === chosen
+                                ? "wrong"
+                                : "";
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            className={`opt-btn ${stateClass}`}
+                            onClick={() => {
+                              void handleAnswerQuiz(
+                                sprintQuiz.id,
+                                idx,
+                                sprintQuiz.correct_index,
+                                sprintQuiz.skill_domain,
+                                sprintQuiz.xp_reward,
+                              );
+                              if (idx === sprintQuiz.correct_index) lightFlameLocal();
+                            }}
+                          >
+                            {String.fromCharCode(65 + idx)}. {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+            <div className="sprint-repo-hook">
+              <strong>{isZh ? "1 行 Repo Hook" : "1 concrete repo hook"}</strong>
+              <p className="muted">{repoHookFor(sprintConcept)}</p>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={!!appliedRepos[sprintConcept.id]}
+                onClick={() => handleApplyToRepo(sprintConcept.id)}
+              >
+                {appliedRepos[sprintConcept.id]
+                  ? isZh
+                    ? `已套用 · +${BUILDER_APPLY_XP} XP`
+                    : `Applied · +${BUILDER_APPLY_XP} XP`
+                  : isZh
+                    ? `Applied in code → +${BUILDER_APPLY_XP} Builder XP`
+                    : `Applied in code → +${BUILDER_APPLY_XP} Builder XP`}
+              </button>
+            </div>
+          </article>
+        )}
+
         {tab === "channels" && (
           <ChannelWorlds
             lang={lang}
             concepts={data.concepts}
             quizzes={data.quizzes}
-            slopLog={data.slop_log ?? []}
+            slopLog={activeSlopLog}
             onStageCleared={(xp, stageTitle) => {
               setData((prev) => ({
                 ...prev,
@@ -377,6 +669,7 @@ export function App() {
                   today_stages_completed: Math.min(3, prev.status.today_stages_completed + 1),
                 },
               }));
+              lightFlameLocal();
               flash(t.toastStageCleared(stageTitle, xp));
               if (isTauriRuntime()) {
                 void invoke("complete_quiz", {
@@ -730,10 +1023,22 @@ export function App() {
                         <button className="rate hard" onClick={() => void handleReview(r.concept_slug, "hard")}>
                           {t.rateHard}
                         </button>
-                        <button className="rate good" onClick={() => void handleReview(r.concept_slug, "good")}>
+                        <button
+                          className="rate good"
+                          onClick={() => {
+                            lightFlameLocal();
+                            void handleReview(r.concept_slug, "good");
+                          }}
+                        >
                           {t.rateGood}
                         </button>
-                        <button className="rate easy" onClick={() => void handleReview(r.concept_slug, "easy")}>
+                        <button
+                          className="rate easy"
+                          onClick={() => {
+                            lightFlameLocal();
+                            void handleReview(r.concept_slug, "easy");
+                          }}
+                        >
                           {t.rateEasy}
                         </button>
                       </div>
@@ -825,7 +1130,7 @@ export function App() {
                 <div className="card-head">
                   <div className="badge-group">
                     <span className="badge">{c.skill_domain}</span>
-                    <span className="signal-badge">Signal {c.signal_score}/100</span>
+                    <SignalBadge score={c.signal_score} tags={evidenceTagsFor(c)} />
                     <span className="diff-badge">{c.difficulty}</span>
                   </div>
                   <span className="muted">{c.source_name}</span>
@@ -856,6 +1161,20 @@ export function App() {
                     ))}
                   </div>
                 )}
+
+                <div className="repo-apply-row">
+                  <p className="muted">{repoHookFor(c)}</p>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={!!appliedRepos[c.id]}
+                    onClick={() => handleApplyToRepo(c.id)}
+                  >
+                    {appliedRepos[c.id]
+                      ? `+${BUILDER_APPLY_XP} XP ✓`
+                      : `Applied in code → +${BUILDER_APPLY_XP} Builder XP`}
+                  </button>
+                </div>
 
                 <div className="card-footer">
                   <div className="inline-tags">

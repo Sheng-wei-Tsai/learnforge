@@ -1190,3 +1190,104 @@ code {
   background: #000;
   max-height: 68vh;
 }
+
+/* Daily Learning Flame + Slop Shield + 5-Min Sprint */
+.pill.flame-pill.lit {
+  border-color: rgba(251, 146, 60, 0.55);
+  box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.18);
+}
+
+.freeze-chip {
+  margin-left: 4px;
+  font-size: 10px;
+  color: #7dd3fc;
+}
+
+.pill.slop-shield-pill {
+  cursor: pointer;
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.pill.slop-shield-pill:hover {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(14, 165, 233, 0.12);
+}
+
+.signal-badge-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.evidence-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.evidence-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(52, 211, 153, 0.1);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+
+.sprint-card {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(17, 24, 39, 0.92));
+  margin-bottom: 12px;
+}
+
+.sprint-recall,
+.sprint-repo-hook,
+.repo-apply-row {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slop-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.slop-drawer {
+  width: min(420px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  background: #0f1011;
+  border-left: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 16px;
+  animation: rise 0.18s ease both;
+}
+
+.slop-reason-list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slop-reason-list code {
+  font-size: 11px;
+  color: #fecaca;
+  word-break: break-word;
+}

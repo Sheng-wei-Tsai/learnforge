@@ -111,7 +111,11 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
         title: "This New Language Just Beat C++",
         url_or_path: "https://www.youtube.com/watch?v=5AAZSKEF4gI",
         signal_score: 42,
-        reasons: ["clickbait headline pattern ('Just Beat C++')", "3m53s short hot-take without benchmark/architecture depth"],
+        // Exact reason strings mirror crates/ai/src/slop.rs assess_slop_prefilter output.
+        reasons: [
+          "clickbait/hype title phrase: 'this changes everything'",
+          "very short content with no concrete technical signals",
+        ],
         blocked_at: "2026-12-04T12:10:00Z",
       },
       {
@@ -120,7 +124,10 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
         title: "Learn To Code Like a GENIUS and Not Waste Time",
         url_or_path: "https://www.youtube.com/watch?v=J73sT7-CtTg",
         signal_score: 38,
-        reasons: ["ALL-CAPS clickbait hook ('GENIUS')", "generic motivational framing instead of concrete engineering trade-offs"],
+        reasons: [
+          "excessive ALL-CAPS title formatting",
+          "very short content with no concrete technical signals",
+        ],
         blocked_at: "2026-12-04T12:10:00Z",
       },
       {
@@ -129,7 +136,10 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
         title: "The AI Takeover Has Completely Backfired",
         url_or_path: "https://www.youtube.com/watch?v=zvFkhtJtsYw",
         signal_score: 45,
-        reasons: ["AI drama/commentary framing", "low actionable engineering density"],
+        reasons: [
+          "clickbait/hype title phrase: 'game over'",
+          "very short content with no concrete technical signals",
+        ],
         blocked_at: "2026-12-04T12:10:00Z",
       },
       {
@@ -138,8 +148,26 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
         title: "10 Insanely Powerful AI Tools For Developers (That I Actually Use)",
         url_or_path: "https://www.youtube.com/watch?v=wt6e9C2S_fs",
         signal_score: 51,
-        reasons: ["hype phrase ('Insanely')", "tool listicle filtered out — kept System Design & Go deep dives instead"],
+        reasons: [
+          "clickbait/hype title phrase: 'insane'",
+          "hype language in body: 'secret prompt'",
+        ],
         blocked_at: "2026-12-04T12:10:00Z",
+      },
+      {
+        id: "slop-2026-factory",
+        source_name: "Hype Tube (Filtered)",
+        title: "Software Factory! Run 100 Agents While You Sleep — One Prompt App Game Changer!",
+        url_or_path: "https://www.youtube.com/watch?v=slop-factory",
+        signal_score: 18,
+        reasons: [
+          "clickbait/hype title phrase: 'software factory'",
+          "clickbait/hype title phrase: '100 agents while you sleep'",
+          "clickbait/hype title phrase: 'one prompt app'",
+          "clickbait/hype title phrase: 'game changer'",
+          "excessive punctuation spam in title",
+        ],
+        blocked_at: "2026-12-11T08:00:00Z",
       },
     ];
   }
@@ -150,7 +178,10 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
       title: "This New Language Just Beat C++",
       url_or_path: "https://www.youtube.com/watch?v=5AAZSKEF4gI",
       signal_score: 42,
-      reasons: ["標題黨句型（'Just Beat C++'）", "不到 4 分鐘短評，缺乏實測基準與系統架構深度"],
+      reasons: [
+        "clickbait/hype title phrase: 'this changes everything'",
+        "very short content with no concrete technical signals",
+      ],
       blocked_at: "2026-12-04T12:10:00Z",
     },
     {
@@ -159,7 +190,10 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
       title: "Learn To Code Like a GENIUS and Not Waste Time",
       url_or_path: "https://www.youtube.com/watch?v=J73sT7-CtTg",
       signal_score: 38,
-      reasons: ["誇張大寫誘餌詞（'GENIUS'）", "泛泛學習雞湯，非實戰工程知識"],
+      reasons: [
+        "excessive ALL-CAPS title formatting",
+        "very short content with no concrete technical signals",
+      ],
       blocked_at: "2026-12-04T12:10:00Z",
     },
     {
@@ -168,7 +202,10 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
       title: "The AI Takeover Has Completely Backfired",
       url_or_path: "https://www.youtube.com/watch?v=zvFkhtJtsYw",
       signal_score: 45,
-      reasons: ["AI 焦慮 / 輿論熱評類內容", "可落地工程密度偏低，保留同頻道多語言架構實戰片"],
+      reasons: [
+        "clickbait/hype title phrase: 'game over'",
+        "very short content with no concrete technical signals",
+      ],
       blocked_at: "2026-12-04T12:10:00Z",
     },
     {
@@ -177,8 +214,26 @@ export function getSeedSlopLog(lang: Lang): SlopBlockedRecord[] {
       title: "10 Insanely Powerful AI Tools For Developers (That I Actually Use)",
       url_or_path: "https://www.youtube.com/watch?v=wt6e9C2S_fs",
       signal_score: 51,
-      reasons: ["命中誇飾詞（'Insanely'）", "工具盤點清單已濾除，只保留同頻道 System Design 與 Go 生態硬核片"],
+      reasons: [
+        "clickbait/hype title phrase: 'insane'",
+        "hype language in body: 'secret prompt'",
+      ],
       blocked_at: "2026-12-04T12:10:00Z",
+    },
+    {
+      id: "slop-2026-factory",
+      source_name: "Hype Tube（已過濾）",
+      title: "Software Factory! Run 100 Agents While You Sleep — One Prompt App Game Changer!",
+      url_or_path: "https://www.youtube.com/watch?v=slop-factory",
+      signal_score: 18,
+      reasons: [
+        "clickbait/hype title phrase: 'software factory'",
+        "clickbait/hype title phrase: '100 agents while you sleep'",
+        "clickbait/hype title phrase: 'one prompt app'",
+        "clickbait/hype title phrase: 'game changer'",
+        "excessive punctuation spam in title",
+      ],
+      blocked_at: "2026-12-11T08:00:00Z",
     },
   ];
 }

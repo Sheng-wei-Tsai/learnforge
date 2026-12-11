@@ -1,0 +1,39 @@
+# LearnForge — Central Ticket Board (main → subagents)
+
+> **Main (Claude / Henry)** owns this file. Subagents only pick tickets marked `ready-for-agent` with their owner label.  
+> Playbook: `~/workspace/github.com/Sheng-wei-Tsai/projects/au-job-search/automation/scratch-to-shipped-playbook.md`  
+> Dispatch template: `docs/ai/DISPATCH.template.md`  
+> Branch: `orca/<slug>` (desk) · `t3/<slug>` (shift)
+
+## How main opens work
+1. Add / update a ticket below (goal, scope, verify, owner).
+2. Copy `docs/ai/DISPATCH.template.md` → `docs/ai/DISPATCH-<n>-<slug>.md` and fill it.
+3. Label mentally (or on GitHub): `agent:<owner>` + `ready-for-agent`.
+4. Spawn one subagent / Orca worker on one branch. Never two owners on one ticket.
+
+---
+
+### Ticket #1 — Anti-Slop Motivation Loop (Flame / Freeze / Builder XP / UI)
+- **Status**: `done` (merged from `orca/anti-slop-motivation`)
+- **Owner**: Cursor / Claude → **Reviewer**: Antigravity (browser QA)
+- **Spec**: `docs/SPEC-ANTI-SLOP-MOTIVATION.md`
+- **Scope**: `crates/game`, `crates/ai/src/slop.rs`, `apps/desktop` UI (Signal badge, Slop Shield drawer, 5-Min Sprint)
+- **Forbidden**: private `job_search_dir` in `config/learnforge.toml` / `crates/core/src/config.rs`
+- **Done when**:
+  - [x] `cargo test --workspace` (28 passed / 0 failed)
+  - [x] Node 22 `pnpm build` in `apps/desktop`
+  - [x] Antigravity live browser QA (0 console errors) + Henry accept
+
+### Ticket #2 — (next) Wire streak/freeze/builder XP into storage + CLI status
+- **Status**: `backlog`
+- **Owner**: TBD (`agent:codex` suggested)
+- **Scope**: `crates/storage`, `apps/cli` status/digest surfaces for flame + freezes + slop-shield daily count
+- **Done when**: unit tests + `cargo test --workspace` + CLI `status` shows flame/freezes/slop blocked today
+
+---
+
+## Active worktrees / Orca workers (same repo)
+| Workspace | Branch | Notes |
+|---|---|---|
+| desk / Cursor | `orca/anti-slop-motivation` | Ticket #1 |
+| `orca/workspaces/learnforge/seasnake` | `Sheng-wei-Tsai/seasnake` | logo / parallel worker — keep scopes non-overlapping |

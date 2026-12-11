@@ -230,6 +230,30 @@ skill_domain = "ai_workflow"
 enabled = true
 
 [[sources]]
+id = "gh-anthropic-claude-code"
+name = "Anthropic Claude Code Releases"
+kind = "github_repo"
+target = "anthropics/claude-code"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "gh-karpathy-skills"
+name = "Andrej Karpathy Agent Skills"
+kind = "github_repo"
+target = "forrestchang/andrej-karpathy-skills"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
+id = "local-agent-dotfiles-digests"
+name = "Weekly Frontier Workflow Evolution Digests"
+kind = "brain_raw"
+target = "/Users/tsaishengwei/workspace/github.com/Sheng-wei-Tsai/projects/agent-dotfiles/digests"
+skill_domain = "ai_workflow"
+enabled = true
+
+[[sources]]
 id = "gh-system-design-primer"
 name = "System Design Primer"
 kind = "github_repo"
