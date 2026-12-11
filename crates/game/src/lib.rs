@@ -175,7 +175,9 @@ pub fn resolve_streak_gap(streak: &LearningStreak, today: NaiveDate) -> Learning
         };
     }
 
-    let missed = (gap - 1) as u8;
+    // `as u8` would wrap for gaps >= 257 days and could "cover" a long absence
+    // with zero freezes; saturate instead.
+    let missed = u8::try_from(gap - 1).unwrap_or(u8::MAX);
     if missed <= streak.freezes_available {
         LearningStreak {
             current_streak: streak.current_streak,
@@ -375,6 +377,26 @@ mod tests {
         );
         assert_eq!(broken.current_streak, 1);
         assert_eq!(broken.freezes_available, 0);
+    }
+
+    #[test]
+    fn long_absence_never_wraps_into_a_covered_gap() {
+        // 258-day gap -> 257 missed days; `257 as u8 == 1` used to look coverable.
+        let streak = LearningStreak {
+            current_streak: 30,
+            freezes_available: 2,
+            last_active_date: Some("2026-01-01".into()),
+            flame_lit_today: false,
+        };
+        let today = NaiveDate::from_ymd_opt(2026, 9, 16).unwrap();
+        assert_eq!(
+            (today - NaiveDate::from_ymd_opt(2026, 1, 1).unwrap()).num_days(),
+            258
+        );
+        let resolved = resolve_streak_gap(&streak, today);
+        assert_eq!(resolved.current_streak, 0);
+        assert_eq!(resolved.freezes_available, 2);
+        assert_eq!(resolved.last_active_date, None);
     }
 
     #[test]
