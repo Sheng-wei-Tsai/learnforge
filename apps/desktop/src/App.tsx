@@ -286,7 +286,7 @@ export function App() {
       <header className="topbar">
         <div className="brand">
           <div className="logo" aria-hidden>
-            <span>LF</span>
+            <img src="/logo-mark.png" alt="" width={40} height={40} />
           </div>
           <div>
             <h1>LearnForge</h1>
