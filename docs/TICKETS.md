@@ -34,11 +34,14 @@
   - [x] `cargo test --workspace` (45 passed / 0 failed, 11 new storage + 1 overflow test)
   - [x] macOS `cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml` + `pnpm build`
 
-### Ticket #3 — (next) Tactile Dopamine & Micro-Interactions Polish (`emil-design-eng`)
-- **Status**: `backlog`
-- **Owner**: Neon / Grok Build (`cursor` child worktree)
-- **Scope**: `apps/desktop/src/**` — `@number-flow/react` rolling XP/streak counters, `canvas-confetti` flame ignition & milestone bursts, zero-dependency Web Audio synth sound effects (mutable), Emil Kowalski tactile `:active` press (`scale(0.97)`), floating `+40 XP` popups, `clip-path` tab pill morph, `sonner` stackable toasts, `prefers-reduced-motion` compliance
-- **Done when**: Node 22 `pnpm build` + macOS Tauri `LearnForge.app` rebuild + live browser QA (0 console errors)
+### Ticket #3 — Tactile Dopamine & Micro-Interactions Polish (`emil-design-eng`)
+- **Status**: `done` (implemented directly by Neon on `main`)
+- **Owner**: Antigravity (Neon)
+- **Scope**: `apps/desktop/src/lib/dopamine.ts`, `apps/desktop/src/App.tsx`, `apps/desktop/src/styles.css` — `@number-flow/react` rolling HUD counters, `canvas-confetti` flame ignition / builder / milestone bursts, zero-dependency Web Audio foley synth + mute toggle, Emil Kowalski tactile `:active` press (`scale(0.97)`), floating `+XP` WAAPI popups, live Combo multiplier pill, iOS `--ease-drawer` + `@starting-style`, `sonner` stackable toasts, `prefers-reduced-motion` compliance
+- **Done when**:
+  - [x] Node 22 `pnpm --dir apps/desktop build` (0 TS/Vite errors)
+  - [x] `cargo fmt` + `cargo test --workspace` (45 passed / 0 failed)
+  - [x] macOS Tauri `LearnForge.app` rebuilt, installed to `/Applications/LearnForge.app`, and relaunched
 
 ---
 

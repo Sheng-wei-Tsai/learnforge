@@ -1,8 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import NumberFlow from "@number-flow/react";
+import { Toaster, toast as sonnerToast } from "sonner";
 import { ChannelWorlds } from "./components/ChannelWorlds";
 import { MermaidDiagram } from "./components/MermaidDiagram";
 import { getSeedSlopLog } from "./channelWorlds";
+import {
+  burstBuilderReward,
+  burstFlameIgnite,
+  burstMilestone,
+  isSoundMuted,
+  playBuilderApply,
+  playClick,
+  playError,
+  playFlameIgnite,
+  playSuccess,
+  setSoundMuted,
+  spawnFloatingXp,
+} from "./lib/dopamine";
 import {
   detectInitialLang,
   getDemoContent,
@@ -173,7 +188,6 @@ export function App() {
   const [tab, setTab] = useState<TabKey>("projects");
   const [data, setData] = useState<DashboardPayload>(BASE_FALLBACK);
   const [snapshotReady, setSnapshotReady] = useState(isTauriRuntime);
-  const [toast, setToast] = useState<string | null>(null);
   const [answered, setAnswered] = useState<Record<string, number>>({});
   const [combo, setCombo] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
@@ -183,12 +197,34 @@ export function App() {
   const [showSlopDrawer, setShowSlopDrawer] = useState(false);
   const [appliedRepos, setAppliedRepos] = useState<Record<string, boolean>>({});
   const [sprintRecallOpen, setSprintRecallOpen] = useState(false);
+  const [soundMuted, setSoundMutedState] = useState<boolean>(isSoundMuted);
+  const [flameJustLit, setFlameJustLit] = useState(false);
+  const [xpPulsing, setXpPulsing] = useState(false);
+  const flamePillRef = useRef<HTMLSpanElement | null>(null);
+  const flameStateRef = useRef({ lit: false, streak: 0 });
+  flameStateRef.current = {
+    lit: !!data.status.flame_lit_today,
+    streak: data.status.current_streak || 0,
+  };
 
   const t = UI_COPY[lang];
   const demo = useMemo(() => getDemoContent(lang), [lang]);
   const isZh = lang === "zh";
 
+  const toggleSound = () => {
+    const next = !soundMuted;
+    setSoundMutedState(next);
+    setSoundMuted(next);
+    if (!next) playClick();
+  };
+
+  const pulseXp = useCallback(() => {
+    setXpPulsing(true);
+    window.setTimeout(() => setXpPulsing(false), 380);
+  }, []);
+
   const toggleLang = () => {
+    playClick();
     const next: Lang = lang === "zh" ? "en" : "zh";
     setLang(next);
     window.localStorage.setItem("learnforge_lang", next);
@@ -199,10 +235,26 @@ export function App() {
     document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
   }, [lang]);
 
-  const flash = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3400);
-  };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowSlopDrawer(false);
+        setActiveDemo(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const flash = useCallback((msg: string, kind: "default" | "success" | "error" = "default") => {
+    if (kind === "success") {
+      sonnerToast.success(msg);
+    } else if (kind === "error") {
+      sonnerToast.error(msg);
+    } else {
+      sonnerToast(msg);
+    }
+  }, []);
 
   const refresh = useCallback(async () => {
     if (isTauriRuntime()) {
@@ -272,27 +324,50 @@ export function App() {
     );
   }, [activeQuizzes, sprintConcept]);
 
-  const lightFlameLocal = useCallback(() => {
-    setData((prev) => {
-      if (prev.status.flame_lit_today) return prev;
-      const nextStreak = (prev.status.current_streak || 0) + 1;
-      let freezes = prev.status.streak_freezes ?? 0;
-      if (nextStreak > 0 && nextStreak % 7 === 0) {
-        freezes = Math.min(2, freezes + 1);
-      }
-      return {
-        ...prev,
-        status: {
-          ...prev.status,
-          current_streak: nextStreak,
-          flame_lit_today: true,
-          streak_freezes: freezes,
-        },
-      };
-    });
-  }, []);
+  const lightFlameLocal = useCallback(
+    (originEl?: HTMLElement | null): boolean => {
+      if (flameStateRef.current.lit) return false;
+      const nextStreak = flameStateRef.current.streak + 1;
+      const hitMilestone = nextStreak > 0 && nextStreak % 7 === 0;
+      flameStateRef.current = { lit: true, streak: nextStreak };
 
-  const handleApplyToRepo = (conceptId: string, slug: string) => {
+      setData((prev) => {
+        if (prev.status.flame_lit_today) return prev;
+        let freezes = prev.status.streak_freezes ?? 0;
+        if (hitMilestone) {
+          freezes = Math.min(2, freezes + 1);
+        }
+        return {
+          ...prev,
+          status: {
+            ...prev.status,
+            current_streak: nextStreak,
+            flame_lit_today: true,
+            streak_freezes: freezes,
+          },
+        };
+      });
+
+      setFlameJustLit(true);
+      window.setTimeout(() => setFlameJustLit(false), 900);
+      playFlameIgnite();
+      if (hitMilestone) {
+        burstMilestone();
+        spawnFloatingXp("❄ +1 STREAK FREEZE!", flamePillRef.current, "flame");
+      } else {
+        burstFlameIgnite(originEl ?? flamePillRef.current);
+        spawnFloatingXp("🔥 FLAME LIT!", flamePillRef.current, "flame");
+      }
+      return true;
+    },
+    [],
+  );
+
+  const handleApplyToRepo = (
+    conceptId: string,
+    slug: string,
+    originEl?: HTMLElement | null,
+  ) => {
     if (appliedRepos[conceptId]) return;
     if (isTauriRuntime()) {
       // Persist in SQLite; on failure (e.g. demo concept not in the DB) keep the
@@ -309,11 +384,18 @@ export function App() {
         total_xp: prev.status.total_xp + BUILDER_APPLY_XP,
       },
     }));
-    lightFlameLocal();
+    const ignitedNow = lightFlameLocal(originEl);
+    if (!ignitedNow) {
+      playBuilderApply();
+      burstBuilderReward(originEl);
+    }
+    pulseXp();
+    spawnFloatingXp(`+${BUILDER_APPLY_XP} Builder XP`, originEl, "builder");
     flash(
       isZh
         ? `🛠️ 已標記套用到 Repo · +${BUILDER_APPLY_XP} Builder XP`
         : `🛠️ Applied to repo · +${BUILDER_APPLY_XP} Builder XP`,
+      "success",
     );
   };
 
@@ -347,6 +429,7 @@ export function App() {
     correctIdx: number,
     skillDomain: string,
     baseXp: number,
+    originEl?: HTMLElement | null,
   ) => {
     if (answered[quizId] !== undefined) return;
     setAnswered((prev) => ({ ...prev, [quizId]: optionIdx }));
@@ -354,7 +437,16 @@ export function App() {
       const nextCombo = combo + 1;
       setCombo(nextCombo);
       const earned = baseXp + Math.min(nextCombo, 5) * 10;
-      lightFlameLocal();
+      const ignitedNow = lightFlameLocal(originEl);
+      if (!ignitedNow) {
+        playSuccess(nextCombo);
+      }
+      pulseXp();
+      spawnFloatingXp(
+        nextCombo >= 2 ? `+${earned} XP · ${nextCombo}x 🔥` : `+${earned} XP`,
+        originEl,
+        nextCombo >= 2 ? "combo" : "xp",
+      );
       if (isTauriRuntime()) {
         await invoke("complete_quiz", { skillDomain, xp: earned, incrementStage: true });
         await refresh();
@@ -368,20 +460,33 @@ export function App() {
           },
         }));
       }
-      flash(t.toastCorrect(nextCombo, earned));
+      flash(t.toastCorrect(nextCombo, earned), "success");
     } else {
       setCombo(0);
-      flash(t.toastWrong);
+      playError();
+      flash(t.toastWrong, "error");
     }
   };
 
-  const handleReview = async (slug: string, rating: "again" | "hard" | "good" | "easy") => {
+  const handleReview = async (
+    slug: string,
+    rating: "again" | "hard" | "good" | "easy",
+    originEl?: HTMLElement | null,
+  ) => {
+    if (rating === "good" || rating === "easy") {
+      const ignitedNow = lightFlameLocal(originEl);
+      if (!ignitedNow) playSuccess(1);
+      spawnFloatingXp(rating === "easy" ? "⚡ Easy +XP" : "✓ Recall +XP", originEl, "xp");
+      pulseXp();
+    } else {
+      playClick();
+    }
     if (isTauriRuntime()) {
       const nextDate = await invoke<string>("submit_review", { slug, rating });
       await refresh();
-      flash(t.toastReviewed(rating, nextDate));
+      flash(t.toastReviewed(rating, nextDate), "success");
     } else {
-      flash(t.toastReviewed(rating));
+      flash(t.toastReviewed(rating), "success");
     }
   };
 
@@ -430,39 +535,79 @@ export function App() {
         </div>
         <div className="hud-pills">
           <span
-            className={`pill streak flame-pill ${data.status.flame_lit_today ? "lit" : ""}`}
+            ref={flamePillRef}
+            className={`pill streak flame-pill ${data.status.flame_lit_today ? "lit" : ""} ${flameJustLit ? "just-lit" : ""}`}
             title={
               isZh
                 ? "每日學習火焰：完成 1 次 FSRS / Quiz / Apply to Repo 即可點燃"
                 : "Daily Learning Flame — light with 1 FSRS / Quiz / Apply to Repo"
             }
           >
-            <span className="pill-label">🔥 flame</span> {data.status.current_streak}d
+            <span className="pill-label">🔥 flame</span>{" "}
+            <NumberFlow value={data.status.current_streak} suffix="d" />
             {(data.status.streak_freezes ?? 0) > 0 && (
               <span className="freeze-chip">❄×{data.status.streak_freezes}</span>
             )}
           </span>
+          {combo >= 2 && (
+            <span
+              className="pill combo-pill"
+              title={isZh ? "連續答對加成" : "Active answer combo streak"}
+            >
+              ⚡ {combo}x
+            </span>
+          )}
           <button
             type="button"
             className="pill slop-shield-pill"
-            onClick={() => setShowSlopDrawer(true)}
+            onClick={() => {
+              playClick();
+              setShowSlopDrawer(true);
+            }}
             title={isZh ? "開啟今日 Anti-Slop 攔截抽屜" : "Open today's Slop Shield quarantine drawer"}
           >
             <span className="pill-label">🛡️ shield</span>
-            {isZh
-              ? `攔截 ${slopBlockedToday} 則標題黨`
-              : `Blocked ${slopBlockedToday} hype items today`}
+            {isZh ? (
+              <>
+                攔截 <NumberFlow value={slopBlockedToday} /> 則標題黨
+              </>
+            ) : (
+              <>
+                Blocked <NumberFlow value={slopBlockedToday} /> hype items today
+              </>
+            )}
           </button>
-          <span className="pill xp">
-            <span className="pill-label">xp</span> {data.status.total_xp}
+          <span className={`pill xp ${xpPulsing ? "xp-pulse" : ""}`}>
+            <span className="pill-label">xp</span> <NumberFlow value={data.status.total_xp} />
           </span>
           <span className="pill health">
-            <span className="pill-label">ram</span> {data.health.ram_usage_percent.toFixed(0)}%
+            <span className="pill-label">ram</span>{" "}
+            <NumberFlow value={Math.round(data.health.ram_usage_percent)} suffix="%" />
           </span>
           <button
             type="button"
+            className="lang-toggle sound-toggle"
+            onClick={toggleSound}
+            aria-label={soundMuted ? "Unmute tactile sound effects" : "Mute tactile sound effects"}
+            title={
+              soundMuted
+                ? isZh
+                  ? "開啟互動音效"
+                  : "Enable sound effects"
+                : isZh
+                  ? "靜音互動音效"
+                  : "Mute sound effects"
+            }
+          >
+            {soundMuted ? "🔇" : "🔊"}
+          </button>
+          <button
+            type="button"
             className="lang-toggle"
-            onClick={() => setShowcaseMode((v) => !v)}
+            onClick={() => {
+              playClick();
+              setShowcaseMode((v) => !v);
+            }}
             title={
               showcaseMode
                 ? lang === "zh"
@@ -498,24 +643,61 @@ export function App() {
       </header>
 
       <nav className="tabs" aria-label="Primary">
-        <button className={tab === "projects" ? "active" : ""} onClick={() => setTab("projects")}>
+        <button
+          className={tab === "projects" ? "active" : ""}
+          onClick={() => {
+            playClick();
+            setTab("projects");
+          }}
+        >
           {t.tabProjects} <em>{snapshotReady ? data.projects.length : "…"}</em>
         </button>
-        <button className={tab === "channels" ? "active" : ""} onClick={() => setTab("channels")}>
+        <button
+          className={tab === "channels" ? "active" : ""}
+          onClick={() => {
+            playClick();
+            setTab("channels");
+          }}
+        >
           {t.tabChannels}
         </button>
-        <button className={tab === "quest" ? "active" : ""} onClick={() => setTab("quest")}>
+        <button
+          className={tab === "quest" ? "active" : ""}
+          onClick={() => {
+            playClick();
+            setTab("quest");
+          }}
+        >
           {t.tabQuest} <em>{data.status.today_stages_completed}/3</em>
         </button>
-        <button className={tab === "wiki" ? "active" : ""} onClick={() => setTab("wiki")}>
+        <button
+          className={tab === "wiki" ? "active" : ""}
+          onClick={() => {
+            playClick();
+            setTab("wiki");
+          }}
+        >
           {t.tabWiki}
         </button>
-        <button className={tab === "health" ? "active" : ""} onClick={() => setTab("health")}>
+        <button
+          className={tab === "health" ? "active" : ""}
+          onClick={() => {
+            playClick();
+            setTab("health");
+          }}
+        >
           {t.tabHealth}
         </button>
       </nav>
 
-      {toast && <div className="toast">{toast}</div>}
+      <Toaster
+        position="bottom-right"
+        theme="dark"
+        richColors
+        toastOptions={{
+          className: "lf-sonner-toast",
+        }}
+      />
 
       {showSlopDrawer && (
         <div
@@ -620,15 +802,15 @@ export function App() {
                             key={idx}
                             type="button"
                             className={`opt-btn ${stateClass}`}
-                            onClick={() => {
+                            onClick={(e) => {
                               void handleAnswerQuiz(
                                 sprintQuiz.id,
                                 idx,
                                 sprintQuiz.correct_index,
                                 sprintQuiz.skill_domain,
                                 sprintQuiz.xp_reward,
+                                e.currentTarget,
                               );
-                              if (idx === sprintQuiz.correct_index) lightFlameLocal();
                             }}
                           >
                             {String.fromCharCode(65 + idx)}. {opt}
@@ -647,7 +829,7 @@ export function App() {
                 type="button"
                 className="btn-primary"
                 disabled={!!appliedRepos[sprintConcept.id]}
-                onClick={() => handleApplyToRepo(sprintConcept.id, sprintConcept.slug)}
+                onClick={(e) => handleApplyToRepo(sprintConcept.id, sprintConcept.slug, e.currentTarget)}
               >
                 {appliedRepos[sprintConcept.id]
                   ? isZh
@@ -677,7 +859,11 @@ export function App() {
                 },
               }));
               lightFlameLocal();
-              flash(t.toastStageCleared(stageTitle, xp));
+              playFlameIgnite();
+              burstMilestone();
+              pulseXp();
+              spawnFloatingXp(`🏆 +${xp} XP`, null, "combo");
+              flash(t.toastStageCleared(stageTitle, xp), "success");
               if (isTauriRuntime()) {
                 void invoke("complete_quiz", {
                   skillDomain: "ai_workflow",
@@ -982,8 +1168,15 @@ export function App() {
                         <button
                           key={idx}
                           className={`opt-btn ${stateClass}`}
-                          onClick={() =>
-                            void handleAnswerQuiz(q.id, idx, q.correct_index, q.skill_domain, q.xp_reward)
+                          onClick={(e) =>
+                            void handleAnswerQuiz(
+                              q.id,
+                              idx,
+                              q.correct_index,
+                              q.skill_domain,
+                              q.xp_reward,
+                              e.currentTarget,
+                            )
                           }
                         >
                           {String.fromCharCode(65 + idx)}. {opt}
@@ -1024,26 +1217,30 @@ export function App() {
                     <>
                       <p className="tldr">{r.tldr}</p>
                       <div className="rating-row">
-                        <button className="rate again" onClick={() => void handleReview(r.concept_slug, "again")}>
+                        <button
+                          className="rate again"
+                          onClick={(e) => void handleReview(r.concept_slug, "again", e.currentTarget)}
+                        >
                           {t.rateAgain}
                         </button>
-                        <button className="rate hard" onClick={() => void handleReview(r.concept_slug, "hard")}>
+                        <button
+                          className="rate hard"
+                          onClick={(e) => void handleReview(r.concept_slug, "hard", e.currentTarget)}
+                        >
                           {t.rateHard}
                         </button>
                         <button
                           className="rate good"
-                          onClick={() => {
-                            lightFlameLocal();
-                            void handleReview(r.concept_slug, "good");
+                          onClick={(e) => {
+                            void handleReview(r.concept_slug, "good", e.currentTarget);
                           }}
                         >
                           {t.rateGood}
                         </button>
                         <button
                           className="rate easy"
-                          onClick={() => {
-                            lightFlameLocal();
-                            void handleReview(r.concept_slug, "easy");
+                          onClick={(e) => {
+                            void handleReview(r.concept_slug, "easy", e.currentTarget);
                           }}
                         >
                           {t.rateEasy}
@@ -1175,7 +1372,7 @@ export function App() {
                     type="button"
                     className="btn-primary"
                     disabled={!!appliedRepos[c.id]}
-                    onClick={() => handleApplyToRepo(c.id, c.slug)}
+                    onClick={(e) => handleApplyToRepo(c.id, c.slug, e.currentTarget)}
                   >
                     {appliedRepos[c.id]
                       ? `+${BUILDER_APPLY_XP} XP ✓`

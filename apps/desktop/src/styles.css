@@ -19,6 +19,10 @@
   --radius: 8px;
   --font: "IBM Plex Sans", "PingFang TC", "Noto Sans TC", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Emil Kowalski design-engineering motion tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 * {
@@ -1268,6 +1272,12 @@ code {
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-end;
+  opacity: 1;
+  transition: opacity 220ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .slop-drawer {
@@ -1277,7 +1287,12 @@ code {
   background: #0f1011;
   border-left: 1px solid rgba(56, 189, 248, 0.35);
   padding: 16px;
-  animation: rise 0.18s ease both;
+  transform: translateX(0);
+  transition: transform 320ms var(--ease-drawer);
+
+  @starting-style {
+    transform: translateX(100%);
+  }
 }
 
 .slop-reason-list {
@@ -1292,4 +1307,242 @@ code {
   font-size: 11px;
   color: #fecaca;
   word-break: break-word;
+}
+
+/* ===== Ticket #3: Emil Kowalski Tactile Dopamine & Micro-Interactions ===== */
+
+button,
+.btn-primary,
+.btn-ghost,
+.opt-btn,
+.rate,
+.lang-toggle,
+.tabs button,
+.pill.slop-shield-pill {
+  transition:
+    transform 160ms var(--ease-out),
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms var(--ease-out);
+}
+
+button:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.btn-ghost:active:not(:disabled),
+.opt-btn:active:not(:disabled),
+.rate:active:not(:disabled),
+.lang-toggle:active:not(:disabled),
+.tabs button:active:not(:disabled),
+.pill.slop-shield-pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(94, 106, 210, 0.28);
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    transform: translateX(2px);
+  }
+
+  .rate:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+/* Flame ignition & lit ambient glow */
+.pill.flame-pill {
+  transition:
+    transform 220ms var(--ease-out),
+    border-color 220ms ease,
+    box-shadow 260ms var(--ease-out),
+    background 220ms ease;
+}
+
+.pill.flame-pill.lit {
+  border-color: rgba(251, 146, 60, 0.65);
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.16), rgba(245, 158, 11, 0.08));
+  box-shadow: 0 0 18px rgba(251, 146, 60, 0.24);
+  color: #fde68a;
+}
+
+.pill.flame-pill.just-lit {
+  animation: flame-ignite-pop 680ms var(--ease-out);
+}
+
+@keyframes flame-ignite-pop {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 rgba(251, 146, 60, 0);
+  }
+  38% {
+    transform: scale(1.1);
+    box-shadow: 0 0 28px rgba(251, 146, 60, 0.65);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 18px rgba(251, 146, 60, 0.24);
+  }
+}
+
+/* Live Combo multiplier badge */
+.pill.combo-pill {
+  border-color: rgba(249, 115, 22, 0.6);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(234, 179, 8, 0.14));
+  color: #fed7aa;
+  font-weight: 700;
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.28);
+  animation: combo-pop 240ms var(--ease-out);
+}
+
+@keyframes combo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* XP pill pulse on earn */
+.pill.xp {
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    border-color 200ms ease;
+}
+
+.pill.xp.xp-pulse {
+  transform: scale(1.07);
+  border-color: rgba(129, 140, 248, 0.8);
+  box-shadow: 0 0 20px rgba(94, 106, 210, 0.42);
+  color: #ffffff;
+}
+
+.sound-toggle {
+  padding: 6px 8px;
+  min-width: 32px;
+  justify-content: center;
+}
+
+/* Tactile quiz answer micro-feedback (pop on correct, crisp micro-shake on wrong) */
+.opt-btn.correct {
+  animation: answer-pop 240ms var(--ease-out);
+}
+
+.opt-btn.wrong {
+  animation: answer-shake 260ms var(--ease-out);
+}
+
+@keyframes answer-pop {
+  0% {
+    transform: scale(0.97);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes answer-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+}
+
+/* Modal entry from scale(0.95) — never scale(0) */
+.demo-modal {
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 220ms var(--ease-out),
+    opacity 180ms ease;
+
+  @starting-style {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+}
+
+/* GPU-composited floating +XP burst label */
+.floating-xp {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.floating-xp--xp {
+  background: rgba(94, 106, 210, 0.92);
+  color: #f8fafc;
+  border: 1px solid rgba(165, 180, 252, 0.55);
+}
+
+.floating-xp--builder {
+  background: rgba(16, 185, 129, 0.92);
+  color: #022c22;
+  border: 1px solid rgba(110, 231, 183, 0.7);
+}
+
+.floating-xp--flame,
+.floating-xp--combo {
+  background: linear-gradient(135deg, #f97316, #fbbf24);
+  color: #1c1917;
+  border: 1px solid rgba(254, 240, 138, 0.8);
+}
+
+/* Sonner toast dark-technical polish */
+.lf-sonner-toast {
+  font-family: var(--font) !important;
+  border: 1px solid var(--border-strong) !important;
+  backdrop-filter: blur(10px);
+}
+
+/* Accessibility: respect reduced motion while keeping clarity transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:active:not(:disabled),
+  .btn-primary:hover:not(:disabled),
+  .opt-btn:hover:not(:disabled),
+  .rate:hover:not(:disabled),
+  .pill.xp.xp-pulse {
+    transform: none !important;
+  }
+
+  .slop-drawer,
+  .demo-modal {
+    transition: opacity 180ms ease !important;
+  }
 }
