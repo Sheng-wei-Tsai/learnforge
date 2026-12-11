@@ -10,6 +10,12 @@ export interface StatusSummary {
   /** Whether today's Daily Learning Flame is already lit. */
   flame_lit_today?: boolean;
   today_stages_completed: number;
+  /** Lifetime Builder XP from "Applied to Repo" check-offs (+40 each). */
+  builder_xp?: number;
+  /** Concepts checked off as applied to a repo. */
+  repo_applies?: number;
+  /** Slop Shield blocks during today's local calendar day (SQLite slop_log). */
+  slop_blocked_today?: number;
 }
 
 export interface SkillLevel {

@@ -1,7 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use learnforge_core::{AppConfig, GuardDecision, SystemSnapshot};
-use learnforge_game::{ReviewRating, SkillLevel};
+use learnforge_game::{FlameAction, ReviewRating, SkillLevel};
 use learnforge_guard::{capture_snapshot, evaluate_local_guard};
 use learnforge_media::generate_narrated_short;
 use learnforge_portfolio::{
@@ -9,8 +9,8 @@ use learnforge_portfolio::{
     ProjectReadinessReport, load_job_hunt_summary,
 };
 use learnforge_storage::{
-    ConceptSummary, ProjectHintRecord, ReviewItem, SearchHit, SlopBlockedRecord, StatusSummary,
-    Store, StoredQuiz, TelemetrySummary,
+    ConceptSummary, ProjectHintRecord, RepoApplyOutcome, ReviewItem, SearchHit, SlopBlockedRecord,
+    StatusSummary, Store, StoredQuiz, TelemetrySummary,
 };
 use serde::Serialize;
 use std::path::PathBuf;
@@ -114,7 +114,19 @@ fn complete_quiz(skill_domain: String, xp: i64, increment_stage: bool) -> Result
     let quest = store
         .award_xp(xp, Some(&skill_domain), increment_stage)
         .map_err(|e| e.to_string())?;
+    store
+        .light_flame(FlameAction::FrontierQuiz)
+        .map_err(|e| e.to_string())?;
     Ok(quest.xp_earned)
+}
+
+#[tauri::command]
+fn apply_to_repo(slug: String, project: Option<String>) -> Result<RepoApplyOutcome, String> {
+    let cfg = load_config()?;
+    let store = Store::open(&cfg.db_path()).map_err(|e| e.to_string())?;
+    store
+        .apply_concept_to_repo(&slug, project.as_deref())
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -205,6 +217,7 @@ fn main() {
             get_dashboard_state,
             search_wiki,
             complete_quiz,
+            apply_to_repo,
             submit_review,
             rate_hint,
             generate_short

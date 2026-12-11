@@ -256,7 +256,7 @@ export function App() {
   const activeHints = data.hints.length > 0 ? data.hints : demo.hints;
   const activeSlopLog =
     data.slop_log && data.slop_log.length > 0 ? data.slop_log : getSeedSlopLog(lang);
-  const slopBlockedToday = activeSlopLog.length;
+  const slopBlockedToday = data.status.slop_blocked_today ?? activeSlopLog.length;
 
   const sprintConcept = useMemo(() => {
     const sorted = [...activeConcepts].sort((a, b) => b.signal_score - a.signal_score);
@@ -292,8 +292,15 @@ export function App() {
     });
   }, []);
 
-  const handleApplyToRepo = (conceptId: string) => {
+  const handleApplyToRepo = (conceptId: string, slug: string) => {
     if (appliedRepos[conceptId]) return;
+    if (isTauriRuntime()) {
+      // Persist in SQLite; on failure (e.g. demo concept not in the DB) keep the
+      // optimistic local update below.
+      void invoke("apply_to_repo", { slug, project: null })
+        .then(() => refresh())
+        .catch(() => undefined);
+    }
     setAppliedRepos((prev) => ({ ...prev, [conceptId]: true }));
     setData((prev) => ({
       ...prev,
@@ -640,7 +647,7 @@ export function App() {
                 type="button"
                 className="btn-primary"
                 disabled={!!appliedRepos[sprintConcept.id]}
-                onClick={() => handleApplyToRepo(sprintConcept.id)}
+                onClick={() => handleApplyToRepo(sprintConcept.id, sprintConcept.slug)}
               >
                 {appliedRepos[sprintConcept.id]
                   ? isZh
@@ -1168,7 +1175,7 @@ export function App() {
                     type="button"
                     className="btn-primary"
                     disabled={!!appliedRepos[c.id]}
-                    onClick={() => handleApplyToRepo(c.id)}
+                    onClick={() => handleApplyToRepo(c.id, c.slug)}
                   >
                     {appliedRepos[c.id]
                       ? `+${BUILDER_APPLY_XP} XP ✓`
