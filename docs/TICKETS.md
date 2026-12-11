@@ -24,11 +24,21 @@
   - [x] Node 22 `pnpm build` in `apps/desktop`
   - [x] Antigravity live browser QA (0 console errors) + Henry accept
 
-### Ticket #2 — (next) Wire streak/freeze/builder XP into storage + CLI status
+### Ticket #2 — Wire streak/freeze/builder XP into storage + CLI status
+- **Status**: `done` (merged via PR #3 `1f4c8ab` — built by Claude Duet cloud Opus 5.5, verified on macOS by Neon)
+- **Owner**: Claude Duet → **Reviewer / Merge**: Antigravity (Neon on `main`)
+- **Dispatch**: `docs/ai/DISPATCH-2-storage-motivation.md`
+- **Scope**: `crates/game` (u8 overflow fix), `crates/storage` (`learning_streak`, `flame_log`, `repo_applies`, `slop_log(blocked_at)`), `apps/cli` (`status` + `apply`), `apps/desktop` Tauri + UI persistence
+- **Done when**:
+  - [x] `cargo fmt` + `cargo clippy --workspace --all-targets -- -D warnings`
+  - [x] `cargo test --workspace` (45 passed / 0 failed, 11 new storage + 1 overflow test)
+  - [x] macOS `cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml` + `pnpm build`
+
+### Ticket #3 — (next) Tactile Dopamine & Micro-Interactions Polish (`emil-design-eng`)
 - **Status**: `backlog`
-- **Owner**: Grok Build (`cursor` child worktree) → **Reviewer / Merge**: Antigravity (Neon on `main`)
-- **Scope**: `crates/storage`, `apps/cli` status/digest surfaces for flame + freezes + slop-shield daily count
-- **Done when**: unit tests + `cargo fmt/clippy/test --workspace` + CLI `status` shows flame/freezes/slop blocked today
+- **Owner**: Neon / Grok Build (`cursor` child worktree)
+- **Scope**: `apps/desktop/src/**` — `@number-flow/react` rolling XP/streak counters, `canvas-confetti` flame ignition & milestone bursts, zero-dependency Web Audio synth sound effects (mutable), Emil Kowalski tactile `:active` press (`scale(0.97)`), floating `+40 XP` popups, `clip-path` tab pill morph, `sonner` stackable toasts, `prefers-reduced-motion` compliance
+- **Done when**: Node 22 `pnpm build` + macOS Tauri `LearnForge.app` rebuild + live browser QA (0 console errors)
 
 ---
 
