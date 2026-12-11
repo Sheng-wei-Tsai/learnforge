@@ -35,5 +35,4 @@
 ## Active worktrees / Orca workers (same repo)
 | Workspace | Branch | Notes |
 |---|---|---|
-| `projects/learnforge` (primary root) | `main` | Central coordinator — Antigravity (Neon), matches `health-tracking` layout |
-| (branch only, worktree removed) | `Sheng-wei-Tsai/seasnake` | Brand logo, PWA icons & macOS tray icon (`aa2db8d`, ready for review/merge) |
+| `projects/learnforge` (primary root) | `main` | Central coordinator — Antigravity (Neon), matches `health-tracking` layout (Ticket #1 & brand icons merged) |
