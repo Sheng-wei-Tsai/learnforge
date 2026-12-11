@@ -15,6 +15,7 @@ use learnforge_storage::{
 use serde::Serialize;
 use std::path::PathBuf;
 use tauri::{
+    include_image,
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     Manager,
@@ -170,7 +171,8 @@ fn main() {
             let menu = Menu::with_items(app, &[&show, &quit])?;
 
             let _tray = TrayIconBuilder::new()
-                .title("LF")
+                .icon_templated(include_image!("icons/tray-icon.png"))
+                .tooltip("LearnForge")
                 .menu(&menu)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {

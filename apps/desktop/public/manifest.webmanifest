@@ -3,7 +3,20 @@
   "short_name": "LearnForge",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
-  "description": "Anti-Slop Tech Wiki, 8-Platform Course Tracker, FSRS 3/7-Day Reviews, and Objective Project Ship-Readiness Monitor."
+  "background_color": "#08090a",
+  "theme_color": "#08090a",
+  "description": "Anti-Slop Tech Wiki, 8-Platform Course Tracker, FSRS 3/7-Day Reviews, and Objective Project Ship-Readiness Monitor.",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
