@@ -10,6 +10,17 @@ import type {
 
 export type Lang = "zh" | "en";
 
+export const GENERATE_COPY: Record<Lang, { generate: string; reveal: string }> = {
+  en: {
+    generate: "Generate resume + cover letter",
+    reveal: "Reveal in Finder",
+  },
+  zh: {
+    generate: "產生履歷與求職信",
+    reveal: "在 Finder 中顯示",
+  },
+};
+
 export function detectInitialLang(): Lang {
   if (typeof window === "undefined") return "zh";
   const param = new URLSearchParams(window.location.search).get("lang");
@@ -24,11 +35,13 @@ export const UI_COPY: Record<
   {
     subtitle: string;
     tabProjects: string;
+    tabJobs: string;
     tabChannels: string;
     tabQuest: string;
     tabWiki: string;
     tabHealth: string;
     mobProjects: string;
+    mobJobs: string;
     mobChannels: string;
     mobQuest: string;
     mobWiki: string;
@@ -41,6 +54,13 @@ export const UI_COPY: Record<
     weeklyAppsLabel: string;
     interviewsFollowupsLabel: string;
     todayJobAction: string;
+    jobMissingTitle: string;
+    jobMissingBody: string;
+    weeklyProgress: (done: number, target: number, pct: number) => string;
+    interviewsLabel: string;
+    followupsLabel: string;
+    scoreMissing: string;
+    showcaseJobsNote: string;
     projectsNoteStrong: string;
     projectsNoteBody: string;
     noProjectsSnapshot: string;
@@ -103,11 +123,13 @@ export const UI_COPY: Record<
   zh: {
     subtitle: "專案推進 · YouTube 頻道闖關 · Anti-Slop 技術 Wiki",
     tabProjects: "專案進度與部署",
+    tabJobs: "求職進度",
     tabChannels: "📺 YouTube 頻道闖關",
     tabQuest: "每日闖關與複習",
     tabWiki: "Wiki 與 8 大課程",
     tabHealth: "macOS 效能與雷達",
     mobProjects: "專案",
+    mobJobs: "求職",
     mobChannels: "頻道",
     mobQuest: "闖關",
     mobWiki: "Wiki",
@@ -120,6 +142,13 @@ export const UI_COPY: Record<
     weeklyAppsLabel: "本週投遞",
     interviewsFollowupsLabel: "面試 / 待跟進",
     todayJobAction: "📌 今日求職行動：",
+    jobMissingTitle: "尚未讀到求職來源",
+    jobMissingBody: "沒有來源時不會把進度顯示成 0。本機有申請紀錄後，重新整理即可看到本週進度、面試與待跟進。",
+    weeklyProgress: (done, target, pct) => `本週進度 ${done} / ${target}（${pct}%）`,
+    interviewsLabel: "面試",
+    followupsLabel: "待跟進",
+    scoreMissing: "未評分",
+    showcaseJobsNote: "展示模式不顯示私人求職數字。",
     projectsNoteStrong: "客觀完整度檢查（拒絕過度設計 / 縫合怪）",
     projectsNoteBody:
       "：每個專案只看 6 項真實工程證據（README、乾淨 Git、核心測試、CI、決策文件、線上部署），直接告訴你能不能 Deploy 與唯一最該做的下一步。",
@@ -186,11 +215,13 @@ export const UI_COPY: Record<
   en: {
     subtitle: "Ship Projects · YouTube Channel Worlds · Anti-Slop Tech Wiki",
     tabProjects: "Projects & Ship",
+    tabJobs: "Job Hunting",
     tabChannels: "📺 Channel Worlds",
     tabQuest: "Daily Quest & FSRS",
     tabWiki: "Wiki & Courses",
     tabHealth: "macOS Guard & Radar",
     mobProjects: "Projects",
+    mobJobs: "Jobs",
     mobChannels: "Channels",
     mobQuest: "Quest",
     mobWiki: "Wiki",
@@ -203,6 +234,14 @@ export const UI_COPY: Record<
     weeklyAppsLabel: "Weekly Apps",
     interviewsFollowupsLabel: "Interviews / Due",
     todayJobAction: "📌 Today's Job Action:",
+    jobMissingTitle: "Job source missing",
+    jobMissingBody:
+      "A missing source is not shown as zero. Refresh after local applications exist to see weekly progress, interviews, and follow-ups.",
+    weeklyProgress: (done, target, pct) => `This week ${done} of ${target} (${pct}%)`,
+    interviewsLabel: "Interviews",
+    followupsLabel: "Follow-ups due",
+    scoreMissing: "Not scored",
+    showcaseJobsNote: "Showcase hides private job numbers.",
     projectsNoteStrong: "Objective Ship-Readiness (Anti-Overengineering)",
     projectsNoteBody:
       ": Each repo is scored strictly on 6 real engineering checks (README, clean Git, tests, CI, ADRs/PRD, live demo) to tell you whether it is ready to deploy and the single best next step.",
@@ -269,6 +308,9 @@ export const UI_COPY: Record<
 };
 
 export function localizeJobAction(jh: JobHuntSummary, lang: Lang): string {
+  if (jh.source_present === false) {
+    return lang === "zh" ? "尚未讀到求職來源。" : "Job source is missing.";
+  }
   if (lang === "zh") return jh.next_action;
   if (jh.followups_due > 0) {
     return `${jh.followups_due} application follow-up(s) due today — send a brief email or LinkedIn ping.`;

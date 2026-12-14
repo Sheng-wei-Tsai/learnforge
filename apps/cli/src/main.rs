@@ -890,7 +890,6 @@ fn cmd_export_web(
     let courses = CoursesFile::load(courses_path)
         .map(|c| c.views())
         .unwrap_or_default();
-    let job_hunt = load_job_hunt_summary(&cfg.paths.job_search_dir, 10);
 
     let snapshot = serde_json::json!({
         "generated_at": Utc::now().to_rfc3339(),
@@ -903,7 +902,6 @@ fn cmd_export_web(
         "slop_log": store.recent_slop_blocks(20)?,
         "projects": projects,
         "courses": courses,
-        "job_hunt": job_hunt,
         "health": health,
         "guard_public": guard_public,
         "guard_private": guard_private,
@@ -1134,8 +1132,13 @@ async fn cmd_notify(
         format!("🆕 今日最值得學：{whats_new_topic}"),
         format!("💡 {whats_new_pitch}"),
         format!(
-            "📊 {scores} · 本週投遞 {}/{} · 🔥 Streak {} 天",
-            jh.applied_this_week, jh.weekly_target, status.current_streak
+            "📊 {scores} · {} · 🔥 Streak {} 天",
+            if jh.source_present {
+                format!("本週投遞 {}/{}", jh.applied_this_week, jh.weekly_target)
+            } else {
+                "求職來源未讀到".to_string()
+            },
+            status.current_streak
         ),
         format!("🎯 {}", jh.next_action),
     ];

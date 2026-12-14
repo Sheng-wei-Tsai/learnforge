@@ -1,0 +1,130 @@
+.market-panel {
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.market-panel summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.market-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.market-panel-title {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.market-panel-meta {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+.market-panel-body {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.market-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.market-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.market-controls select,
+.market-controls input {
+  background: var(--panel-alt, #191a1b);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.market-controls input {
+  min-width: 140px;
+  flex: 1;
+}
+
+.market-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.market-skill {
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--text);
+}
+
+.market-list {
+  display: grid;
+  gap: 6px;
+}
+
+.market-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.market-row strong {
+  font-size: 12px;
+}
+
+.market-row-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.market-generate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  grid-column: 1 / -1;
+}
+
+.market-generate-files {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--muted);
+}
+
+.market-generate-error {
+  margin: 0;
+  color: var(--amber, #fbbf24);
+}
+
+.market-kicker {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--amber, #fbbf24);
+}

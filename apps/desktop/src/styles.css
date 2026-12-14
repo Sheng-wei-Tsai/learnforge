@@ -728,31 +728,15 @@ code {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(17, 24, 39, 0.88));
 }
 
-.score-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-  gap: 8px;
-  margin: 8px 0 10px;
-}
-
-.score-tile {
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.score-tile span {
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.score-tile strong {
-  font-size: 16px;
+.job-progress {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
+}
+
+.job-hunt-card .next-step-box p {
+  margin: 6px 0 0;
 }
 
 .mobile-nav {
@@ -775,7 +759,7 @@ code {
     bottom: 0;
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 4px;
     padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
     background: rgba(11, 17, 32, 0.94);
@@ -787,10 +771,11 @@ code {
     border: 1px solid transparent;
     background: transparent;
     color: var(--muted);
-    padding: 8px 2px;
+    padding: 8px 1px;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
+    line-height: 1.2;
   }
 
   .mobile-nav button.active {

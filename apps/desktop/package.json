@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "PATH=\"/opt/homebrew/bin:$PATH\" node --experimental-strip-types --test src/marketGenerate.test.ts",
     "preview": "vite preview",
     "tauri": "tauri"
   },
