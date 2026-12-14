@@ -176,6 +176,8 @@ export interface JobHuntSummary {
   offers: number;
   followups_due: number;
   next_action: string;
+  /** False when no application source was found. Older snapshots omit this. */
+  source_present?: boolean;
 }
 
 export interface SlopBlockedRecord {

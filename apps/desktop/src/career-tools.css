@@ -1,0 +1,85 @@
+.career-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.career-tools details {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  padding: 8px 10px;
+}
+
+.career-tools summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.career-grid label,
+.career-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.career-tools input,
+.career-tools select,
+.career-tools textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.45);
+  color: var(--text);
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.career-tools textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.career-draft {
+  width: 100%;
+}
+
+.career-draft textarea {
+  min-height: 160px;
+  width: 100%;
+}
+
+.career-row:has(.career-draft)>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+
+.career-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.career-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.career-delta {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
