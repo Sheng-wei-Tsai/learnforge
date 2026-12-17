@@ -12,7 +12,16 @@ use std::time::{Duration, Instant};
 const PYTHON: &str = "/opt/homebrew/bin/python3";
 const MAX_JOBS_BYTES: usize = 16_000_000;
 const TAILOR_TIMEOUT: Duration = Duration::from_secs(60);
-const EXPECTED_FILES: [&str; 4] = ["resume.md", "draft.md", "cover-letter.md", "evidence.json"];
+const EXPECTED_FILES: [&str; 8] = [
+    "resume.md",
+    "resume.docx",
+    "resume.pdf",
+    "cover-letter.md",
+    "cover-letter.docx",
+    "cover-letter.pdf",
+    "draft.md",
+    "evidence.json",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GenerateResult {
@@ -64,6 +73,61 @@ fn slug_part(value: &str) -> String {
     out.trim_matches('-').to_string()
 }
 
+pub fn folder_label(company: &str, role: &str) -> String {
+    let company = label_part(company, 40);
+    let role = label_part(role, 55);
+    match (company.is_empty(), role.is_empty()) {
+        (true, true) => "Role".to_string(),
+        (true, false) => role,
+        (false, true) => company,
+        (false, false) => format!("{company} - {role}"),
+    }
+}
+
+fn label_part(value: &str, max_chars: usize) -> String {
+    let mut out = String::new();
+    let mut prev_space = false;
+    for c in value.chars() {
+        let safe = c.is_alphanumeric()
+            || matches!(c, ' ' | '-' | ',' | '&' | '+' | '#' | '.' | '(' | ')');
+        if safe && !c.is_control() {
+            if c == ' ' {
+                if !prev_space && !out.is_empty() {
+                    out.push(' ');
+                    prev_space = true;
+                }
+            } else {
+                out.push(c);
+                prev_space = false;
+            }
+        } else if !prev_space && !out.is_empty() {
+            out.push(' ');
+            prev_space = true;
+        }
+    }
+    let collapsed = out.replace("..", " ");
+    let mut clean = String::new();
+    let mut space = false;
+    for c in collapsed.chars() {
+        if c == ' ' {
+            if !space && !clean.is_empty() {
+                clean.push(' ');
+                space = true;
+            }
+        } else {
+            clean.push(c);
+            space = false;
+        }
+    }
+    clean
+        .trim_matches(|c: char| c.is_whitespace() || c == '.' || c == '-')
+        .chars()
+        .take(max_chars)
+        .collect::<String>()
+        .trim_matches(|c: char| c.is_whitespace() || c == '.' || c == '-')
+        .to_string()
+}
+
 pub fn leaf_dir(agentos: &Path, stamp: &str, company: &str, role: &str) -> Result<PathBuf, String> {
     if stamp.len() != 15
         || !stamp.as_bytes().iter().enumerate().all(|(i, b)| {
@@ -76,7 +140,7 @@ pub fn leaf_dir(agentos: &Path, stamp: &str, company: &str, role: &str) -> Resul
     {
         return Err("could not build an output folder".into());
     }
-    Ok(agentos.join(format!("{stamp}-{}", slug(company, role))))
+    Ok(agentos.join(format!("{} ({stamp})", folder_label(company, role))))
 }
 
 fn path_is_bad(path: &Path) -> bool {
@@ -385,10 +449,12 @@ mod tests {
         let root = Path::new("/tmp/AgentOS");
         assert_eq!(slug("Acme Corp", "Junior Go"), "acme-corp-junior-go");
         assert_eq!(slug("  ", "C++ Role!"), "c-role");
+        assert_eq!(folder_label("Acme Corp", "Junior Go"), "Acme Corp - Junior Go");
+        assert_eq!(folder_label("../Evil/Co", "C#: A*B?C"), "Evil Co - C# A B C");
         let leaf = leaf_dir(root, "20261214-142200", "Acme Corp", "Junior Go").unwrap();
         assert_eq!(
             leaf,
-            PathBuf::from("/tmp/AgentOS/20261214-142200-acme-corp-junior-go")
+            PathBuf::from("/tmp/AgentOS/Acme Corp - Junior Go (20261214-142200)")
         );
         assert!(leaf_dir(root, "bad", "A", "B").is_err());
     }
@@ -463,7 +529,16 @@ if "--url" in sys.argv or "--job" not in sys.argv:
 job = sys.argv[sys.argv.index("--job") + 1]
 out = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
 os.makedirs(out, exist_ok=False)
-files = ["resume.md", "draft.md", "cover-letter.md", "evidence.json"]
+files = [
+    "resume.md",
+    "resume.docx",
+    "resume.pdf",
+    "cover-letter.md",
+    "cover-letter.docx",
+    "cover-letter.pdf",
+    "draft.md",
+    "evidence.json",
+]
 for name in files:
     with open(os.path.join(out, name), "w") as handle:
         handle.write(local_helper.body(name))
@@ -491,13 +566,22 @@ print(json.dumps({"ok": True, "out": out, "files": files}))
         assert!(
             result
                 .out_dir
-                .ends_with("20261214-142200-acme-corp-junior-go")
+                .ends_with("Acme Corp - Junior Go (20261214-142200)")
         );
         assert_eq!(
             result.files,
-            vec!["resume.md", "draft.md", "cover-letter.md", "evidence.json"]
+            vec![
+                "resume.md",
+                "resume.docx",
+                "resume.pdf",
+                "cover-letter.md",
+                "cover-letter.docx",
+                "cover-letter.pdf",
+                "draft.md",
+                "evidence.json",
+            ]
         );
-        let leaf = agentos.join("20261214-142200-acme-corp-junior-go");
+        let leaf = agentos.join("Acme Corp - Junior Go (20261214-142200)");
         for name in &result.files {
             let meta = fs::symlink_metadata(leaf.join(name)).unwrap();
             assert!(meta.is_file());

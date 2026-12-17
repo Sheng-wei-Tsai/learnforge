@@ -41,13 +41,21 @@ test("labels are bilingual", () => {
     createElement(MarketJobActions, {
       lane: "review",
       copy: zh,
-      phase: { kind: "done", files: ["resume.md"] },
+      phase: {
+        kind: "done",
+        folder: "Acme Corp - Junior Go (20261217-112000)",
+        files: ["resume.md", "resume.docx", "resume.pdf", "cover-letter.pdf"],
+      },
       onGenerate: () => {},
       onReveal: () => {},
     }),
   );
   assert.match(done, /在 Finder 中顯示/);
   assert.match(done, /resume\.md/);
+  assert.match(done, /resume\.docx/);
+  assert.match(done, /resume\.pdf/);
+  assert.match(done, /cover-letter\.pdf/);
+  assert.match(done, /Acme Corp - Junior Go \(20261217-112000\)/);
   const running = renderToStaticMarkup(
     createElement(MarketJobActions, {
       lane: "confirmed",

@@ -7,7 +7,7 @@ export type GenerateCopy = { generate: string; reveal: string };
 export type GeneratePhase =
   | { kind: "idle" }
   | { kind: "running" }
-  | { kind: "done"; files: string[] }
+  | { kind: "done"; files: string[]; folder?: string }
   | { kind: "error"; message: string };
 
 export function showsGenerate(lane: RowLane): boolean {
@@ -42,6 +42,11 @@ export function MarketJobActions({
     ),
   ];
   if (phase.kind === "done") {
+    if (phase.folder) {
+      nodes.push(
+        createElement("span", { key: "folder", className: "market-generate-folder" }, phase.folder),
+      );
+    }
     nodes.push(
       createElement(
         "ul",

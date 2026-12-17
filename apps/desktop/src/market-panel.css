@@ -106,15 +106,34 @@
 .market-generate {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
   align-items: center;
   grid-column: 1 / -1;
+  margin-top: 2px;
+}
+
+.market-generate-folder {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .market-generate-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
   margin: 0;
-  padding-left: 16px;
+  padding: 0;
   color: var(--muted);
+}
+
+.market-generate-files li {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(125, 211, 252, 0.08);
 }
 
 .market-generate-error {

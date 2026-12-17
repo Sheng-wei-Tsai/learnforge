@@ -193,9 +193,10 @@ export function MarketPanel({ lang }: { lang: Lang }) {
     setGen((prev) => ({ ...prev, [job.url]: { phase: { kind: "running" } } }));
     try {
       const result = await invoke<GenerateResult>("generate_application", { jobUrl: job.url });
+      const folder = result.out_dir.split(/[\\/]/).filter(Boolean).pop();
       setGen((prev) => ({
         ...prev,
-        [job.url]: { phase: { kind: "done", files: result.files }, outDir: result.out_dir },
+        [job.url]: { phase: { kind: "done", files: result.files, folder }, outDir: result.out_dir },
       }));
     } catch (err) {
       setGen((prev) => ({
@@ -391,14 +392,14 @@ function JobList({
                 {zh ? "複製" : "Copy"}
               </button>
             )}
-            <MarketJobActions
-              lane={lane}
-              copy={GENERATE_COPY[lang]}
-              phase={gen[job.url]?.phase ?? { kind: "idle" }}
-              onGenerate={() => onGenerate(job)}
-              onReveal={() => onReveal(job.url)}
-            />
           </div>
+          <MarketJobActions
+            lane={lane}
+            copy={GENERATE_COPY[lang]}
+            phase={gen[job.url]?.phase ?? { kind: "idle" }}
+            onGenerate={() => onGenerate(job)}
+            onReveal={() => onReveal(job.url)}
+          />
         </article>
       ))}
     </div>
